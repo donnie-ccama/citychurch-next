@@ -2408,7 +2408,7 @@ body.themed-transition {
   text-decoration-color: #fff;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
   .christmas-party-hero {
     background: rgb(4, 30, 18);
     display: block;
