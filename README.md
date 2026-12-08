@@ -173,10 +173,15 @@ All variables are set on Vercel for Production and Development environments.
 | `RESERVATION_ADMIN_EMAIL` | Staff reservation recipient | Defaults to `donnie@citykid.me` |
 | `NEXT_PUBLIC_SITE_URL` | Canonical website URL used in admin email links | `https://www.citykid.me` |
 
-## Christmas Banquet Reservations
+## Christmas Party Reservations
+
+The 2026 Citychurch Christmas Party runs December 15 and 16 at Citychurch’s Cafe,
+205 S. Polk St. Doors open at 6:00 PM and dinner is at 6:30 PM. The times and place
+are set by `20261207210000_christmas_party_times_and_place.sql`. The public pages show
+no end time (`ends_at` stays at 19:30 because the column is required).
 
 The `/christmas` flow lets a family choose December 15 or 16, 2026 and reserve one
-full table for up to eight guests. Each banquet has 15 tables. The database function
+full table for up to eight guests. Each party has 15 tables. The database function
 in `20261005204610_christmas_banquet_reservations.sql` locks the selected banquet row
 while it checks capacity and creates the reservation, preventing simultaneous requests
 from overbooking a sixteenth table. The form also records whether the family regularly

@@ -70,14 +70,14 @@ export default async function ThankYouPage({
         <p className="giving-lede">
           {amount ? `Your ${summary.monthly ? 'monthly ' : ''}gift of ${amount}` : 'Your gift'}
           {childrenText ? ` gives ${childrenText} Christmas` : ' gives a child Christmas'}: gifts their
-          parent chooses, a seat at the Christmas Banquet, and a year of care.
+          parent chooses, a seat at the Christmas Party, and a year of care.
         </p>
         {summary.email ? (
           <p className="giving-aside">A receipt is on its way to {summary.email}.</p>
         ) : null}
         <p className="giving-aside">
           See the whole season on the <Link href="/events">events calendar</Link>, or{' '}
-          <Link href="/christmas">reserve a table at the banquet</Link>.
+          <Link href="/christmas">reserve a table at the party</Link>.
         </p>
       </section>
     </div>

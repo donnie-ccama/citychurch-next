@@ -3,6 +3,8 @@ import 'server-only';
 import { createServerClient } from '@/lib/supabase-server';
 import {
   CHRISTMAS_EVENT_SLUG,
+  CHRISTMAS_PARTY_NAME,
+  CHRISTMAS_PARTY_PLACE,
   type ChristmasBanquet,
   type ChristmasEvent,
   type ChristmasEventWithBanquets,
@@ -11,9 +13,9 @@ import {
 const previewEvent: ChristmasEvent = {
   id: '00000000-0000-4000-8000-000000002026',
   slug: CHRISTMAS_EVENT_SLUG,
-  title: 'Citychurch Family Christmas Banquets',
+  title: CHRISTMAS_PARTY_NAME,
   event_year: 2026,
-  location: 'Citychurch Downtown, 205 S. Polk St, Amarillo, TX 79101',
+  location: CHRISTMAS_PARTY_PLACE,
   registration_open: true,
 };
 
@@ -22,8 +24,8 @@ const previewBanquets: ChristmasBanquet[] = [
     id: '00000000-0000-4000-8000-000000000015',
     event_id: previewEvent.id,
     event_date: '2026-12-15',
-    doors_open: '17:30:00',
-    dinner_at: '18:00:00',
+    doors_open: '18:00:00',
+    dinner_at: '18:30:00',
     ends_at: '19:30:00',
     display_order: 1,
     table_capacity: 15,
@@ -34,8 +36,8 @@ const previewBanquets: ChristmasBanquet[] = [
     id: '00000000-0000-4000-8000-000000000016',
     event_id: previewEvent.id,
     event_date: '2026-12-16',
-    doors_open: '17:30:00',
-    dinner_at: '18:00:00',
+    doors_open: '18:00:00',
+    dinner_at: '18:30:00',
     ends_at: '19:30:00',
     display_order: 2,
     table_capacity: 15,

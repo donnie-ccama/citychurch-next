@@ -10,6 +10,8 @@ import PhotoCarousel from '@/components/PhotoCarousel';
 import { createServerClient } from '@/lib/supabase-server';
 import { BlogPost } from '@/lib/types';
 import HolidayGivingHero from '@/components/HolidayGivingHero';
+import ChristmasPartyHero from '@/components/ChristmasPartyHero';
+import { isChristmasPartySeason } from '@/lib/christmas';
 import SeasonHighlights from '@/components/SeasonHighlights';
 import { getCitychurchTodayIso, getSeasonHighlights, seasonEvents } from '@/lib/seasonal-events';
 
@@ -18,7 +20,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Citychurch — ...for the heart of the city.',
-  description: 'Citychurch Amarillo — Finding, feeding, and teaching children and families who are most vulnerable. This Christmas, $25 gives one child gifts, a banquet seat, and a year of care.',
+  description: 'Citychurch Amarillo — Finding, feeding, and teaching children and families who are most vulnerable. Join the free Citychurch Christmas Party on December 15 or 16.',
 };
 
 export default async function Home() {
@@ -36,11 +38,8 @@ export default async function Home() {
   return (
     <div className="home-shell">
 
-      {/*
-        Holiday 2026: the first screen asks. $25 gives one child Christmas.
-        The season calendar lives on /events; the strip below keeps the dates in view.
-      */}
-      <HolidayGivingHero />
+      {/* Party hero through December 16, then the giving hero returns. */}
+      {isChristmasPartySeason(todayIso) ? <ChristmasPartyHero /> : <HolidayGivingHero />}
       <SeasonHighlights events={getSeasonHighlights(seasonEvents, todayIso)} />
 
       {/* FIRST-TIME VISITOR BANNER */}

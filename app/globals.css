@@ -2261,6 +2261,265 @@ body.themed-transition {
   text-decoration-color: #fff;
 }
 
+/* --- Christmas party hero --- */
+.christmas-party-hero {
+  align-items: flex-end;
+  background: rgb(4, 30, 18);
+  color: #fff;
+  display: flex;
+  isolation: isolate;
+  min-height: clamp(560px, calc(100svh - 72px), 720px);
+  overflow: hidden;
+  position: relative;
+}
+
+.christmas-party-hero-poster {
+  object-fit: cover;
+  object-position: right center;
+  z-index: -4;
+}
+
+.christmas-party-hero-video {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: right center;
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+  z-index: -3;
+}
+
+.christmas-party-hero-video::-webkit-media-controls-start-playback-button {
+  -webkit-appearance: none;
+  display: none !important;
+}
+
+.christmas-party-hero-video::-webkit-media-controls {
+  display: none !important;
+}
+
+.christmas-party-hero-scrim {
+  background: linear-gradient(90deg, rgba(4, 30, 18, 0.94) 0%, rgba(4, 30, 18, 0.86) 42%, rgba(4, 30, 18, 0) 68%);
+  inset: 0;
+  position: absolute;
+  z-index: -2;
+}
+
+.christmas-party-hero-layout {
+  margin: 0 auto;
+  max-width: 1320px;
+  padding: clamp(3rem, 7vw, 5.5rem) clamp(1.5rem, 5vw, 4.5rem) clamp(2.5rem, 5vw, 4rem);
+  width: 100%;
+}
+
+.christmas-party-hero-copy {
+  max-width: min(580px, 46vw);
+}
+
+.christmas-party-hero-eyebrow {
+  background: #ffd34d;
+  border-radius: 999px;
+  color: #1a1203;
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0 0 1.1rem;
+  padding: 0.4rem 0.9rem;
+}
+
+.christmas-party-hero-copy h1 {
+  color: #fff;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: clamp(2.8rem, 5.4vw, 5rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.christmas-party-hero-accent {
+  color: #ffd34d;
+}
+
+.christmas-party-hero-lede {
+  color: #fff;
+  font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 1.4rem 0 0;
+  max-width: 500px;
+}
+
+.christmas-party-hero-facts {
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 1.1rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.christmas-party-hero-invite {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1rem;
+  line-height: 1.55;
+  margin: 0.6rem 0 0;
+  max-width: 480px;
+}
+
+.christmas-party-hero-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.5rem;
+  margin-top: 1.6rem;
+}
+
+.christmas-party-hero-cta {
+  background: #d92b2b;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  color: #fff;
+  display: inline-block;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 0.95rem 1.9rem;
+  text-align: center;
+  text-decoration: none;
+  transition: box-shadow 180ms ease, transform 180ms ease, filter 180ms ease;
+}
+
+.christmas-party-hero-cta:hover {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34);
+  filter: brightness(0.92);
+  transform: translateY(-2px);
+}
+
+.christmas-party-hero-cta:focus-visible,
+.christmas-party-hero-give:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.christmas-party-hero-give {
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 180ms ease;
+}
+
+.christmas-party-hero-give:hover {
+  text-decoration-color: #fff;
+}
+
+@media (max-width: 1199px) {
+  .christmas-party-hero {
+    background: rgb(4, 30, 18);
+    display: block;
+    min-height: auto;
+  }
+
+  /* Spacer that reserves the media block in flow; the media is absolutely positioned over it. */
+  .christmas-party-hero::before {
+    aspect-ratio: 16 / 9;
+    content: '';
+    display: block;
+    width: 100%;
+  }
+
+  /* !important beats the inline height and inset that next/image fill sets. */
+  .christmas-party-hero-poster {
+    aspect-ratio: 16 / 9;
+    bottom: auto !important;
+    height: auto !important;
+    object-position: right center;
+  }
+
+  .christmas-party-hero-video {
+    aspect-ratio: 16 / 9;
+    bottom: auto;
+    height: auto;
+    object-position: right center;
+  }
+
+  .christmas-party-hero-scrim {
+    display: none;
+  }
+
+  .christmas-party-hero-layout {
+    padding: 1.75rem clamp(1rem, 5vw, 3rem) 2.25rem;
+  }
+
+  .christmas-party-hero-copy {
+    max-width: 580px;
+  }
+
+  .christmas-party-hero-give {
+    padding-block: 0.5rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  /* One height for spacer and media so the copy stays near the fold on tablet landscape. */
+  .christmas-party-hero::before,
+  .christmas-party-hero-video {
+    aspect-ratio: auto;
+    height: min(56.25vw, 42svh);
+  }
+
+  .christmas-party-hero-poster {
+    aspect-ratio: auto;
+    height: min(56.25vw, 42svh) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .christmas-party-hero::before {
+    aspect-ratio: 4 / 3;
+  }
+
+  .christmas-party-hero-poster,
+  .christmas-party-hero-video {
+    aspect-ratio: 4 / 3;
+    object-position: 85% center;
+  }
+
+  .christmas-party-hero-copy h1 {
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+  }
+
+  .christmas-party-hero-lede {
+    font-size: 1.1rem;
+    margin-top: 1.1rem;
+  }
+
+  .christmas-party-hero-facts,
+  .christmas-party-hero-invite {
+    font-size: 1rem;
+  }
+
+  .christmas-party-hero-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .christmas-party-hero-cta {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-party-hero-video {
+    display: none;
+  }
+}
+
 /* --- Season highlights strip --- */
 .season-highlights {
   background: var(--bg-secondary);

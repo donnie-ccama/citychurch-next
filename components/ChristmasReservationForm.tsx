@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import {
   type ChristmasBanquet,
   formatBanquetDate,
-  formatBanquetTime,
+  formatPartySchedule,
   tablesAvailable,
 } from '@/lib/christmas';
 
@@ -50,7 +50,7 @@ function availabilityLabel(banquet: ChristmasBanquet): string {
   const available = tablesAvailable(banquet);
   if (available === 0) return 'Full';
   if (available <= 3) return `Only ${available} ${available === 1 ? 'table' : 'tables'} left`;
-  return `${available} tables available`;
+  return 'Tables available';
 }
 
 export default function ChristmasReservationForm({
@@ -192,7 +192,7 @@ export default function ChristmasReservationForm({
         </h2>
         <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '1.75rem' }}>
           {waitlisted
-            ? 'Your selected banquet is currently full. Your place on the waitlist is saved.'
+            ? 'Your selected party is currently full. Your place on the waitlist is saved.'
             : `One table is reserved for up to ${confirmation.guestCount} ${confirmation.guestCount === 1 ? 'guest' : 'guests'}.`}
         </p>
 
@@ -215,7 +215,7 @@ export default function ChristmasReservationForm({
           </div>
           <div>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Banquet
+              Party
             </p>
             <p style={{ color: 'var(--text-primary)', fontWeight: 650 }}>
               {formatBanquetDate(confirmation.eventDate)}
@@ -226,7 +226,7 @@ export default function ChristmasReservationForm({
               Schedule
             </p>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              Doors open {formatBanquetTime(confirmation.doorsOpen)} · Dinner {formatBanquetTime(confirmation.dinnerAt)} · Ends {formatBanquetTime(confirmation.endsAt)}
+              {formatPartySchedule(confirmation.doorsOpen, confirmation.dinnerAt)}
             </p>
           </div>
           <div>
@@ -260,7 +260,7 @@ export default function ChristmasReservationForm({
             fontSize: '0.875rem',
           }}
         >
-          Local preview mode is using the configured banquet dates and sample availability.
+          Local preview mode is using the configured party dates and sample availability.
         </div>
       )}
 
@@ -273,7 +273,7 @@ export default function ChristmasReservationForm({
             marginBottom: '1rem',
           }}
         >
-          Choose your banquet
+          Choose your party
         </legend>
         <div className="christmas-banquet-grid">
           {banquets.map((banquet) => {
@@ -309,14 +309,13 @@ export default function ChristmasReservationForm({
                   style={{ accentColor: 'var(--accent)', marginRight: '0.625rem' }}
                 />
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                  Banquet {banquet.display_order}
+                  Party {banquet.display_order}
                 </span>
                 <p style={{ margin: '0.65rem 0 0.5rem', fontSize: '1.2rem', fontWeight: 780, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>
                   {formatBanquetDate(banquet.event_date, false)}
                 </p>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: 1.65 }}>
-                  Doors {formatBanquetTime(banquet.doors_open)}<br />
-                  Dinner {formatBanquetTime(banquet.dinner_at)} · Ends {formatBanquetTime(banquet.ends_at)}
+                  {formatPartySchedule(banquet.doors_open, banquet.dinner_at)}
                 </p>
                 <p
                   style={{
@@ -334,7 +333,7 @@ export default function ChristmasReservationForm({
         </div>
         {allFull && (
           <p style={{ marginTop: '1rem', color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '0.9rem' }}>
-            Both banquets are full. Choose your preferred date and submit the form to join its waitlist.
+            Both parties are full. Choose your preferred date and submit the form to join its waitlist.
           </p>
         )}
       </fieldset>
@@ -543,9 +542,6 @@ export default function ChristmasReservationForm({
             : 'Reserve My Family’s Table'}
       </button>
 
-      <p style={{ marginTop: '0.875rem', color: 'var(--text-muted)', fontSize: '0.8125rem', lineHeight: 1.55, textAlign: 'center' }}>
-        One reservation holds one table for your family, with seating for up to eight guests.
-      </p>
       <p style={{ marginTop: '0.45rem', color: 'var(--text-muted)', fontSize: '0.75rem', lineHeight: 1.5, textAlign: 'center' }}>
         {location}
       </p>

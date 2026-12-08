@@ -2,26 +2,32 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import ChristmasReservationForm from '@/components/ChristmasReservationForm';
 import { getChristmasEventWithBanquets } from '@/lib/christmas-data';
-import { formatBanquetTime } from '@/lib/christmas';
+import {
+  CHRISTMAS_PARTY_INVITE_LINE,
+  CHRISTMAS_PARTY_NAME,
+  CHRISTMAS_PARTY_PLACE,
+  formatBanquetTime,
+  formatPartySchedule,
+} from '@/lib/christmas';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Family Christmas Banquets — Citychurch',
+  title: `${CHRISTMAS_PARTY_NAME} — Reserve Your Table`,
   description:
-    'Reserve a family table for the Citychurch Christmas Banquets on December 15 or 16, 2026. Doors open at 5:30 PM.',
+    `Reserve your table for the ${CHRISTMAS_PARTY_NAME} on December 15 or 16, 2026. Doors open at 6:00 PM. Dinner at 6:30 PM.`,
   openGraph: {
     title: 'Reserve Your Family’s Christmas Table',
     description:
-      'Choose December 15 or 16 and reserve one table for up to eight family members at Citychurch Amarillo.',
+      `Choose December 15 or 16 and reserve your table for the ${CHRISTMAS_PARTY_NAME} at Citychurch Amarillo.`,
     url: 'https://www.citykid.me/christmas',
     siteName: 'Citychurch Amarillo',
     images: [
       {
-        url: '/images/web-hero-3-27-26.png',
-        width: 1200,
-        height: 630,
-        alt: 'A child smiling at Citychurch Amarillo',
+        url: '/images/christmas-party-hero.jpg',
+        width: 1920,
+        height: 1080,
+        alt: 'A Christmas gift bursts open with toys, desserts, and music notes',
       },
     ],
     type: 'website',
@@ -29,8 +35,8 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Reserve Your Family’s Christmas Table',
-    description: 'December 15 or 16 · Doors open at 5:30 PM · Dinner at 6:00 PM',
-    images: ['/images/web-hero-3-27-26.png'],
+    description: 'December 15 or 16 · Doors open at 6:00 PM · Dinner at 6:30 PM',
+    images: ['/images/christmas-party-hero.jpg'],
   },
 };
 
@@ -66,7 +72,7 @@ export default async function ChristmasPage() {
               opacity: 0.86,
             }}
           >
-            A Citychurch Christmas
+            Free · {CHRISTMAS_PARTY_NAME}
           </p>
           <h1
             style={{
@@ -105,7 +111,7 @@ export default async function ChristmasPage() {
         <div className="christmas-schedule-grid" style={{ maxWidth: '920px', margin: '0 auto' }}>
           <div>
             <p style={{ fontSize: '0.7rem', fontWeight: 750, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Banquet dates
+              Party dates
             </p>
             <p style={{ marginTop: '0.3rem', fontWeight: 700 }}>
               December 15 &amp; 16, 2026
@@ -116,15 +122,17 @@ export default async function ChristmasPage() {
               Evening schedule
             </p>
             <p style={{ marginTop: '0.3rem', fontWeight: 700 }}>
-              Doors 5:30 · Dinner 6:00 · Ends 7:30
+              {firstBanquet
+                ? formatPartySchedule(firstBanquet.doors_open, firstBanquet.dinner_at)
+                : formatPartySchedule('18:00:00', '18:30:00')}
             </p>
           </div>
           <div>
             <p style={{ fontSize: '0.7rem', fontWeight: 750, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Your reservation
+              Place
             </p>
             <p style={{ marginTop: '0.3rem', fontWeight: 700 }}>
-              One table · Up to 8 guests
+              {CHRISTMAS_PARTY_PLACE}
             </p>
           </div>
         </div>
@@ -143,7 +151,7 @@ export default async function ChristmasPage() {
                 marginBottom: '0.75rem',
               }}
             >
-              Christmas Banquet RSVP
+              Christmas Party RSVP
             </p>
             <h2
               style={{
@@ -156,7 +164,7 @@ export default async function ChristmasPage() {
               Choose your evening
             </h2>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.75, maxWidth: '620px', margin: '0 auto' }}>
-              Each banquet has 15 family tables. Your reservation holds one complete table for your household, with seating for up to eight guests.
+              {CHRISTMAS_PARTY_INVITE_LINE}
             </p>
           </div>
 
@@ -208,7 +216,7 @@ export default async function ChristmasPage() {
                 A warm evening for the whole family
               </h2>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.75 }}>
-                Doors open at {firstBanquet ? formatBanquetTime(firstBanquet.doors_open) : '5:30 PM'}, giving your family time to get settled before dinner is served at {firstBanquet ? formatBanquetTime(firstBanquet.dinner_at) : '6:00 PM'}. The banquet concludes by {firstBanquet ? formatBanquetTime(firstBanquet.ends_at) : '7:30 PM'}.
+                Doors open at {firstBanquet ? formatBanquetTime(firstBanquet.doors_open) : '6:00 PM'}, giving your family time to get settled before dinner is served at {firstBanquet ? formatBanquetTime(firstBanquet.dinner_at) : '6:30 PM'}.
               </p>
             </div>
             <div
