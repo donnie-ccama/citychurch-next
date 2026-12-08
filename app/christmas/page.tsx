@@ -25,8 +25,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/images/christmas-party-hero.jpg',
-        width: 1200,
-        height: 630,
+        width: 1920,
+        height: 1080,
         alt: 'A Christmas gift bursts open with toys, desserts, and music notes',
       },
     ],

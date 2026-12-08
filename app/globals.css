@@ -2286,7 +2286,17 @@ body.themed-transition {
   object-position: right center;
   position: absolute;
   width: 100%;
+  pointer-events: none;
   z-index: -3;
+}
+
+.christmas-party-hero-video::-webkit-media-controls-start-playback-button {
+  -webkit-appearance: none;
+  display: none !important;
+}
+
+.christmas-party-hero-video::-webkit-media-controls {
+  display: none !important;
 }
 
 .christmas-party-hero-scrim {
@@ -2452,6 +2462,20 @@ body.themed-transition {
 
   .christmas-party-hero-give {
     padding-block: 0.5rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  /* One height for spacer and media so the copy stays near the fold on tablet landscape. */
+  .christmas-party-hero::before,
+  .christmas-party-hero-video {
+    aspect-ratio: auto;
+    height: min(56.25vw, 42svh);
+  }
+
+  .christmas-party-hero-poster {
+    aspect-ratio: auto;
+    height: min(56.25vw, 42svh) !important;
   }
 }
 

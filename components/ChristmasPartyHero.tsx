@@ -20,7 +20,6 @@ export default function ChristmasPartyHero() {
         loop
         playsInline
         preload="metadata"
-        poster="/images/christmas-party-hero.jpg"
         aria-hidden="true"
       >
         <source src="/videos/christmas-party-hero.webm" type="video/webm" />
