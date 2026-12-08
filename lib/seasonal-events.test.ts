@@ -22,7 +22,7 @@ test('the season calendar expands Ready events while honoring date exceptions', 
   assert.equal(seasonEvents.length, 39);
 });
 
-test('Family Night does not appear during the Christmas banquet or holiday weeks', () => {
+test('Family Night does not appear during the Christmas party or holiday weeks', () => {
   const december16Events = seasonEvents
     .filter((event) => event.date === '2026-12-16')
     .map((event) => event.title);
@@ -30,21 +30,33 @@ test('Family Night does not appear during the Christmas banquet or holiday weeks
     .filter((event) => event.title === 'Family Night at Citychurch')
     .map((event) => event.date);
 
-  assert.deepEqual(december16Events, ['Wednesday Night Christmas Banquet']);
+  assert.deepEqual(december16Events, ['Citychurch Christmas Party']);
   assert.equal(familyNightDates.includes('2026-11-25'), false);
   assert.equal(familyNightDates.includes('2026-12-23'), false);
   assert.equal(familyNightDates.includes('2026-12-30'), false);
 });
 
-test('both completed Christmas banquet dates appear in the season', () => {
-  const christmasBanquets = seasonEvents
-    .filter((event) => event.title.endsWith('Night Christmas Banquet'))
+test('both Christmas party dates appear in the season', () => {
+  const christmasParties = seasonEvents
+    .filter((event) => event.title === 'Citychurch Christmas Party')
     .map((event) => [event.title, event.date]);
 
-  assert.deepEqual(christmasBanquets, [
-    ['Tuesday Night Christmas Banquet', '2026-12-15'],
-    ['Wednesday Night Christmas Banquet', '2026-12-16'],
+  assert.deepEqual(christmasParties, [
+    ['Citychurch Christmas Party', '2026-12-15'],
+    ['Citychurch Christmas Party', '2026-12-16'],
   ]);
+});
+
+test('the Christmas party entries show the new time and place', () => {
+  const parties = seasonEvents.filter((event) => event.title === 'Citychurch Christmas Party');
+  assert.deepEqual(parties.map((event) => event.date), ['2026-12-15', '2026-12-16']);
+  for (const party of parties) {
+    assert.equal(party.time, 'Doors 6:00 PM · Dinner 6:30 PM');
+    assert.equal(party.location, 'Citychurch’s Cafe, 205 S. Polk St');
+    assert.equal(party.category, 'Christmas');
+    assert.equal(party.actionLabel, 'Reserve your table');
+    assert.doesNotMatch(party.description + party.details, /banquet|7:30/i);
+  }
 });
 
 test('one-time celebrations remain distinct from expanded weekly gatherings', () => {
@@ -55,17 +67,17 @@ test('one-time celebrations remain distinct from expanded weekly gatherings', ()
   assert.deepEqual(oneTimeEvents, [
     ["Citychurch Children's Day Celebration", '2026-10-17'],
     ['Thanksgiving Worship and Banquet', '2026-11-22'],
-    ['Tuesday Night Christmas Banquet', '2026-12-15'],
-    ['Wednesday Night Christmas Banquet', '2026-12-16'],
+    ['Citychurch Christmas Party', '2026-12-15'],
+    ['Citychurch Christmas Party', '2026-12-16'],
   ]);
 });
 
 test('every calendar event includes full details and an action link', () => {
   for (const event of seasonEvents) {
     assert.ok(event.details);
-    if (event.title.endsWith('Night Christmas Banquet')) {
+    if (event.title === 'Citychurch Christmas Party') {
       assert.equal(event.href, '/christmas');
-      assert.equal(event.actionLabel, 'Reserve a table');
+      assert.equal(event.actionLabel, 'Reserve your table');
     } else {
       assert.equal(event.href, '/visit');
       assert.equal(event.actionLabel, 'Plan your visit');
@@ -89,8 +101,8 @@ test('season highlights are the upcoming one-time featured events, in date order
     highlights.map((event) => [event.date, event.title]),
     [
       ['2026-11-22', 'Thanksgiving Worship and Banquet'],
-      ['2026-12-15', 'Tuesday Night Christmas Banquet'],
-      ['2026-12-16', 'Wednesday Night Christmas Banquet'],
+      ['2026-12-15', 'Citychurch Christmas Party'],
+      ['2026-12-16', 'Citychurch Christmas Party'],
     ]
   );
 });
@@ -109,10 +121,10 @@ test('season highlights cap at three events', () => {
   assert.equal(highlights[0].title, "Citychurch Children's Day Celebration");
 });
 
-test('Christmas banquet highlights link to the reservation page', () => {
+test('Christmas party highlights link to the reservation page', () => {
   const highlights = getSeasonHighlights(seasonEvents, '2026-12-01');
   for (const event of highlights) {
     assert.equal(event.href, '/christmas');
-    assert.equal(event.actionLabel, 'Reserve a table');
+    assert.equal(event.actionLabel, 'Reserve your table');
   }
 });
