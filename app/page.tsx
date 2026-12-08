@@ -10,6 +10,8 @@ import PhotoCarousel from '@/components/PhotoCarousel';
 import { createServerClient } from '@/lib/supabase-server';
 import { BlogPost } from '@/lib/types';
 import HolidayGivingHero from '@/components/HolidayGivingHero';
+import ChristmasPartyHero from '@/components/ChristmasPartyHero';
+import { isChristmasPartySeason } from '@/lib/christmas';
 import SeasonHighlights from '@/components/SeasonHighlights';
 import { getCitychurchTodayIso, getSeasonHighlights, seasonEvents } from '@/lib/seasonal-events';
 
@@ -36,11 +38,8 @@ export default async function Home() {
   return (
     <div className="home-shell">
 
-      {/*
-        Holiday 2026: the first screen asks. $25 gives one child Christmas.
-        The season calendar lives on /events; the strip below keeps the dates in view.
-      */}
-      <HolidayGivingHero />
+      {/* Party hero through December 16, then the giving hero returns. */}
+      {isChristmasPartySeason(todayIso) ? <ChristmasPartyHero /> : <HolidayGivingHero />}
       <SeasonHighlights events={getSeasonHighlights(seasonEvents, todayIso)} />
 
       {/* FIRST-TIME VISITOR BANNER */}
