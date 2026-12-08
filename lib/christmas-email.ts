@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { Resend } from 'resend';
-import { formatBanquetDate, formatBanquetTime } from '@/lib/christmas';
+import { CHRISTMAS_PARTY_NAME, formatBanquetDate, formatPartySchedule } from '@/lib/christmas';
 
 interface ReservationEmailInput {
   reservationId: string;
@@ -55,7 +55,7 @@ export async function sendChristmasReservationEmails(
 
   const resend = new Resend(apiKey);
   const banquetDate = formatBanquetDate(input.eventDate);
-  const schedule = `Doors ${formatBanquetTime(input.doorsOpen)} · Dinner ${formatBanquetTime(input.dinnerAt)} · Ends ${formatBanquetTime(input.endsAt)}`;
+  const schedule = formatPartySchedule(input.doorsOpen, input.dinnerAt);
   const isWaitlisted = input.status === 'waitlisted';
   const statusLabel = isWaitlisted ? 'Waitlist request' : 'Table reservation';
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.citykid.me';
@@ -94,10 +94,10 @@ export async function sendChristmasReservationEmails(
   const guestHtml = `
     <div style="background:#f8f6f5;padding:32px 16px;font-family:Arial,sans-serif;">
       <div style="max-width:620px;margin:0 auto;background:white;border:1px solid #e7e2df;border-radius:12px;padding:28px;">
-        <p style="margin:0 0 8px;color:#d44b83;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">Citychurch Christmas Banquets</p>
+        <p style="margin:0 0 8px;color:#d44b83;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">${escapeHtml(CHRISTMAS_PARTY_NAME)}</p>
         <h1 style="margin:0 0 14px;color:#241f1d;font-size:26px;">${isWaitlisted ? 'You’re on the waitlist' : 'Your family table is reserved'}</h1>
         <p style="margin:0 0 22px;color:#655c58;line-height:1.6;">${isWaitlisted
-          ? 'We’ll contact you if a table becomes available for your selected banquet.'
+          ? 'We’ll contact you if a table becomes available for your selected party.'
           : 'We’re looking forward to celebrating Christmas with your family.'}</p>
         <table style="border-collapse:collapse;width:100%;">
           ${detailRow('Confirmation', input.confirmationCode)}
@@ -127,8 +127,8 @@ export async function sendChristmasReservationEmails(
         to: input.email,
         replyTo: adminEmail,
         subject: isWaitlisted
-          ? `Christmas banquet waitlist · ${banquetDate}`
-          : `Your Citychurch Christmas table · ${banquetDate}`,
+          ? `Christmas party waitlist · ${banquetDate}`
+          : `Your Christmas party table · ${banquetDate}`,
         html: guestHtml,
       },
       { idempotencyKey: `christmas-guest-${input.reservationId}` }
