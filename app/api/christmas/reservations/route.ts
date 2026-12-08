@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       {
-        error: 'That banquet just filled. Your information is still here—please choose the other date.',
+        error: 'That party just filled. Your information is still here—please choose the other date.',
         code: 'BANQUET_FULL',
         banquets: banquets ?? [],
       },
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (result.outcome === 'invalid' || result.outcome === 'invalid_banquet' || !result.reservation_id) {
-    return NextResponse.json({ error: 'Please check your banquet selection and try again.' }, { status: 400 });
+    return NextResponse.json({ error: 'Please check your party selection and try again.' }, { status: 400 });
   }
 
   const { data: reservation, error: reservationError } = await supabase

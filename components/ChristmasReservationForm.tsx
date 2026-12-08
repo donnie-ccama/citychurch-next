@@ -50,7 +50,7 @@ function availabilityLabel(banquet: ChristmasBanquet): string {
   const available = tablesAvailable(banquet);
   if (available === 0) return 'Full';
   if (available <= 3) return `Only ${available} ${available === 1 ? 'table' : 'tables'} left`;
-  return `${available} tables available`;
+  return 'Tables available';
 }
 
 export default function ChristmasReservationForm({
