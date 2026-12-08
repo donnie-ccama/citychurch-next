@@ -2290,7 +2290,7 @@ body.themed-transition {
 }
 
 .christmas-party-hero-scrim {
-  background: linear-gradient(90deg, rgba(4, 30, 18, 0.92) 0%, rgba(4, 30, 18, 0.75) 38%, rgba(4, 30, 18, 0) 62%);
+  background: linear-gradient(90deg, rgba(4, 30, 18, 0.94) 0%, rgba(4, 30, 18, 0.86) 42%, rgba(4, 30, 18, 0) 68%);
   inset: 0;
   position: absolute;
   z-index: -2;
@@ -2304,7 +2304,7 @@ body.themed-transition {
 }
 
 .christmas-party-hero-copy {
-  max-width: 580px;
+  max-width: min(580px, 46vw);
 }
 
 .christmas-party-hero-eyebrow {
@@ -2408,7 +2408,7 @@ body.themed-transition {
   text-decoration-color: #fff;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .christmas-party-hero {
     background: rgb(4, 30, 18);
     display: block;
@@ -2417,7 +2417,7 @@ body.themed-transition {
 
   /* Spacer that reserves the media block in flow; the media is absolutely positioned over it. */
   .christmas-party-hero::before {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     content: '';
     display: block;
     width: 100%;
@@ -2425,17 +2425,17 @@ body.themed-transition {
 
   /* !important beats the inline height and inset that next/image fill sets. */
   .christmas-party-hero-poster {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     bottom: auto !important;
     height: auto !important;
-    object-position: 85% center;
+    object-position: right center;
   }
 
   .christmas-party-hero-video {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
     bottom: auto;
     height: auto;
-    object-position: 85% center;
+    object-position: right center;
   }
 
   .christmas-party-hero-scrim {
@@ -2443,7 +2443,27 @@ body.themed-transition {
   }
 
   .christmas-party-hero-layout {
-    padding: 1.75rem 1rem 2.25rem;
+    padding: 1.75rem clamp(1rem, 5vw, 3rem) 2.25rem;
+  }
+
+  .christmas-party-hero-copy {
+    max-width: 580px;
+  }
+
+  .christmas-party-hero-give {
+    padding-block: 0.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .christmas-party-hero::before {
+    aspect-ratio: 4 / 3;
+  }
+
+  .christmas-party-hero-poster,
+  .christmas-party-hero-video {
+    aspect-ratio: 4 / 3;
+    object-position: 85% center;
   }
 
   .christmas-party-hero-copy h1 {
