@@ -1,8 +1,8 @@
 import { after, NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
 import { sendChristmasReservationEmails } from '@/lib/christmas-email';
-import { syncToGoogleSheets } from '@/lib/google-sheets';
-import { CHRISTMAS_EVENT_SLUG, formatBanquetDate } from '@/lib/christmas';
+import { syncChristmasSignupToCrm } from '@/lib/christmas-crm';
+import { CHRISTMAS_EVENT_SLUG } from '@/lib/christmas';
 
 interface ReservationRequest {
   banquetId?: unknown;
@@ -231,13 +231,15 @@ export async function POST(request: NextRequest) {
       .eq('id', reservation.id);
 
     after(() =>
-      syncToGoogleSheets('Registrations', [
-        `${event.title} — ${formatBanquetDate(banquet.event_date, false)} — ${reservation.status} — ${reservation.confirmation_code}`,
-        reservation.contact_name,
-        reservation.email,
-        reservation.phone,
-        String(reservation.guest_count),
-        [
+      syncChristmasSignupToCrm({
+        eventDate: banquet.event_date,
+        status: reservation.status,
+        confirmationCode: reservation.confirmation_code,
+        contactName: reservation.contact_name,
+        email: reservation.email,
+        phone: reservation.phone,
+        guestCount: reservation.guest_count,
+        notes: [
           `Regular church attendance: ${reservation.attends_church_regularly ? `Yes${reservation.church_name ? ` — ${reservation.church_name}` : ''}` : 'No'}`,
           reservation.dietary_notes,
           reservation.accessibility_notes,
@@ -245,8 +247,7 @@ export async function POST(request: NextRequest) {
         ]
           .filter(Boolean)
           .join(' | '),
-        new Date().toISOString(),
-      ]).catch((error) => console.error('[Sheets Sync Error - Christmas]', error))
+      }).catch((error) => console.error('[CRM Sync Error - Christmas]', error))
     );
   }
 
