@@ -7,7 +7,7 @@ import { LOGO_SRC } from '@/lib/brand';
 export const metadata: Metadata = {
   title: 'Give a Child Christmas — Citychurch Amarillo',
   description:
-    'More than 5,000 children in Amarillo would wake up to no gifts this year. $25 gives one child gifts their parent chooses, a seat at the Christmas Banquet, and a year of care.',
+    'More than 5,000 children in Amarillo would wake up to no gifts this year. $25 gives one child gifts their parent chooses, a seat at the Christmas Party, and a year of care.',
 };
 
 const whatItGives = [
@@ -16,7 +16,7 @@ const whatItGives = [
     copy: 'Parents shop and pick the gifts for their own children. Every gift is given with dignity.',
   },
   {
-    title: 'A seat at the Christmas Banquet',
+    title: 'A seat at the Christmas Party',
     copy: 'December 15 and 16. The family eats together, and the gifts go home with them.',
   },
   {
@@ -50,7 +50,7 @@ export default function DonatePage() {
 
           <p className="giving-aside">
             Want to see it for yourself?{' '}
-            <Link href="/christmas">Reserve a table at the banquet</Link> or{' '}
+            <Link href="/christmas">Reserve a table at the party</Link> or{' '}
             <Link href="/contact">ask us about giving</Link>.
           </p>
         </div>

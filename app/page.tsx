@@ -18,7 +18,7 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Citychurch — ...for the heart of the city.',
-  description: 'Citychurch Amarillo — Finding, feeding, and teaching children and families who are most vulnerable. This Christmas, $25 gives one child gifts, a banquet seat, and a year of care.',
+  description: 'Citychurch Amarillo — Finding, feeding, and teaching children and families who are most vulnerable. Join the free Citychurch Christmas Party on December 15 or 16.',
 };
 
 export default async function Home() {
