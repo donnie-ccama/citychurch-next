@@ -2,7 +2,7 @@ import { after, NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
 import { sendChristmasReservationEmails } from '@/lib/christmas-email';
 import { syncChristmasSignupToCrm } from '@/lib/christmas-crm';
-import { CHRISTMAS_EVENT_SLUG } from '@/lib/christmas';
+import { CHRISTMAS_EVENT_SLUG, CHRISTMAS_PARTY_PLACE } from '@/lib/christmas';
 
 interface ReservationRequest {
   banquetId?: unknown;
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
     typeof attendsChurchRegularly !== 'boolean'
   ) {
     return NextResponse.json(
-      { error: 'Please complete every required field. Tables seat up to eight guests.' },
+      { error: 'Please complete every required field.' },
       { status: 400 }
     );
   }
@@ -94,10 +94,10 @@ export async function POST(request: NextRequest) {
           contactName,
           guestCount,
           eventDate,
-          doorsOpen: '17:30:00',
-          dinnerAt: '18:00:00',
+          doorsOpen: '18:00:00',
+          dinnerAt: '18:30:00',
           endsAt: '19:30:00',
-          location: 'Citychurch Downtown, 205 S. Polk St, Amarillo, TX 79101',
+          location: CHRISTMAS_PARTY_PLACE,
         },
       });
     }
