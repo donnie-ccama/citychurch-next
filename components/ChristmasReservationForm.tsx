@@ -1,11 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   type ChristmasBanquet,
   formatBanquetDate,
   formatPartySchedule,
-  tablesAvailable,
+  seatsAvailable,
 } from '@/lib/christmas';
 
 interface ChristmasReservationFormProps {
@@ -19,12 +19,74 @@ interface Confirmation {
   status: 'confirmed' | 'waitlisted';
   contactName: string;
   guestCount: number;
-  eventDate: string;
-  doorsOpen: string;
-  dinnerAt: string;
-  endsAt: string;
+  eventDate: string | null;
+  doorsOpen: string | null;
+  dinnerAt: string | null;
+  endsAt: string | null;
   location: string;
 }
+
+interface FullParty {
+  fullBanquetId: string;
+  alternativeBanquetId: string | null;
+}
+
+type SubmitAction = 'form' | 'alternative' | 'waitlist';
+
+const cardStyle: React.CSSProperties = {
+  padding: 'clamp(1.5rem, 5vw, 2.5rem)',
+  backgroundColor: 'var(--bg-card)',
+  border: '1px solid var(--border-color)',
+  borderRadius: '14px',
+  boxShadow: '0 12px 34px rgba(54, 41, 35, 0.08)',
+};
+
+const eyebrowStyle: React.CSSProperties = {
+  color: 'var(--accent)',
+  fontSize: '0.75rem',
+  fontWeight: 700,
+  letterSpacing: '0.1em',
+  textTransform: 'uppercase',
+  marginBottom: '0.75rem',
+};
+
+const headingStyle: React.CSSProperties = {
+  fontSize: 'clamp(1.65rem, 5vw, 2.25rem)',
+  lineHeight: 1.15,
+  letterSpacing: '-0.035em',
+  marginBottom: '0.875rem',
+};
+
+const errorStyle: React.CSSProperties = {
+  marginTop: '1.5rem',
+  padding: '0.875rem 1rem',
+  border: '1px solid rgba(220, 38, 38, 0.35)',
+  borderRadius: '8px',
+  backgroundColor: 'rgba(239, 68, 68, 0.08)',
+  color: '#b91c1c',
+  fontSize: '0.9rem',
+  lineHeight: 1.5,
+};
+
+const primaryButtonStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '1rem 1.25rem',
+  backgroundColor: 'var(--accent)',
+  color: 'white',
+  fontSize: '1rem',
+  fontWeight: 700,
+  border: 0,
+  borderRadius: '8px',
+  cursor: 'pointer',
+  fontFamily: "'Inter', system-ui, sans-serif",
+};
+
+const secondaryButtonStyle: React.CSSProperties = {
+  ...primaryButtonStyle,
+  backgroundColor: 'transparent',
+  color: 'var(--accent)',
+  border: '2px solid var(--accent)',
+};
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -46,11 +108,13 @@ const labelStyle: React.CSSProperties = {
   color: 'var(--text-primary)',
 };
 
+const LOW_SEAT_THRESHOLD = 20;
+
 function availabilityLabel(banquet: ChristmasBanquet): string {
-  const available = tablesAvailable(banquet);
+  const available = seatsAvailable(banquet);
   if (available === 0) return 'Full';
-  if (available <= 3) return `Only ${available} ${available === 1 ? 'household reservation' : 'household reservations'} left`;
-  return 'Reservations available';
+  if (available <= LOW_SEAT_THRESHOLD) return `Only ${available} ${available === 1 ? 'seat' : 'seats'} left`;
+  return 'Seats available';
 }
 
 export default function ChristmasReservationForm({
@@ -59,7 +123,7 @@ export default function ChristmasReservationForm({
   usingPreviewData,
 }: ChristmasReservationFormProps) {
   const [banquets, setBanquets] = useState(initialBanquets);
-  const firstAvailable = banquets.find((banquet) => tablesAvailable(banquet) > 0);
+  const firstAvailable = banquets.find((banquet) => seatsAvailable(banquet) > 0);
   const [selectedBanquetId, setSelectedBanquetId] = useState(
     firstAvailable?.id ?? banquets[0]?.id ?? ''
   );
@@ -75,16 +139,20 @@ export default function ChristmasReservationForm({
     comments: '',
     website: '',
   });
+  const [step, setStep] = useState<'form' | 'full'>('form');
+  const [fullParty, setFullParty] = useState<FullParty | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
+  const [pendingAction, setPendingAction] = useState<SubmitAction | null>(null);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [previewConfirmation, setPreviewConfirmation] = useState(false);
+  const fullHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  const allFull = useMemo(
-    () => banquets.length > 0 && banquets.every((banquet) => tablesAvailable(banquet) === 0),
-    [banquets]
-  );
   const selectedBanquet = banquets.find((banquet) => banquet.id === selectedBanquetId);
+
+  useEffect(() => {
+    if (step === 'full') fullHeadingRef.current?.focus();
+  }, [step, fullParty]);
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -93,9 +161,13 @@ export default function ChristmasReservationForm({
     setFormData((current) => ({ ...current, [name]: value }));
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const submitReservation = async (
+    action: SubmitAction,
+    banquetId: string,
+    joinWaitlist: boolean
+  ) => {
     setStatus('loading');
+    setPendingAction(action);
     setError('');
 
     try {
@@ -103,7 +175,7 @@ export default function ChristmasReservationForm({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          banquetId: selectedBanquetId,
+          banquetId,
           contactName: formData.contactName,
           email: formData.email,
           phone: formData.phone,
@@ -115,27 +187,34 @@ export default function ChristmasReservationForm({
           accessibilityNotes: formData.accessibilityNotes,
           comments: formData.comments,
           website: formData.website,
-          joinWaitlist: allFull,
+          joinWaitlist,
         }),
       });
 
       const result = await response.json();
 
       if (!response.ok) {
-        if (result.code === 'BANQUET_FULL' && Array.isArray(result.banquets)) {
-          setBanquets((current) =>
-            current.map((banquet) => {
-              const fresh = result.banquets.find((item: { id: string }) => item.id === banquet.id);
-              return fresh ? { ...banquet, ...fresh } : banquet;
-            })
-          );
-          const alternative = banquets.find(
-            (banquet) => banquet.id !== selectedBanquetId && tablesAvailable(banquet) > 0
-          );
-          if (alternative) setSelectedBanquetId(alternative.id);
+        if (result.code === 'BANQUET_FULL') {
+          if (Array.isArray(result.banquets)) {
+            setBanquets((current) =>
+              current.map((banquet) => {
+                const fresh = result.banquets.find((item: { id: string }) => item.id === banquet.id);
+                return fresh ? { ...banquet, ...fresh } : banquet;
+              })
+            );
+          }
+          setFullParty({
+            fullBanquetId: result.fullBanquetId ?? banquetId,
+            alternativeBanquetId: result.alternativeBanquetId ?? null,
+          });
+          setStep('full');
+          setStatus('idle');
+          setPendingAction(null);
+          return;
         }
         setError(result.error ?? 'Something went wrong. Please try again.');
         setStatus('idle');
+        setPendingAction(null);
         return;
       }
 
@@ -147,53 +226,52 @@ export default function ChristmasReservationForm({
         setError('Please try again or contact Citychurch for help.');
         setStatus('idle');
       }
+      setPendingAction(null);
     } catch {
       setError('We could not reach the registration service. Please try again.');
       setStatus('idle');
+      setPendingAction(null);
     }
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void submitReservation('form', selectedBanquetId, false);
+  };
+
+  const handleRegisterAlternative = () => {
+    if (!fullParty?.alternativeBanquetId) return;
+    setSelectedBanquetId(fullParty.alternativeBanquetId);
+    void submitReservation('alternative', fullParty.alternativeBanquetId, false);
+  };
+
+  const handleJoinWaitlist = () => {
+    void submitReservation('waitlist', fullParty?.fullBanquetId ?? selectedBanquetId, true);
+  };
+
+  const handleGoBack = () => {
+    setStep('form');
+    setFullParty(null);
+    setError('');
   };
 
   if (status === 'success' && confirmation) {
     const waitlisted = confirmation.status === 'waitlisted';
+    const { eventDate, doorsOpen, dinnerAt } = confirmation;
     return (
-      <div
-        role="status"
-        style={{
-          padding: 'clamp(1.5rem, 5vw, 2.5rem)',
-          backgroundColor: 'var(--bg-card)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '14px',
-          boxShadow: '0 12px 34px rgba(54, 41, 35, 0.08)',
-        }}
-      >
-        <p
-          style={{
-            color: 'var(--accent)',
-            fontSize: '0.75rem',
-            fontWeight: 700,
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            marginBottom: '0.75rem',
-          }}
-        >
+      <div role="status" style={cardStyle}>
+        <p style={eyebrowStyle}>
           {waitlisted ? 'Waitlist received' : 'Reservation received'}
         </p>
-        <h2
-          style={{
-            fontSize: 'clamp(1.65rem, 5vw, 2.25rem)',
-            lineHeight: 1.15,
-            letterSpacing: '-0.035em',
-            marginBottom: '0.875rem',
-          }}
-        >
+        <h2 style={headingStyle}>
           {waitlisted
-            ? `We’ll contact you if space opens, ${confirmation.contactName}.`
+            ? `You are on the waitlist, ${confirmation.contactName}.`
             : 'Your reservation is awaiting approval.'}
         </h2>
         <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '1.75rem' }}>
           {waitlisted
-            ? 'Your selected party is currently full. Your place on the waitlist is saved.'
-            : `Your request covers ${confirmation.guestCount} ${confirmation.guestCount === 1 ? 'guest' : 'guests'}.`}
+            ? 'Both parties are full right now. We will contact you if seats open at either party.'
+            : `Your request covers ${confirmation.guestCount} ${confirmation.guestCount === 1 ? 'person' : 'people'} in your household. We will email your family’s ticket after approval.`}
         </p>
 
         <div
@@ -213,22 +291,26 @@ export default function ChristmasReservationForm({
               {confirmation.confirmationCode}
             </p>
           </div>
-          <div>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Party
-            </p>
-            <p style={{ color: 'var(--text-primary)', fontWeight: 650 }}>
-              {formatBanquetDate(confirmation.eventDate)}
-            </p>
-          </div>
-          <div>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Schedule
-            </p>
-            <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              {formatPartySchedule(confirmation.doorsOpen, confirmation.dinnerAt)}
-            </p>
-          </div>
+          {eventDate && (
+            <div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Party
+              </p>
+              <p style={{ color: 'var(--text-primary)', fontWeight: 650 }}>
+                {formatBanquetDate(eventDate)}
+              </p>
+            </div>
+          )}
+          {eventDate && doorsOpen && dinnerAt && (
+            <div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Schedule
+              </p>
+              <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                {formatPartySchedule(doorsOpen, dinnerAt)}
+              </p>
+            </div>
+          )}
           <div>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               Location
@@ -242,6 +324,92 @@ export default function ChristmasReservationForm({
             Local preview: this sample confirmation was not stored or emailed.
           </p>
         )}
+      </div>
+    );
+  }
+
+  if (step === 'full' && fullParty) {
+    const fullBanquet = banquets.find((banquet) => banquet.id === fullParty.fullBanquetId);
+    const alternativeBanquet = fullParty.alternativeBanquetId
+      ? banquets.find((banquet) => banquet.id === fullParty.alternativeBanquetId)
+      : undefined;
+    const fullDate = fullBanquet ? formatBanquetDate(fullBanquet.event_date, false) : 'selected';
+    const alternativeDate = alternativeBanquet
+      ? formatBanquetDate(alternativeBanquet.event_date, false)
+      : null;
+    const loading = status === 'loading';
+
+    return (
+      <div style={cardStyle} aria-busy={loading}>
+        <p style={eyebrowStyle}>Party full</p>
+        <h2 ref={fullHeadingRef} tabIndex={-1} style={{ ...headingStyle, outline: 'none' }}>
+          The {fullDate} party is full
+        </h2>
+        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '1.75rem' }}>
+          {alternativeDate
+            ? `You can register for the ${alternativeDate} party with the same information, or join the one waitlist shared by both parties.`
+            : 'The other party cannot seat your family either. You can join the one waitlist shared by both parties with the same information.'}
+        </p>
+
+        {error && (
+          <div role="alert" style={{ ...errorStyle, marginTop: 0, marginBottom: '1.25rem' }}>
+            {error}
+          </div>
+        )}
+
+        <div style={{ display: 'grid', gap: '0.75rem' }}>
+          {alternativeDate && (
+            <button
+              type="button"
+              onClick={handleRegisterAlternative}
+              disabled={loading}
+              style={{
+                ...primaryButtonStyle,
+                cursor: loading ? 'wait' : 'pointer',
+                opacity: loading ? 0.72 : 1,
+              }}
+            >
+              {loading && pendingAction === 'alternative'
+                ? 'Saving your reservation…'
+                : `Register for ${alternativeDate}`}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleJoinWaitlist}
+            disabled={loading}
+            style={{
+              ...(alternativeDate ? secondaryButtonStyle : primaryButtonStyle),
+              cursor: loading ? 'wait' : 'pointer',
+              opacity: loading ? 0.72 : 1,
+            }}
+          >
+            {loading && pendingAction === 'waitlist'
+              ? 'Adding you to the waitlist…'
+              : 'Add me to the waitlist'}
+          </button>
+        </div>
+
+        <p style={{ marginTop: '1.25rem', textAlign: 'center' }}>
+          <button
+            type="button"
+            onClick={handleGoBack}
+            disabled={loading}
+            style={{
+              background: 'none',
+              border: 0,
+              padding: 0,
+              color: 'var(--accent)',
+              fontSize: '0.875rem',
+              fontWeight: 700,
+              textDecoration: 'underline',
+              cursor: loading ? 'wait' : 'pointer',
+              fontFamily: "'Inter', system-ui, sans-serif",
+            }}
+          >
+            Go back
+          </button>
+        </p>
       </div>
     );
   }
@@ -277,10 +445,10 @@ export default function ChristmasReservationForm({
         </legend>
         <div className="christmas-banquet-grid">
           {banquets.map((banquet) => {
-            const available = tablesAvailable(banquet);
+            const available = seatsAvailable(banquet);
             const isFull = available === 0;
             const selected = banquet.id === selectedBanquetId;
-            const disabled = isFull && !allFull;
+            const disabled = isFull;
 
             return (
               <label
@@ -320,7 +488,7 @@ export default function ChristmasReservationForm({
                 <p
                   style={{
                     marginTop: '0.9rem',
-                    color: isFull ? 'var(--text-muted)' : available <= 3 ? '#b45309' : 'var(--accent)',
+                    color: isFull ? 'var(--text-muted)' : available <= LOW_SEAT_THRESHOLD ? '#b45309' : 'var(--accent)',
                     fontSize: '0.8125rem',
                     fontWeight: 750,
                   }}
@@ -331,11 +499,6 @@ export default function ChristmasReservationForm({
             );
           })}
         </div>
-        {allFull && (
-          <p style={{ marginTop: '1rem', color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '0.9rem' }}>
-            Both parties are full. Choose your preferred date and submit the form to join its waitlist.
-          </p>
-        )}
       </fieldset>
 
       <div className="christmas-form-grid">
@@ -353,7 +516,7 @@ export default function ChristmasReservationForm({
           />
         </div>
         <div>
-          <label htmlFor="christmas-guests" style={labelStyle}>People in your household</label>
+          <label htmlFor="christmas-guests" style={labelStyle}>Number of guests</label>
           <select
             id="christmas-guests"
             name="guestCount"
@@ -500,19 +663,7 @@ export default function ChristmasReservationForm({
       </div>
 
       {error && (
-        <div
-          role="alert"
-          style={{
-            marginTop: '1.5rem',
-            padding: '0.875rem 1rem',
-            border: '1px solid rgba(220, 38, 38, 0.35)',
-            borderRadius: '8px',
-            backgroundColor: 'rgba(239, 68, 68, 0.08)',
-            color: '#b91c1c',
-            fontSize: '0.9rem',
-            lineHeight: 1.5,
-          }}
-        >
+        <div role="alert" style={errorStyle}>
           {error}
         </div>
       )}
@@ -521,25 +672,13 @@ export default function ChristmasReservationForm({
         type="submit"
         disabled={status === 'loading' || !selectedBanquet}
         style={{
-          width: '100%',
+          ...primaryButtonStyle,
           marginTop: '1.75rem',
-          padding: '1rem 1.25rem',
-          backgroundColor: 'var(--accent)',
-          color: 'white',
-          fontSize: '1rem',
-          fontWeight: 700,
-          border: 0,
-          borderRadius: '8px',
           cursor: status === 'loading' ? 'wait' : 'pointer',
           opacity: status === 'loading' ? 0.72 : 1,
-          fontFamily: "'Inter', system-ui, sans-serif",
         }}
       >
-        {status === 'loading'
-          ? 'Saving your reservation…'
-          : allFull
-            ? `Join the ${selectedBanquet ? formatBanquetDate(selectedBanquet.event_date, false) : ''} waitlist`
-            : 'Reserve your place.'}
+        {status === 'loading' ? 'Saving your reservation…' : 'Reserve your place.'}
       </button>
 
       <p style={{ marginTop: '0.45rem', color: 'var(--text-muted)', fontSize: '0.75rem', lineHeight: 1.5, textAlign: 'center' }}>

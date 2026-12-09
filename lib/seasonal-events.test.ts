@@ -51,7 +51,7 @@ test('the Christmas party entries show the new time and place', () => {
   const parties = seasonEvents.filter((event) => event.title === 'Citychurch Christmas Party');
   assert.deepEqual(parties.map((event) => event.date), ['2026-12-15', '2026-12-16']);
   for (const party of parties) {
-    assert.equal(party.time, 'Doors 6:00 PM · Dinner 6:30 PM');
+    assert.equal(party.time, 'Games & activities 6:00 PM · Dinner 6:30 PM');
     assert.equal(party.location, 'Citychurch’s Cafe, 205 S. Polk St');
     assert.equal(party.category, 'Christmas');
     assert.equal(party.actionLabel, 'Reserve your place.');

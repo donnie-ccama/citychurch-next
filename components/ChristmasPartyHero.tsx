@@ -38,7 +38,7 @@ export default function ChristmasPartyHero() {
             Games, crafts, cookie decorating, music, and amazing food. Every child leaves with a gift.
           </p>
           <p className="christmas-party-hero-facts">
-            December 15 and 16 · Doors 6:00 PM · Dinner 6:30 PM
+            December 15 and 16 · Games & activities 6:00 PM · Dinner 6:30 PM
             <br />
             {CHRISTMAS_PARTY_PLACE}
           </p>

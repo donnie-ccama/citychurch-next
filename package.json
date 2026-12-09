@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test \"lib/**/*.test.ts\""
+    "test": "node --test \"lib/**/*.test.ts\"",
+    "test:tickets": "node --test tests/christmas-tickets.database.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",
@@ -33,6 +34,7 @@
     }
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

@@ -7,6 +7,7 @@ import {
   CHRISTMAS_PARTY_NAME,
   CHRISTMAS_PARTY_PLACE,
   formatBanquetTime,
+  formatGamesStartLine,
   formatPartySchedule,
 } from '@/lib/christmas';
 
@@ -15,7 +16,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: `${CHRISTMAS_PARTY_NAME} — Reserve Your Place`,
   description:
-    `Reserve your place for the ${CHRISTMAS_PARTY_NAME} on December 15 or 16, 2026. Doors open at 6:00 PM. Dinner at 6:30 PM.`,
+    `Reserve your place for the ${CHRISTMAS_PARTY_NAME} on December 15 or 16, 2026. Games and activities begin at 6:00 PM. Dinner is served at 6:30 PM.`,
   openGraph: {
     title: 'Reserve Your Place at the Christmas Party',
     description:
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Reserve Your Place at the Christmas Party',
-    description: 'December 15 or 16 · Doors open at 6:00 PM · Dinner at 6:30 PM',
+    description: 'December 15 or 16. Games and activities begin at 6:00 PM. Dinner is served at 6:30 PM.',
     images: ['/images/christmas-party-hero.jpg'],
   },
 };
@@ -216,7 +217,7 @@ export default async function ChristmasPage() {
                 A warm evening for the whole family
               </h2>
               <p style={{ color: 'var(--text-secondary)', lineHeight: 1.75 }}>
-                Doors open at {firstBanquet ? formatBanquetTime(firstBanquet.doors_open) : '6:00 PM'}, giving your family time to get settled before dinner is served at {firstBanquet ? formatBanquetTime(firstBanquet.dinner_at) : '6:30 PM'}.
+                {formatGamesStartLine(firstBanquet ? firstBanquet.doors_open : '18:00:00')} Dinner is served at {firstBanquet ? formatBanquetTime(firstBanquet.dinner_at) : '6:30 PM'}.
               </p>
             </div>
             <div

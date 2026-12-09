@@ -17,15 +17,15 @@ export interface ChristmasBanquet {
   dinner_at: string;
   ends_at: string;
   display_order: number;
-  table_capacity: number;
-  tables_reserved: number;
+  seat_capacity: number;
+  seats_reserved: number;
   active: boolean;
 }
 
 export interface ChristmasReservation {
   id: string;
   event_id: string;
-  banquet_id: string;
+  banquet_id: string | null;
   confirmation_code: string;
   contact_name: string;
   email: string;
@@ -47,8 +47,15 @@ export interface ChristmasEventWithBanquets {
   usingPreviewData: boolean;
 }
 
-export function tablesAvailable(banquet: ChristmasBanquet): number {
-  return Math.max(banquet.table_capacity - banquet.tables_reserved, 0);
+// Each party has 130 seats. One reservation uses guest_count seats.
+export const CHRISTMAS_SEAT_CAPACITY = 130;
+
+export function seatsAvailable(banquet: ChristmasBanquet): number {
+  return Math.max(banquet.seat_capacity - banquet.seats_reserved, 0);
+}
+
+export function canSeat(banquet: ChristmasBanquet, guestCount: number): boolean {
+  return seatsAvailable(banquet) >= guestCount;
 }
 
 export function formatBanquetDate(date: string, includeYear = true): string {
@@ -74,11 +81,15 @@ export function formatBanquetTime(time: string): string {
 export const CHRISTMAS_PARTY_NAME = 'Citychurch Christmas Party';
 export const CHRISTMAS_PARTY_PLACE = 'Citychurch’s Cafe, 205 S. Polk St';
 export const CHRISTMAS_PARTY_INVITE_LINE =
-  'Everyone’s invited. Space is limited, so reserve your place today!';
+  'Everyone is invited. Space is limited, so reserve your place today!';
 export const CHRISTMAS_PARTY_LAST_DATE = '2026-12-16';
 
 export function formatPartySchedule(doorsOpen: string, dinnerAt: string): string {
-  return `Doors ${formatBanquetTime(doorsOpen)} · Dinner ${formatBanquetTime(dinnerAt)}`;
+  return `Games & activities ${formatBanquetTime(doorsOpen)} · Dinner ${formatBanquetTime(dinnerAt)}`;
+}
+
+export function formatGamesStartLine(doorsOpen: string): string {
+  return `Games and activities begin at ${formatBanquetTime(doorsOpen)}.`;
 }
 
 export function isChristmasPartySeason(todayIso: string): boolean {

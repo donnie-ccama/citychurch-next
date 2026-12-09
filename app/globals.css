@@ -3042,3 +3042,20 @@ body.themed-transition {
     width: 100%;
   }
 }
+
+/* Household tickets and the mobile staff arrival flow. */
+.ticket-card { width: min(100% - 2rem, 38rem); margin: 3rem auto; padding: clamp(1.25rem, 5vw, 2.5rem); background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 16px; }
+.ticket-card h1 { font-size: clamp(1.8rem, 6vw, 2.5rem); line-height: 1.15; margin: 0.75rem 0 1.5rem; }
+.ticket-card h2 { font-size: 1.35rem; margin: 1rem 0; }
+.ticket-card p { line-height: 1.65; margin: 1rem 0; overflow-wrap: anywhere; }
+.ticket-eyebrow { color: var(--accent); text-transform: uppercase; font-size: .8rem; font-weight: 700; letter-spacing: .08em; }
+.ticket-card form { margin: 1.5rem 0; }
+.ticket-card label { display: block; font-weight: 600; margin-bottom: .5rem; }
+.ticket-card input, .ticket-card select { width: 100%; min-height: 48px; padding: .75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-size: 1rem; margin-bottom: .75rem; }
+.ticket-button { display: inline-block; min-height: 48px; padding: .8rem 1.25rem; background: #962e58; color: white; border-radius: 8px; font-weight: 650; text-decoration: none; border: 0; cursor: pointer; }
+.ticket-button:disabled { opacity: .5; cursor: not-allowed; }
+.ticket-button:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
+.ticket-success { padding: 1rem; border: 1px solid #15803d; border-radius: 8px; }
+.ticket-warning { padding: 1rem; border: 1px solid #a16207; border-radius: 8px; }
+.ticket-result { border-top: 1px solid var(--border-color); margin-top: 1.5rem; padding-top: .5rem; }
+@media print { .ticket-card { border: none; margin: 0; } .ticket-card .ticket-button { display: none; } }
