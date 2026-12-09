@@ -1,17 +1,17 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase-server';
-import { syncToGoogleSheets } from '@/lib/google-sheets';
+import { syncNewsletterSignupToCrm } from '@/lib/website-crm';
 
 /**
  * POST /api/subscribe
  * Adds a subscriber to:
  *   1. Supabase `subscribers` table (primary store)
  *   2. Mailchimp "Citychurch Website Subscribers" audience
- *   3. Google Sheets "Subscribers" tab (sync)
+ *   3. Citychurch CRM "Newsletter subscribers" list
  *
  * Required environment variables (set in Vercel):
  *   MAILCHIMP_API_KEY — Your Mailchimp API key (e.g., xxxxxxx-us21)
- *   GOOGLE_SHEETS_PRIVATE_KEY, GOOGLE_SHEETS_CLIENT_EMAIL, GOOGLE_SHEETS_SPREADSHEET_ID
+ *   CRM_NEWSLETTER_WEBHOOK_URL, CRM_WEBSITE_WEBHOOK_SECRET
  *
  * Audience: Citychurch Website Subscribers
  * Audience ID: 4fed0cb6a0
@@ -81,13 +81,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // --- 3. Sync to Google Sheets (non-blocking) ---
-    syncToGoogleSheets('Subscribers', [
-      email.trim().toLowerCase(),
-      firstName?.trim() || '',
-      tag || 'website-signup-2026',
-      new Date().toISOString(),
-    ]).catch((err) => console.error('[Sheets Sync Error - Subscribers]', err));
+    // --- 3. Add to the CRM newsletter list ---
+    after(() =>
+      syncNewsletterSignupToCrm({
+        email,
+        firstName,
+        tag: tag || 'website-signup-2026',
+      }).catch((err) => console.error('[CRM Sync Error - Subscribers]', err))
+    );
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase-server';
-import { syncToGoogleSheets } from '@/lib/google-sheets';
+import { splitFullName, syncWebsiteFormToCrm } from '@/lib/website-crm';
 
 export async function POST(request: NextRequest) {
   try {
@@ -33,13 +33,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to save' }, { status: 500 });
     }
 
-    // Non-blocking Google Sheets sync
-    syncToGoogleSheets('Contacts', [
-      name.trim(),
-      email.trim().toLowerCase(),
-      message.trim(),
-      new Date().toISOString(),
-    ]).catch((err) => console.error('[Sheets Sync Error - Contacts]', err));
+    after(() =>
+      syncWebsiteFormToCrm({
+        form: 'CONTACT',
+        ...splitFullName(name),
+        email,
+        details: [message],
+      }).catch((err) => console.error('[CRM Sync Error - Contacts]', err))
+    );
 
     return NextResponse.json({ success: true });
   } catch (error) {

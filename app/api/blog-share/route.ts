@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { syncToGoogleSheets } from '@/lib/google-sheets';
+import { createAdminClient } from '@/lib/supabase-admin';
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,16 +12,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const now = new Date().toISOString();
-
-    // Sync to "Blog Shares" tab in the Citychurch Forms spreadsheet
-    await syncToGoogleSheets('Blog Shares', [
+    const { error: dbError } = await createAdminClient().from('blog_shares').insert({
       title,
       slug,
       platform,
-      handle || '',
-      now,
-    ]);
+      handle: handle || null,
+    });
+
+    if (dbError) {
+      console.error('[blog-share] DB Error:', dbError);
+      return NextResponse.json({ error: 'Failed to save' }, { status: 500 });
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {
