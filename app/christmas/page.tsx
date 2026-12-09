@@ -13,13 +13,13 @@ import {
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: `${CHRISTMAS_PARTY_NAME} — Reserve Your Table`,
+  title: `${CHRISTMAS_PARTY_NAME} — Reserve Your Place`,
   description:
-    `Reserve your table for the ${CHRISTMAS_PARTY_NAME} on December 15 or 16, 2026. Doors open at 6:00 PM. Dinner at 6:30 PM.`,
+    `Reserve your place for the ${CHRISTMAS_PARTY_NAME} on December 15 or 16, 2026. Doors open at 6:00 PM. Dinner at 6:30 PM.`,
   openGraph: {
-    title: 'Reserve Your Family’s Christmas Table',
+    title: 'Reserve Your Place at the Christmas Party',
     description:
-      `Choose December 15 or 16 and reserve your table for the ${CHRISTMAS_PARTY_NAME} at Citychurch Amarillo.`,
+      `Choose December 15 or 16 and reserve your place for the ${CHRISTMAS_PARTY_NAME} at Citychurch Amarillo.`,
     url: 'https://www.citykid.me/christmas',
     siteName: 'Citychurch Amarillo',
     images: [
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Reserve Your Family’s Christmas Table',
+    title: 'Reserve Your Place at the Christmas Party',
     description: 'December 15 or 16 · Doors open at 6:00 PM · Dinner at 6:30 PM',
     images: ['/images/christmas-party-hero.jpg'],
   },
@@ -84,7 +84,7 @@ export default async function ChristmasPage() {
               maxWidth: '740px',
             }}
           >
-            Reserve Your Family’s Table
+            Reserve Your Place
           </h1>
           <p
             style={{

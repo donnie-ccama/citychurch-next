@@ -138,7 +138,7 @@ export default async function ChristmasAdminPage() {
                 {banquet.tables_reserved}/{banquet.table_capacity}
               </p>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '0.4rem' }}>
-                tables reserved · {remaining} remaining
+                household reservations · {remaining} remaining
               </p>
             </div>
           );

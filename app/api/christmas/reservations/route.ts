@@ -178,7 +178,7 @@ export async function POST(request: NextRequest) {
 
   if (reservationError || !reservation) {
     console.error('[Christmas Reservation Read Error]', reservationError);
-    return NextResponse.json({ error: 'Your table was saved, but confirmation could not be loaded.' }, { status: 500 });
+    return NextResponse.json({ error: 'Your reservation was saved, but confirmation could not be loaded.' }, { status: 500 });
   }
 
   const [{ data: banquet }, { data: event }] = await Promise.all([
@@ -195,7 +195,7 @@ export async function POST(request: NextRequest) {
   ]);
 
   if (!banquet || !event) {
-    return NextResponse.json({ error: 'Your table was saved, but event details could not be loaded.' }, { status: 500 });
+    return NextResponse.json({ error: 'Your reservation was saved, but event details could not be loaded.' }, { status: 500 });
   }
 
   if (result.outcome !== 'existing') {

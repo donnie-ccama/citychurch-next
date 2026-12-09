@@ -45,7 +45,7 @@ export default function ChristmasPartyHero() {
           <p className="christmas-party-hero-invite">{CHRISTMAS_PARTY_INVITE_LINE}</p>
           <div className="christmas-party-hero-actions">
             <Link href="/christmas" className="christmas-party-hero-cta">
-              Reserve your table
+              Reserve your place.
             </Link>
             <Link href="/donate" className="christmas-party-hero-give">
               Help Citychurch celebrate with the children <span aria-hidden="true">→</span>

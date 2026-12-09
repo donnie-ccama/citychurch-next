@@ -11,7 +11,7 @@ import {
 test('the party copy matches the approved details', () => {
   assert.equal(CHRISTMAS_PARTY_NAME, 'Citychurch Christmas Party');
   assert.equal(CHRISTMAS_PARTY_PLACE, 'Citychurch’s Cafe, 205 S. Polk St');
-  assert.match(CHRISTMAS_PARTY_INVITE_LINE, /Space is limited, so reserve your table today!$/);
+  assert.match(CHRISTMAS_PARTY_INVITE_LINE, /Space is limited, so reserve your place today!$/);
 });
 
 test('the schedule shows doors and dinner and no end time', () => {

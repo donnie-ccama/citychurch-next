@@ -49,8 +49,8 @@ const labelStyle: React.CSSProperties = {
 function availabilityLabel(banquet: ChristmasBanquet): string {
   const available = tablesAvailable(banquet);
   if (available === 0) return 'Full';
-  if (available <= 3) return `Only ${available} ${available === 1 ? 'table' : 'tables'} left`;
-  return 'Tables available';
+  if (available <= 3) return `Only ${available} ${available === 1 ? 'household reservation' : 'household reservations'} left`;
+  return 'Reservations available';
 }
 
 export default function ChristmasReservationForm({
@@ -176,7 +176,7 @@ export default function ChristmasReservationForm({
             marginBottom: '0.75rem',
           }}
         >
-          {waitlisted ? 'Waitlist received' : 'Table reserved'}
+          {waitlisted ? 'Waitlist received' : 'Reservation received'}
         </p>
         <h2
           style={{
@@ -187,13 +187,13 @@ export default function ChristmasReservationForm({
           }}
         >
           {waitlisted
-            ? `We’ll contact you if a table opens, ${confirmation.contactName}.`
-            : `We’ll see your family on ${formatBanquetDate(confirmation.eventDate, false)}.`}
+            ? `We’ll contact you if space opens, ${confirmation.contactName}.`
+            : 'Your reservation is awaiting approval.'}
         </h2>
         <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '1.75rem' }}>
           {waitlisted
             ? 'Your selected party is currently full. Your place on the waitlist is saved.'
-            : `One table is reserved for up to ${confirmation.guestCount} ${confirmation.guestCount === 1 ? 'guest' : 'guests'}.`}
+            : `Your request covers ${confirmation.guestCount} ${confirmation.guestCount === 1 ? 'guest' : 'guests'}.`}
         </p>
 
         <div
@@ -353,7 +353,7 @@ export default function ChristmasReservationForm({
           />
         </div>
         <div>
-          <label htmlFor="christmas-guests" style={labelStyle}>Guests at your table</label>
+          <label htmlFor="christmas-guests" style={labelStyle}>People in your household</label>
           <select
             id="christmas-guests"
             name="guestCount"
@@ -536,10 +536,10 @@ export default function ChristmasReservationForm({
         }}
       >
         {status === 'loading'
-          ? 'Saving your table…'
+          ? 'Saving your reservation…'
           : allFull
             ? `Join the ${selectedBanquet ? formatBanquetDate(selectedBanquet.event_date, false) : ''} waitlist`
-            : 'Reserve My Family’s Table'}
+            : 'Reserve your place.'}
       </button>
 
       <p style={{ marginTop: '0.45rem', color: 'var(--text-muted)', fontSize: '0.75rem', lineHeight: 1.5, textAlign: 'center' }}>

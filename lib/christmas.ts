@@ -74,7 +74,7 @@ export function formatBanquetTime(time: string): string {
 export const CHRISTMAS_PARTY_NAME = 'Citychurch Christmas Party';
 export const CHRISTMAS_PARTY_PLACE = 'Citychurch’s Cafe, 205 S. Polk St';
 export const CHRISTMAS_PARTY_INVITE_LINE =
-  'Everyone’s invited. Space is limited, so reserve your table today!';
+  'Everyone’s invited. Space is limited, so reserve your place today!';
 export const CHRISTMAS_PARTY_LAST_DATE = '2026-12-16';
 
 export function formatPartySchedule(doorsOpen: string, dinnerAt: string): string {

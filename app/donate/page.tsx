@@ -50,7 +50,7 @@ export default function DonatePage() {
 
           <p className="giving-aside">
             Want to see it for yourself?{' '}
-            <Link href="/christmas">Reserve a table at the party</Link> or{' '}
+            <Link href="/christmas">Reserve your place at the party</Link> or{' '}
             <Link href="/contact">ask us about giving</Link>.
           </p>
         </div>
