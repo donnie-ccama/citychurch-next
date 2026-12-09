@@ -51,10 +51,10 @@ test('the Christmas party entries show the new time and place', () => {
   const parties = seasonEvents.filter((event) => event.title === 'Citychurch Christmas Party');
   assert.deepEqual(parties.map((event) => event.date), ['2026-12-15', '2026-12-16']);
   for (const party of parties) {
-    assert.equal(party.time, 'Doors 6:00 PM · Dinner 6:30 PM');
+    assert.equal(party.time, 'Games & activities 6:00 PM · Dinner 6:30 PM');
     assert.equal(party.location, 'Citychurch’s Cafe, 205 S. Polk St');
     assert.equal(party.category, 'Christmas');
-    assert.equal(party.actionLabel, 'Reserve your table');
+    assert.equal(party.actionLabel, 'Reserve your place.');
     assert.doesNotMatch(party.description + party.details, /banquet|7:30/i);
   }
 });
@@ -77,7 +77,7 @@ test('every calendar event includes full details and an action link', () => {
     assert.ok(event.details);
     if (event.title === 'Citychurch Christmas Party') {
       assert.equal(event.href, '/christmas');
-      assert.equal(event.actionLabel, 'Reserve your table');
+      assert.equal(event.actionLabel, 'Reserve your place.');
     } else {
       assert.equal(event.href, '/visit');
       assert.equal(event.actionLabel, 'Plan your visit');
@@ -125,6 +125,6 @@ test('Christmas party highlights link to the reservation page', () => {
   const highlights = getSeasonHighlights(seasonEvents, '2026-12-01');
   for (const event of highlights) {
     assert.equal(event.href, '/christmas');
-    assert.equal(event.actionLabel, 'Reserve your table');
+    assert.equal(event.actionLabel, 'Reserve your place.');
   }
 });

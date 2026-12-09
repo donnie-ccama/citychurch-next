@@ -19,7 +19,7 @@ const previewEvent: ChristmasEvent = {
   registration_open: true,
 };
 
-const previewBanquets: ChristmasBanquet[] = [
+export const previewBanquets: ChristmasBanquet[] = [
   {
     id: '00000000-0000-4000-8000-000000000015',
     event_id: previewEvent.id,
@@ -28,8 +28,8 @@ const previewBanquets: ChristmasBanquet[] = [
     dinner_at: '18:30:00',
     ends_at: '19:30:00',
     display_order: 1,
-    table_capacity: 15,
-    tables_reserved: 0,
+    seat_capacity: 130,
+    seats_reserved: 0,
     active: true,
   },
   {
@@ -40,8 +40,8 @@ const previewBanquets: ChristmasBanquet[] = [
     dinner_at: '18:30:00',
     ends_at: '19:30:00',
     display_order: 2,
-    table_capacity: 15,
-    tables_reserved: 0,
+    seat_capacity: 130,
+    seats_reserved: 0,
     active: true,
   },
 ];
@@ -62,7 +62,7 @@ export async function getChristmasEventWithBanquets(): Promise<ChristmasEventWit
     const { data: banquets, error: banquetError } = await supabase
       .from('christmas_banquets')
       .select(
-        'id, event_id, event_date, doors_open, dinner_at, ends_at, display_order, table_capacity, tables_reserved, active'
+        'id, event_id, event_date, doors_open, dinner_at, ends_at, display_order, seat_capacity, seats_reserved, active'
       )
       .eq('event_id', event.id)
       .eq('active', true)

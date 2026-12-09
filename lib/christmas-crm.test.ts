@@ -27,9 +27,15 @@ test('a confirmed signup becomes a CRM payload for its party', () => {
   });
 });
 
-test('waitlisted signups and other dates are not sent', () => {
-  assert.equal(buildChristmasCrmPayload({ ...signup, status: 'waitlisted' }, 's'), null);
+test('a waitlisted signup is sent with the shared WAITLIST party', () => {
+  assert.equal(buildChristmasCrmPayload({ ...signup, status: 'waitlisted', eventDate: null }, 's')?.party, 'WAITLIST');
+  assert.equal(buildChristmasCrmPayload({ ...signup, status: 'waitlisted', eventDate: '' }, 's')?.party, 'WAITLIST');
+});
+
+test('confirmed signups on other dates and cancelled signups are not sent', () => {
   assert.equal(buildChristmasCrmPayload({ ...signup, eventDate: '2026-12-14' }, 's'), null);
+  assert.equal(buildChristmasCrmPayload({ ...signup, eventDate: null }, 's'), null);
+  assert.equal(buildChristmasCrmPayload({ ...signup, status: 'cancelled' }, 's'), null);
 });
 
 test('a one-word name keeps the word as the first name', () => {

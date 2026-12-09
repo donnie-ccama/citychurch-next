@@ -1,6 +1,8 @@
-// Sends a confirmed Christmas banquet signup to the Citychurch CRM workflow
-// "Christmas Banquet registration from sheet". The workflow marks the household
-// Registered for its party and adds the family to that party's guest list.
+// Sends a Christmas party signup to the Citychurch CRM workflow
+// "Christmas Banquet registration from sheet". A confirmed signup carries its
+// party (DEC_15 or DEC_16): the workflow marks the household Registered and adds
+// the family to that party's guest list. A waitlisted signup carries
+// party WAITLIST because the shared waitlist covers both parties.
 
 const PARTY_BY_EVENT_DATE: Record<string, string> = {
   '2026-12-15': 'DEC_15',
@@ -8,7 +10,7 @@ const PARTY_BY_EVENT_DATE: Record<string, string> = {
 };
 
 export type ChristmasCrmSignup = {
-  eventDate: string;
+  eventDate: string | null;
   status: string;
   confirmationCode: string;
   contactName: string;
@@ -34,8 +36,13 @@ export function buildChristmasCrmPayload(
   signup: ChristmasCrmSignup,
   secret: string
 ): ChristmasCrmPayload | null {
-  const party = PARTY_BY_EVENT_DATE[signup.eventDate.slice(0, 10)];
-  if (!party || signup.status !== 'confirmed') return null;
+  let party: string | undefined;
+  if (signup.status === 'waitlisted') {
+    party = 'WAITLIST';
+  } else if (signup.status === 'confirmed' && signup.eventDate) {
+    party = PARTY_BY_EVENT_DATE[signup.eventDate.slice(0, 10)];
+  }
+  if (!party) return null;
 
   const names = signup.contactName.trim().split(/\s+/);
   const lastName = names.length > 1 ? (names.pop() ?? '') : '';
@@ -58,8 +65,7 @@ export async function syncChristmasSignupToCrm(signup: ChristmasCrmSignup): Prom
   const secret = process.env.CRM_CHRISTMAS_WEBHOOK_SECRET;
 
   if (!webhookUrl || !secret) {
-    console.warn('[CRM Sync - Christmas] Not configured. Skipping', signup.confirmationCode);
-    return;
+    throw new Error('Christmas CRM registration delivery not configured');
   }
 
   const payload = buildChristmasCrmPayload(signup, secret);
@@ -69,9 +75,10 @@ export async function syncChristmasSignupToCrm(signup: ChristmasCrmSignup): Prom
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10000),
   });
 
   if (!response.ok) {
-    throw new Error(`CRM webhook failed: ${response.status} ${await response.text()}`);
+    throw new Error(`CRM webhook failed: ${response.status}`);
   }
 }

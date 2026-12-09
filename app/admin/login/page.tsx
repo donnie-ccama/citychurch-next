@@ -3,6 +3,7 @@
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { safeReturnPath } from '@/lib/christmas-return-path';
 import { createSupabaseBrowser } from '@/lib/supabase-browser';
 
 function LoginForm() {
@@ -15,7 +16,7 @@ function LoginForm() {
       ? 'That account isn’t authorized to access the admin.'
       : '';
 
-  const redirectTo = searchParams.get('redirect') ?? '/admin';
+  const redirectTo = safeReturnPath(searchParams.get('redirect'));
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

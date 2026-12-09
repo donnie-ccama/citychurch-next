@@ -16,10 +16,11 @@ interface ReservationEmailInput {
   dietaryNotes: string | null;
   accessibilityNotes: string | null;
   comments: string | null;
-  eventDate: string;
-  doorsOpen: string;
-  dinnerAt: string;
-  endsAt: string;
+  // Null for the shared waitlist, which belongs to no party.
+  eventDate: string | null;
+  doorsOpen: string | null;
+  dinnerAt: string | null;
+  endsAt: string | null;
   location: string;
 }
 
@@ -54,10 +55,12 @@ export async function sendChristmasReservationEmails(
   }
 
   const resend = new Resend(apiKey);
-  const banquetDate = formatBanquetDate(input.eventDate);
-  const schedule = formatPartySchedule(input.doorsOpen, input.dinnerAt);
+  const banquetDate = input.eventDate ? formatBanquetDate(input.eventDate) : null;
+  const schedule =
+    input.doorsOpen && input.dinnerAt ? formatPartySchedule(input.doorsOpen, input.dinnerAt) : null;
+  const banquetLabel = banquetDate ?? 'Waitlist (either party)';
   const isWaitlisted = input.status === 'waitlisted';
-  const statusLabel = isWaitlisted ? 'Waitlist request' : 'Table reservation';
+  const statusLabel = isWaitlisted ? 'Waitlist request' : 'Reservation request';
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.citykid.me';
 
   const notes = [
@@ -70,12 +73,12 @@ export async function sendChristmasReservationEmails(
     <div style="background:#f8f6f5;padding:32px 16px;font-family:Arial,sans-serif;">
       <div style="max-width:620px;margin:0 auto;background:white;border:1px solid #e7e2df;border-radius:12px;padding:28px;">
         <p style="margin:0 0 8px;color:#d44b83;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">${statusLabel}</p>
-        <h1 style="margin:0 0 22px;color:#241f1d;font-size:24px;">${escapeHtml(input.contactName)} · ${escapeHtml(banquetDate)}</h1>
+        <h1 style="margin:0 0 22px;color:#241f1d;font-size:24px;">${escapeHtml(input.contactName)} · ${escapeHtml(banquetLabel)}</h1>
         <table style="border-collapse:collapse;width:100%;">
           ${detailRow('Confirmation', input.confirmationCode)}
-          ${detailRow('Status', isWaitlisted ? 'Waitlisted' : 'Confirmed')}
-          ${detailRow('Banquet', banquetDate)}
-          ${detailRow('Schedule', schedule)}
+          ${detailRow('Status', isWaitlisted ? 'Waitlisted' : 'Awaiting approval')}
+          ${detailRow('Banquet', banquetLabel)}
+          ${schedule ? detailRow('Schedule', schedule) : ''}
           ${detailRow('Guests', String(input.guestCount))}
           ${detailRow('Email', input.email)}
           ${detailRow('Phone', input.phone)}
@@ -95,14 +98,14 @@ export async function sendChristmasReservationEmails(
     <div style="background:#f8f6f5;padding:32px 16px;font-family:Arial,sans-serif;">
       <div style="max-width:620px;margin:0 auto;background:white;border:1px solid #e7e2df;border-radius:12px;padding:28px;">
         <p style="margin:0 0 8px;color:#d44b83;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">${escapeHtml(CHRISTMAS_PARTY_NAME)}</p>
-        <h1 style="margin:0 0 14px;color:#241f1d;font-size:26px;">${isWaitlisted ? 'You’re on the waitlist' : 'Your family table is reserved'}</h1>
+        <h1 style="margin:0 0 14px;color:#241f1d;font-size:26px;">${isWaitlisted ? 'You are on the waitlist' : 'Your reservation is awaiting approval.'}</h1>
         <p style="margin:0 0 22px;color:#655c58;line-height:1.6;">${isWaitlisted
-          ? 'We’ll contact you if a table becomes available for your selected party.'
-          : 'We’re looking forward to celebrating Christmas with your family.'}</p>
+          ? 'Both parties are full right now. We will contact you if seats open at either party.'
+          : 'We’ve received your household registration. Once approved, we’ll email a QR ticket for everyone in your reservation.'}</p>
         <table style="border-collapse:collapse;width:100%;">
           ${detailRow('Confirmation', input.confirmationCode)}
-          ${detailRow('Date', banquetDate)}
-          ${detailRow('Schedule', schedule)}
+          ${banquetDate ? detailRow('Date', banquetDate) : ''}
+          ${schedule ? detailRow('Schedule', schedule) : ''}
           ${detailRow('Location', input.location)}
           ${detailRow('Guests', String(input.guestCount))}
         </table>
@@ -116,7 +119,7 @@ export async function sendChristmasReservationEmails(
         from,
         to: adminEmail,
         replyTo: input.email,
-        subject: `${statusLabel}: ${input.contactName} · ${banquetDate}`,
+        subject: `${statusLabel}: ${input.contactName} · ${banquetLabel}`,
         html: adminHtml,
       },
       { idempotencyKey: `christmas-admin-${input.reservationId}` }
@@ -127,8 +130,8 @@ export async function sendChristmasReservationEmails(
         to: input.email,
         replyTo: adminEmail,
         subject: isWaitlisted
-          ? `Christmas party waitlist · ${banquetDate}`
-          : `Your Christmas party table · ${banquetDate}`,
+          ? 'Christmas party waitlist'
+          : `Christmas reservation awaiting approval · ${banquetLabel}`,
         html: guestHtml,
       },
       { idempotencyKey: `christmas-guest-${input.reservationId}` }

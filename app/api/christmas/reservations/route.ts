@@ -1,8 +1,14 @@
 import { after, NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
 import { sendChristmasReservationEmails } from '@/lib/christmas-email';
-import { syncChristmasSignupToCrm } from '@/lib/christmas-crm';
-import { CHRISTMAS_EVENT_SLUG, CHRISTMAS_PARTY_PLACE } from '@/lib/christmas';
+import { processChristmasDeliveries } from '@/lib/christmas-deliveries';
+import { previewBanquets } from '@/lib/christmas-data';
+import {
+  CHRISTMAS_EVENT_SLUG,
+  CHRISTMAS_PARTY_PLACE,
+  canSeat,
+  type ChristmasBanquet,
+} from '@/lib/christmas';
 
 interface ReservationRequest {
   banquetId?: unknown;
@@ -22,9 +28,42 @@ interface ReservationRequest {
 interface RpcResult {
   outcome: 'confirmed' | 'waitlisted' | 'existing' | 'duplicate' | 'full' | 'invalid' | 'closed' | 'invalid_banquet';
   reservation_id?: string;
-  banquet_id?: string;
+  banquet_id?: string | null;
   confirmation_code?: string;
   status?: 'confirmed' | 'waitlisted';
+}
+
+const BANQUET_COLUMNS =
+  'id, event_id, event_date, doors_open, dinner_at, ends_at, display_order, seat_capacity, seats_reserved, active';
+
+// The 409 body for a party that cannot seat this family. The server saved nothing.
+function banquetFullResponse(
+  fullBanquetId: string,
+  banquets: ChristmasBanquet[],
+  guestCount: number
+) {
+  const alternative = banquets.find(
+    (banquet) => banquet.id !== fullBanquetId && banquet.active && canSeat(banquet, guestCount)
+  );
+
+  return NextResponse.json(
+    {
+      code: 'BANQUET_FULL',
+      error: 'That party does not have enough open seats. Your information is still here.',
+      fullBanquetId,
+      alternativeBanquetId: alternative?.id ?? null,
+      banquets: banquets.map((banquet) => ({
+        id: banquet.id,
+        event_date: banquet.event_date,
+        doors_open: banquet.doors_open,
+        dinner_at: banquet.dinner_at,
+        seat_capacity: banquet.seat_capacity,
+        seats_reserved: banquet.seats_reserved,
+        active: banquet.active,
+      })),
+    },
+    { status: 409 }
+  );
 }
 
 function cleanText(value: unknown, maxLength: number): string {
@@ -66,7 +105,7 @@ export async function POST(request: NextRequest) {
   const joinWaitlist = body.joinWaitlist === true;
 
   if (
-    !isUuid(banquetId) ||
+    (!joinWaitlist && !isUuid(banquetId)) ||
     contactName.length < 2 ||
     !isEmail(email) ||
     phone.length < 7 ||
@@ -83,7 +122,14 @@ export async function POST(request: NextRequest) {
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     if (process.env.NODE_ENV === 'development') {
-      const eventDate = banquetId.endsWith('15') ? '2026-12-15' : '2026-12-16';
+      if (!joinWaitlist && banquetId.endsWith('15') && process.env.CHRISTMAS_PREVIEW_FULL === '1') {
+        const banquets = previewBanquets.map((banquet) =>
+          banquet.id === banquetId ? { ...banquet, seats_reserved: banquet.seat_capacity } : banquet
+        );
+        return banquetFullResponse(banquetId, banquets, guestCount);
+      }
+
+      const eventDate = joinWaitlist ? null : banquetId.endsWith('15') ? '2026-12-15' : '2026-12-16';
       return NextResponse.json({
         success: true,
         preview: true,
@@ -94,9 +140,9 @@ export async function POST(request: NextRequest) {
           contactName,
           guestCount,
           eventDate,
-          doorsOpen: '18:00:00',
-          dinnerAt: '18:30:00',
-          endsAt: '19:30:00',
+          doorsOpen: eventDate ? '18:00:00' : null,
+          dinnerAt: eventDate ? '18:30:00' : null,
+          endsAt: eventDate ? '19:30:00' : null,
           location: CHRISTMAS_PARTY_PLACE,
         },
       });
@@ -109,9 +155,9 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = createAdminClient();
-  const { data: rpcData, error: rpcError } = await supabase.rpc('reserve_christmas_table', {
+  const { data: rpcData, error: rpcError } = await supabase.rpc('reserve_christmas_seats', {
     p_event_slug: CHRISTMAS_EVENT_SLUG,
-    p_banquet_id: banquetId,
+    p_banquet_id: joinWaitlist ? null : banquetId,
     p_contact_name: contactName,
     p_email: email,
     p_phone: phone,
@@ -137,16 +183,14 @@ export async function POST(request: NextRequest) {
   if (result.outcome === 'full') {
     const { data: banquets } = await supabase
       .from('christmas_banquets')
-      .select('id, table_capacity, tables_reserved, active')
-      .eq('active', true);
+      .select(BANQUET_COLUMNS)
+      .eq('active', true)
+      .order('display_order');
 
-    return NextResponse.json(
-      {
-        error: 'That party just filled. Your information is still here—please choose the other date.',
-        code: 'BANQUET_FULL',
-        banquets: banquets ?? [],
-      },
-      { status: 409 }
+    return banquetFullResponse(
+      result.banquet_id ?? banquetId,
+      (banquets ?? []) as ChristmasBanquet[],
+      guestCount
     );
   }
 
@@ -178,15 +222,19 @@ export async function POST(request: NextRequest) {
 
   if (reservationError || !reservation) {
     console.error('[Christmas Reservation Read Error]', reservationError);
-    return NextResponse.json({ error: 'Your table was saved, but confirmation could not be loaded.' }, { status: 500 });
+    const saved = result.status === 'waitlisted' ? 'Your waitlist request was saved' : 'Your seats were saved';
+    return NextResponse.json({ error: `${saved}, but confirmation could not be loaded.` }, { status: 500 });
   }
 
+  // Waitlisted reservations belong to no party, so they have no banquet row.
   const [{ data: banquet }, { data: event }] = await Promise.all([
-    supabase
-      .from('christmas_banquets')
-      .select('event_date, doors_open, dinner_at, ends_at')
-      .eq('id', reservation.banquet_id)
-      .single(),
+    reservation.banquet_id
+      ? supabase
+          .from('christmas_banquets')
+          .select('event_date, doors_open, dinner_at, ends_at')
+          .eq('id', reservation.banquet_id)
+          .single()
+      : Promise.resolve({ data: null }),
     supabase
       .from('christmas_events')
       .select('title, location')
@@ -194,8 +242,9 @@ export async function POST(request: NextRequest) {
       .single(),
   ]);
 
-  if (!banquet || !event) {
-    return NextResponse.json({ error: 'Your table was saved, but event details could not be loaded.' }, { status: 500 });
+  if ((reservation.banquet_id && !banquet) || !event) {
+    const saved = reservation.status === 'waitlisted' ? 'Your waitlist request was saved' : 'Your seats were saved';
+    return NextResponse.json({ error: `${saved}, but event details could not be loaded.` }, { status: 500 });
   }
 
   if (result.outcome !== 'existing') {
@@ -212,10 +261,10 @@ export async function POST(request: NextRequest) {
       dietaryNotes: reservation.dietary_notes,
       accessibilityNotes: reservation.accessibility_notes,
       comments: reservation.comments,
-      eventDate: banquet.event_date,
-      doorsOpen: banquet.doors_open,
-      dinnerAt: banquet.dinner_at,
-      endsAt: banquet.ends_at,
+      eventDate: banquet?.event_date ?? null,
+      doorsOpen: banquet?.doors_open ?? null,
+      dinnerAt: banquet?.dinner_at ?? null,
+      endsAt: banquet?.ends_at ?? null,
       location: event.location,
     });
 
@@ -230,25 +279,7 @@ export async function POST(request: NextRequest) {
       })
       .eq('id', reservation.id);
 
-    after(() =>
-      syncChristmasSignupToCrm({
-        eventDate: banquet.event_date,
-        status: reservation.status,
-        confirmationCode: reservation.confirmation_code,
-        contactName: reservation.contact_name,
-        email: reservation.email,
-        phone: reservation.phone,
-        guestCount: reservation.guest_count,
-        notes: [
-          `Regular church attendance: ${reservation.attends_church_regularly ? `Yes${reservation.church_name ? ` — ${reservation.church_name}` : ''}` : 'No'}`,
-          reservation.dietary_notes,
-          reservation.accessibility_notes,
-          reservation.comments,
-        ]
-          .filter(Boolean)
-          .join(' | '),
-      }).catch((error) => console.error('[CRM Sync Error - Christmas]', error))
-    );
+    after(() => processChristmasDeliveries());
   }
 
   return NextResponse.json({
@@ -259,10 +290,10 @@ export async function POST(request: NextRequest) {
       status: reservation.status,
       contactName: reservation.contact_name,
       guestCount: reservation.guest_count,
-      eventDate: banquet.event_date,
-      doorsOpen: banquet.doors_open,
-      dinnerAt: banquet.dinner_at,
-      endsAt: banquet.ends_at,
+      eventDate: banquet?.event_date ?? null,
+      doorsOpen: banquet?.doors_open ?? null,
+      dinnerAt: banquet?.dinner_at ?? null,
+      endsAt: banquet?.ends_at ?? null,
       location: event.location,
     },
   });

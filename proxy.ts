@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { safeReturnPath } from '@/lib/christmas-return-path';
+
 const ADMIN_PREFIX = '/admin';
 const LOGIN_PATH = '/admin/login';
 
@@ -53,7 +55,7 @@ export async function proxy(request: NextRequest) {
     }
     const allowlist = getAdminEmails();
     const email = (user.email ?? '').toLowerCase();
-    if (allowlist.length > 0 && !allowlist.includes(email)) {
+    if (!allowlist.includes(email)) {
       const url = request.nextUrl.clone();
       url.pathname = LOGIN_PATH;
       url.searchParams.set('error', 'unauthorized');
@@ -65,9 +67,9 @@ export async function proxy(request: NextRequest) {
   if (path === LOGIN_PATH && user) {
     const allowlist = getAdminEmails();
     const email = (user.email ?? '').toLowerCase();
-    if (allowlist.length === 0 || allowlist.includes(email)) {
+    if (allowlist.includes(email)) {
       const url = request.nextUrl.clone();
-      url.pathname = ADMIN_PREFIX;
+      url.pathname = safeReturnPath(request.nextUrl.searchParams.get('redirect'));
       url.search = '';
       return NextResponse.redirect(url);
     }

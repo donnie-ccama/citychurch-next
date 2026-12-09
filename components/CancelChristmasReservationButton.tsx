@@ -13,7 +13,7 @@ export default function CancelChristmasReservationButton({
     <form
       action={cancelChristmasReservation}
       onSubmit={(event) => {
-        if (!window.confirm(`Cancel ${contactName}’s Christmas reservation and reopen the table?`)) {
+        if (!window.confirm(`Cancel ${contactName}’s Christmas reservation and free up their seats?`)) {
           event.preventDefault();
         }
       }}

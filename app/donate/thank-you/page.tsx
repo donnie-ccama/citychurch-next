@@ -77,7 +77,7 @@ export default async function ThankYouPage({
         ) : null}
         <p className="giving-aside">
           See the whole season on the <Link href="/events">events calendar</Link>, or{' '}
-          <Link href="/christmas">reserve a table at the party</Link>.
+          <Link href="/christmas">reserve your place at the party</Link>.
         </p>
       </section>
     </div>
