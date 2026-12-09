@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase-server';
-import { syncToGoogleSheets } from '@/lib/google-sheets';
+import { splitFullName, syncWebsiteFormToCrm } from '@/lib/website-crm';
 
 export async function POST(request: NextRequest) {
   try {
@@ -38,16 +38,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Failed to save' }, { status: 500 });
     }
 
-    // Non-blocking Google Sheets sync
-    syncToGoogleSheets('Registrations', [
-      eventTitle || eventSlug,
-      name.trim(),
-      email.trim().toLowerCase(),
-      phone?.trim() || '',
-      String(numPeople || 1),
-      comments?.trim() || '',
-      new Date().toISOString(),
-    ]).catch((err) => console.error('[Sheets Sync Error - Registrations]', err));
+    after(() =>
+      syncWebsiteFormToCrm({
+        form: 'EVENT_REGISTRATION',
+        ...splitFullName(name),
+        email,
+        phone: phone || '',
+        subject: eventTitle || eventSlug,
+        details: [`Number of people: ${numPeople || 1}`, comments ? `Comments: ${comments}` : ''],
+      }).catch((err) => console.error('[CRM Sync Error - Registrations]', err))
+    );
 
     return NextResponse.json({ success: true });
   } catch (error) {
