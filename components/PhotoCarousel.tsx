@@ -41,6 +41,8 @@ export default function PhotoCarousel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [page, setPage] = useState(1);
+  // The user's last play choice. The lightbox pauses rotation without changing it.
+  const [userPlaying, setUserPlaying] = useState(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Fetch photos from the API route
@@ -50,6 +52,9 @@ export default function PhotoCarousel() {
       .then((data) => {
         if (data.photos && data.photos.length > 0) {
           setPhotos(data.photos);
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setUserPlaying(false);
+          }
         } else {
           setError(true);
         }
@@ -93,7 +98,11 @@ export default function PhotoCarousel() {
       <Carousel
         className="photo-carousel"
         aria-label="Photo gallery from Citychurch"
-        defaultPlaying
+        playing={userPlaying && lightboxIndex === null}
+        onPlayingChange={(next) => {
+          // Ignore pauses that come from the open lightbox.
+          if (lightboxIndex === null) setUserPlaying(next);
+        }}
         interval={AUTOPLAY_INTERVAL}
         loop
         onPageChange={(next) => setPage(next)}

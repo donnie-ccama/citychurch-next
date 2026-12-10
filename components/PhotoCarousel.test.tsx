@@ -184,6 +184,33 @@ test("prefers-reduced-motion starts the carousel paused", async () => {
   ).toBeTruthy()
 })
 
+test("opening a photo shows it in the lightbox and pauses rotation until it closes", async () => {
+  const user = await show()
+  await wait(5100)
+  expect(selectedPhoto()).toBe(2)
+  await user.click(
+    screen.getByRole("button", { name: "View larger: Serving lunch" })
+  )
+  expect(document.body.textContent).toContain("Serving lunch")
+  expect(document.querySelectorAll('img[alt="Serving lunch"]').length).toBe(2)
+  expect(root().hasAttribute("data-playing")).toBe(false)
+  await wait(12000)
+  expect(selectedPhoto()).toBe(2)
+  await user.keyboard("{Escape}")
+  expect(document.querySelectorAll('img[alt="Serving lunch"]').length).toBe(1)
+  expect(root().hasAttribute("data-playing")).toBe(true)
+})
+
+test("closing the lightbox keeps a pause the user chose", async () => {
+  const user = await show()
+  await user.click(screen.getByRole("button", { name: "Pause photo rotation" }))
+  await user.click(
+    screen.getByRole("button", { name: "View larger: Kids at camp" })
+  )
+  await user.keyboard("{Escape}")
+  expect(root().hasAttribute("data-playing")).toBe(false)
+})
+
 test("renders nothing when the API returns no photos", async () => {
   fetchMock.mockResolvedValue(
     new Response(JSON.stringify({ photos: [] }), { status: 200 })
