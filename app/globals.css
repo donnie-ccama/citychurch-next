@@ -4713,3 +4713,46 @@ body.themed-transition {
     transition: none;
   }
 }
+
+/* Filters (ui-sdk tabs): blog categories and media types. */
+.filter-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 3rem;
+}
+
+.filter-tabs [data-slot="tabs-tab"] {
+  padding: 0.75rem 1.5rem;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.filter-tabs [data-slot="tabs-tab"]:hover:not([data-selected]) {
+  border-color: var(--accent);
+}
+
+.filter-tabs [data-slot="tabs-tab"][data-selected] {
+  background-color: var(--ui-primary);
+  color: var(--ui-primary-foreground);
+  border-color: var(--ui-primary);
+}
+
+.filter-tabs [data-slot="tabs-tab"]:focus-visible {
+  outline: 3px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-tabs [data-slot="tabs-tab"] {
+    transition: none;
+  }
+}
