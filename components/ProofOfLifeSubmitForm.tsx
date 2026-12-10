@@ -23,6 +23,14 @@ const SIZE_ERROR = 'This photo is too large. The limit is 20 MB.';
 const MAX_SIZE = 20 * 1024 * 1024;
 const MAX_CHARS = 300;
 const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic'];
+const MIME_BY_EXTENSION: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  heic: 'image/heic',
+};
 const ACCEPT = [
   'image/jpeg',
   'image/png',
@@ -87,7 +95,7 @@ export default function ProofOfLifeSubmitForm() {
       const { error: uploadError } = await supabase.storage
         .from('proof-of-life-photos')
         .upload(filename, file, {
-          contentType: file.type,
+          contentType: file.type || MIME_BY_EXTENSION[ext],
           cacheControl: '3600',
         });
 

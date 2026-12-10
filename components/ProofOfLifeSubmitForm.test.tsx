@@ -229,3 +229,23 @@ test("an agent can find and fill every field", async () => {
   expect(result.ok, result.error?.message).toBe(true)
   expect((screen.getByLabelText("Description") as HTMLTextAreaElement).value).toBe("Hello")
 })
+
+test("a .HEIC file with an empty type uploads with the image/heic content type", async () => {
+  reply(200, { success: true })
+  const user = setup()
+  await choose(user, photo("IMG_0002.HEIC", ""))
+  await user.click(screen.getByRole("button", { name: "Submit Photo" }))
+  await liveText("status")
+  const [path, , options] = uploadMock.mock.calls[0]
+  expect(path).toMatch(/\.heic$/)
+  expect(options.contentType).toBe("image/heic")
+})
+
+test("a .txt file with an empty type is rejected and uploads nothing", async () => {
+  const user = setup()
+  await choose(user, photo("notes.txt", ""))
+  expect(await liveText("alert")).toContain("JPG, PNG, WebP, GIF or HEIC")
+  expect(screen.getByRole("button", { name: "Submit Photo" })).toHaveProperty("disabled", true)
+  expect(uploadMock).not.toHaveBeenCalled()
+  expect(fetchMock).not.toHaveBeenCalled()
+})
