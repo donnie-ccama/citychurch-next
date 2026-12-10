@@ -8,9 +8,11 @@ import { Button } from '@ui-sdk/react/button';
 export default function DtkAdminSubmitButton({
   label,
   pendingLabel,
+  target,
 }: {
   label: string;
   pendingLabel: string;
+  target?: string;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -19,6 +21,7 @@ export default function DtkAdminSubmitButton({
       disabled={pending}
       focusableWhenDisabled
       aria-busy={pending}
+      aria-label={target ? `${pending ? pendingLabel : label} ${target}` : undefined}
       pendingAnnouncement={pendingLabel}
     >
       {pending ? pendingLabel : label}

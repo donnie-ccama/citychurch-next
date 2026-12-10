@@ -1,0 +1,39 @@
+.dtk-admin-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+}
+
+.dtk-admin-section {
+  margin-top: 2rem;
+}
+
+.dtk-admin-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.dtk-admin-error {
+  margin-top: 1rem;
+}
+
+.dtk-admin-none {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.dtk-admin-table :is(th, td) {
+  text-align: left;
+  vertical-align: top;
+}
+
+.dtk-admin-table td:last-child {
+  white-space: nowrap;
+}
+
+.dtk-admin-table form {
+  display: inline;
+}
+
+.dtk-admin-table form + form {
+  margin-inline-start: 0.5rem;
+}
