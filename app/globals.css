@@ -4420,13 +4420,15 @@ body.themed-transition {
   transform: rotate(180deg);
 }
 
-[data-slot="accordion-panel"] {
+.accordion-list [data-slot="accordion-panel"],
+.faq-accordion [data-slot="accordion-panel"] {
   height: var(--accordion-panel-height);
   overflow: hidden;
   transition: height 0.3s ease;
 }
 
-[data-slot="accordion-panel"]:is([data-starting-style], [data-ending-style]) {
+.accordion-list [data-slot="accordion-panel"]:is([data-starting-style], [data-ending-style]),
+.faq-accordion [data-slot="accordion-panel"]:is([data-starting-style], [data-ending-style]) {
   height: 0;
 }
 
@@ -4506,8 +4508,8 @@ body.themed-transition {
 }
 
 .faq-accordion [data-slot="accordion-trigger"][aria-expanded="true"] [data-slot="faq-icon"] {
-  background-color: var(--accent);
-  color: white;
+  background-color: var(--ui-primary);
+  color: var(--ui-primary-foreground);
 }
 
 .faq-accordion [data-slot="accordion-trigger"][aria-expanded="true"] [data-slot="faq-icon"]::before {
@@ -4523,7 +4525,8 @@ body.themed-transition {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="accordion-panel"],
+  .accordion-list [data-slot="accordion-panel"],
+  .faq-accordion [data-slot="accordion-panel"],
   .accordion-list [data-slot="accordion-chevron"],
   .faq-accordion [data-slot="faq-icon"] {
     transition: none;
