@@ -2,10 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { BlogPost } from '@/lib/types';
+import { SessionEndedNotice, isSessionEnded } from '../session-ended-notice';
 
 export default function BlogAdminPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
   const [formData, setFormData] = useState<{
@@ -39,6 +41,7 @@ export default function BlogAdminPage() {
   const fetchPosts = async () => {
     try {
       const res = await fetch('/api/admin/blog');
+      if (isSessionEnded(res)) setSessionEnded(true);
       if (res.ok) {
         const data = await res.json();
         setPosts(data);
@@ -107,6 +110,10 @@ export default function BlogAdminPage() {
     body.append('file', file);
 
     const res = await fetch('/api/admin/upload', { method: 'POST', body });
+    if (isSessionEnded(res)) {
+      setSessionEnded(true);
+      return null;
+    }
     if (!res.ok) {
       const err = await res.json();
       alert(err.error || 'Upload failed');
@@ -193,6 +200,7 @@ export default function BlogAdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: editingPost.id, ...payload }),
       });
+      if (isSessionEnded(res)) setSessionEnded(true);
       if (res.ok) {
         const updated = await res.json();
         setPosts(posts.map((p) => (p.id === updated.id ? updated : p)));
@@ -205,6 +213,7 @@ export default function BlogAdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      if (isSessionEnded(res)) setSessionEnded(true);
       if (res.ok) {
         const created = await res.json();
         setPosts([created, ...posts]);
@@ -219,6 +228,7 @@ export default function BlogAdminPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id }),
     });
+    if (isSessionEnded(res)) setSessionEnded(true);
     if (res.ok) {
       setPosts(posts.filter((post) => post.id !== id));
     }
@@ -246,6 +256,7 @@ export default function BlogAdminPage() {
 
   return (
     <div>
+      {sessionEnded && <SessionEndedNotice path="/admin/blog" />}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <h1 style={{ fontSize: '2rem', fontWeight: '700', margin: 0 }}>Blog Posts</h1>
         <button

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rejectBots } from '@/lib/bot-guard';
 import type Stripe from 'stripe';
 import { getSiteUrl, getStripe, isStripeConfigured } from '@/lib/stripe';
 import {
@@ -17,6 +18,8 @@ export const dynamic = 'force-dynamic';
  * Returns the client secret for an embedded Stripe Checkout session.
  */
 export async function POST(request: Request) {
+  const botResponse = await rejectBots();
+  if (botResponse) return botResponse;
   if (!isStripeConfigured()) {
     return NextResponse.json({ error: 'Online giving is not set up yet.' }, { status: 503 });
   }

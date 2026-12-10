@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test \"lib/**/*.test.ts\"",
-    "test:tickets": "node --test tests/christmas-tickets.database.mjs"
+    "test:ui": "vitest run",
+    "test:tickets": "node --test tests/christmas-tickets.database.mjs",
+    "test:rls": "node --test tests/rls-policies.database.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",
@@ -17,9 +19,12 @@
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.99.1",
     "@types/qrcode": "^1.5.6",
+    "@ui-sdk/core": "^0.1.0-beta.25",
+    "@ui-sdk/react": "^0.1.0-beta.25",
     "@vimeo/player": "^2.30.3",
+    "botid": "^1.5.15",
     "googleapis": "^171.4.0",
-    "next": "16.3.8",
+    "next": "16.5.1",
     "qrcode": "^1.5.4",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -36,12 +41,20 @@
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/browser-playwright": "^4.1.12",
     "eslint": "^9",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "16.5.1",
+    "jsdom": "^31.1.0",
+    "playwright": "^1.65.2",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }

@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { requireAdminApi } from '@/lib/dtk/server';
+import { pickBlogUpdate } from '@/lib/blog-fields';
 
 // GET /api/admin/blog — fetch all blog posts (published and drafts)
 export async function GET() {
+  const deny = await requireAdminApi();
+  if (deny) return deny;
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from('blog_posts')
@@ -19,6 +23,8 @@ export async function GET() {
 
 // POST /api/admin/blog — create a new blog post
 export async function POST(request: NextRequest) {
+  const deny = await requireAdminApi();
+  if (deny) return deny;
   const body = await request.json();
   const supabase = createAdminClient();
 
@@ -50,8 +56,11 @@ export async function POST(request: NextRequest) {
 
 // PUT /api/admin/blog — update an existing blog post (requires id in body)
 export async function PUT(request: NextRequest) {
+  const deny = await requireAdminApi();
+  if (deny) return deny;
   const body = await request.json();
-  const { id, ...updates } = body;
+  const { id } = body;
+  const updates = pickBlogUpdate(body);
 
   if (!id) {
     return NextResponse.json({ error: 'id is required' }, { status: 400 });
@@ -80,6 +89,8 @@ export async function PUT(request: NextRequest) {
 
 // DELETE /api/admin/blog — delete a blog post (requires id in body)
 export async function DELETE(request: NextRequest) {
+  const deny = await requireAdminApi();
+  if (deny) return deny;
   const body = await request.json();
   const { id } = body;
 

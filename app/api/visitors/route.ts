@@ -1,8 +1,11 @@
 import { after, NextRequest, NextResponse } from 'next/server';
+import { rejectBots } from '@/lib/bot-guard';
 import { createServerClient } from '@/lib/supabase-server';
 import { syncWebsiteFormToCrm } from '@/lib/website-crm';
 
 export async function POST(request: NextRequest) {
+  const botResponse = await rejectBots();
+  if (botResponse) return botResponse;
   try {
     const { firstName, lastName, email, phone, visitType } = await request.json();
 

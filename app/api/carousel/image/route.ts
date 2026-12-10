@@ -7,14 +7,22 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  carouselFolderId,
+  isDriveFileId,
+  isServableCarouselFile,
+  safeFileName,
+} from '@/lib/carousel';
 
 export async function GET(request: NextRequest) {
   const fileId = request.nextUrl.searchParams.get('id');
   const download = request.nextUrl.searchParams.get('download') === '1';
-  const filename = request.nextUrl.searchParams.get('name') || 'citychurch-photo';
+  const filename = safeFileName(
+    request.nextUrl.searchParams.get('name') || 'citychurch-photo',
+  );
 
-  if (!fileId) {
-    return NextResponse.json({ error: 'Missing file id' }, { status: 400 });
+  if (!fileId || !isDriveFileId(fileId)) {
+    return NextResponse.json({ error: 'Invalid file id' }, { status: 400 });
   }
 
   const privateKey = process.env.GOOGLE_SHEETS_PRIVATE_KEY;
@@ -40,18 +48,26 @@ export async function GET(request: NextRequest) {
 
     const drive = google.drive({ version: 'v3', auth });
 
+    const meta = await drive.files.get({
+      fileId,
+      fields: 'parents,mimeType,trashed',
+    });
+    if (!isServableCarouselFile(meta.data, carouselFolderId())) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    }
+    const contentType = meta.data.mimeType as string;
+
     const response = await drive.files.get(
       { fileId, alt: 'media' },
       { responseType: 'arraybuffer' }
     );
 
     const buffer = Buffer.from(response.data as ArrayBuffer);
-    const contentType =
-      response.headers['content-type'] || 'image/jpeg';
 
     const ext = contentType.includes('png') ? '.png' : contentType.includes('webp') ? '.webp' : '.jpg';
     const headers: Record<string, string> = {
       'Content-Type': contentType,
+      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
     };
 

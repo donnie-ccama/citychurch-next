@@ -1,7 +1,48 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { extractPhotoFilename } from '@/lib/proof-of-life';
+import { confirmPageResponse } from '../confirm-page';
 
 export async function GET(request: NextRequest) {
+  const token = request.nextUrl.searchParams.get('token');
+
+  if (!token) {
+    return new NextResponse(renderHTML('Missing Token', 'No token was provided.'), {
+      status: 400,
+      headers: { 'Content-Type': 'text/html' },
+    });
+  }
+
+  const supabaseAdmin = createAdminClient();
+  const { data: submission, error: fetchError } = await supabaseAdmin
+    .from('proof_of_life')
+    .select('id, status')
+    .eq('approval_token', token)
+    .single();
+
+  if (fetchError || !submission) {
+    return new NextResponse(
+      renderHTML('Not Found', 'This link is invalid or the submission has already been removed.'),
+      { status: 404, headers: { 'Content-Type': 'text/html' } }
+    );
+  }
+
+  if (submission.status === 'rejected') {
+    return new NextResponse(
+      renderHTML('Already Rejected', 'This submission was already rejected and removed.'),
+      { status: 200, headers: { 'Content-Type': 'text/html' } }
+    );
+  }
+
+  return confirmPageResponse(
+    token,
+    'reject',
+    'Press the button to reject this photo. The photo will be deleted. You cannot undo this.',
+    'Reject photo'
+  );
+}
+
+export async function POST(request: NextRequest) {
   const token = request.nextUrl.searchParams.get('token');
 
   if (!token) {
@@ -35,7 +76,10 @@ export async function GET(request: NextRequest) {
   }
 
   // Extract the filename from the photo URL to delete from storage
-  const filename = extractFilename(submission.photo_url);
+  const filename = extractPhotoFilename(
+    submission.photo_url,
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
+  );
 
   // Delete the photo from Supabase Storage
   if (filename) {
@@ -46,6 +90,8 @@ export async function GET(request: NextRequest) {
     if (storageError) {
       console.error('[Storage Delete Error]', storageError);
     }
+  } else {
+    console.warn('[Proof of Life] Photo URL not recognized, skipping storage delete');
   }
 
   // Delete the database row
@@ -66,17 +112,6 @@ export async function GET(request: NextRequest) {
     renderHTML('Rejected', 'The submission has been rejected and the photo has been permanently deleted.'),
     { status: 200, headers: { 'Content-Type': 'text/html' } }
   );
-}
-
-function extractFilename(photoUrl: string): string | null {
-  try {
-    const url = new URL(photoUrl);
-    const parts = url.pathname.split('/');
-    // The filename is the last segment of the path
-    return parts[parts.length - 1] || null;
-  } catch {
-    return null;
-  }
 }
 
 function renderHTML(title: string, message: string): string {

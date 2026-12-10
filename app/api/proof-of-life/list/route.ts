@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { requireAdminApi } from '@/lib/dtk/server';
 
 // GET /api/proof-of-life/list
 // Returns ALL submissions (pending + approved) for admin management.
 // Uses the service role client to bypass RLS.
 
 export async function GET() {
+  const deny = await requireAdminApi();
+  if (deny) return deny;
   try {
     const supabaseAdmin = createAdminClient();
 

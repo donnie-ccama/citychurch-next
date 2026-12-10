@@ -1,4 +1,6 @@
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
 
 /* ============================================
    Citychurch Custom CSS
@@ -34,7 +36,7 @@
   --bg-muted: var(--taupe-100);
   --text-primary: var(--taupe-900);
   --text-secondary: var(--taupe-600);
-  --text-muted: var(--taupe-400);
+  --text-muted: var(--taupe-600);
   --border-color: var(--taupe-200);
   --border-subtle: var(--taupe-100);
 }
@@ -46,9 +48,40 @@
   --bg-muted: var(--taupe-800);
   --text-primary: var(--taupe-50);
   --text-secondary: var(--taupe-300);
-  --text-muted: var(--taupe-500);
+  --text-muted: var(--taupe-400);
   --border-color: var(--taupe-700);
   --border-subtle: var(--taupe-800);
+}
+
+/* --- ui-sdk tokens ---
+   These rules are outside a layer, so they win over the ui-sdk layer.
+   The .dark class is on <html>, so the var() values follow the site theme.
+   color-scheme follows the .dark class, not the system theme. */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+:root {
+  --ui-background: var(--bg-card);  --ui-foreground: var(--text-primary);
+  --ui-muted: var(--bg-muted);      --ui-muted-foreground: var(--text-secondary);
+  --ui-border: var(--border-color); --ui-input: var(--taupe-500);
+  --ui-primary: var(--accent);      --ui-primary-foreground: white;
+  /* The ring uses the text color, so focus never looks like an error. */
+  --ui-ring: var(--text-primary);   --ui-ring-border: var(--text-primary);
+  --ui-destructive: #b3261e;        --ui-radius: 6px;
+  --ui-font-sans: 'Inter', system-ui, sans-serif; --ui-font-size: 1rem;
+  /* Site inputs: 1rem text, 1.5 line height, 0.875rem padding, 1px border.
+     24px + 28px + 2px = 54px. ui-sdk controls are 8 spacing units high.
+     54px / 8 = 6.75px = 0.421875rem. */
+  --ui-spacing: 0.421875rem;
+}
+/* --taupe-400 is 2.6:1 on a white card, so light mode uses --taupe-500 (4.9:1).
+   --accent and #b3261e are below 3:1 on the dark card (--taupe-800).
+   Dark checked fills use the text color (13.7:1) with --taupe-900 text (16.2:1).
+   Dark errors use the light holiday red (6.8:1). Field errors are text, so 4.5:1 applies. */
+.dark {
+  --ui-input: var(--taupe-400);
+  --ui-primary: var(--text-primary);
+  --ui-primary-foreground: var(--taupe-900);
+  --ui-destructive: oklch(78% 0.14 27);
 }
 
 /* --- Base Typography --- */

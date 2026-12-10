@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rejectBots } from '@/lib/bot-guard';
 import { createAdminClient } from '@/lib/supabase-admin';
 
 export async function POST(req: NextRequest) {
+  const botResponse = await rejectBots();
+  if (botResponse) return botResponse;
   try {
     const { title, slug, platform, handle } = await req.json();
 

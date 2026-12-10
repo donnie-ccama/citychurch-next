@@ -82,10 +82,10 @@ export default function EmailSignup({
         }}
       >
         <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-          You&apos;re in.
+          Almost done.
         </p>
         <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-          Thank you for joining us. Watch your inbox for stories of hope from Amarillo.
+          Check your email to confirm your signup.
         </p>
       </div>
     );
