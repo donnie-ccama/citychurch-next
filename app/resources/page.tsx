@@ -67,7 +67,7 @@ export default function ResourcesPage() {
           </h1>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,
@@ -196,7 +196,7 @@ export default function ResourcesPage() {
             }}
           >
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-            <span style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontStyle: 'italic', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Have a Suggestion?</span>
+            <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Have a Suggestion?</span>
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
           </div>
 

@@ -171,7 +171,7 @@ export default async function SermonDetailPage({ params }: PageProps) {
             )}
             <h1
               style={{
-                fontFamily: "'Source Serif 4', Georgia, serif",
+                fontFamily: "var(--font-source-serif), Georgia, serif",
                 fontSize: 'clamp(2rem, 5vw, 2.75rem)',
                 fontWeight: 600,
                 letterSpacing: '-0.02em',
@@ -232,7 +232,7 @@ export default async function SermonDetailPage({ params }: PageProps) {
           <div style={{ maxWidth: '780px', margin: '0 auto' }} className="reveal">
             <p
               style={{
-                fontFamily: "'Source Serif 4', Georgia, serif",
+                fontFamily: "var(--font-source-serif), Georgia, serif",
                 fontSize: '1.125rem',
                 color: 'var(--text-secondary)',
                 lineHeight: 1.8,
@@ -312,7 +312,7 @@ export default async function SermonDetailPage({ params }: PageProps) {
             {hasTranscript ? (
               <div
                 style={{
-                  fontFamily: "'Source Serif 4', Georgia, serif",
+                  fontFamily: "var(--font-source-serif), Georgia, serif",
                   fontSize: '1.0625rem',
                   lineHeight: 1.8,
                   color: 'var(--text-primary)',
@@ -327,7 +327,7 @@ export default async function SermonDetailPage({ params }: PageProps) {
                     h2: ({ children }) => (
                       <h2
                         style={{
-                          fontFamily: "'Source Serif 4', Georgia, serif",
+                          fontFamily: "var(--font-source-serif), Georgia, serif",
                           fontSize: '1.5rem',
                           fontWeight: 600,
                           letterSpacing: '-0.015em',
@@ -341,7 +341,7 @@ export default async function SermonDetailPage({ params }: PageProps) {
                     h3: ({ children }) => (
                       <h3
                         style={{
-                          fontFamily: "'Source Serif 4', Georgia, serif",
+                          fontFamily: "var(--font-source-serif), Georgia, serif",
                           fontSize: '1.25rem',
                           fontWeight: 600,
                           letterSpacing: '-0.01em',

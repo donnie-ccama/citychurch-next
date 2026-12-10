@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import Image from 'next/image';
 import SectionHeader from '@/components/SectionHeader';
 import DonateButton from '@/components/DonateButton';
 import VisitorSignupForm from '@/components/VisitorSignupForm';
@@ -211,21 +212,18 @@ export default function Visit() {
                 key={photo.src}
                 className="reveal"
                 style={{
+                  position: 'relative',
                   aspectRatio: '4 / 3',
                   borderRadius: '12px',
                   overflow: 'hidden',
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={photo.src}
                   alt={photo.alt}
-                  loading="lazy"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                  }}
+                  fill
+                  sizes="(max-width: 600px) 100vw, (max-width: 940px) 50vw, 333px"
+                  style={{ objectFit: 'cover' }}
                 />
               </div>
             ))}

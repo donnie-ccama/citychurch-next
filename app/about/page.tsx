@@ -56,7 +56,7 @@ export default function About() {
           </h1>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,
@@ -72,7 +72,7 @@ export default function About() {
         <div style={{ maxWidth: '700px', margin: '0 auto' }} className="reveal">
           <blockquote
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.375rem',
               fontStyle: 'italic',
               lineHeight: 1.8,
@@ -116,14 +116,14 @@ export default function About() {
               }}
             >
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-              <span style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Why We Exist</span>
+              <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Why We Exist</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
             </div>
           </div>
 
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.625rem',
               lineHeight: 1.8,
               color: 'var(--text-primary)',
@@ -183,7 +183,7 @@ export default function About() {
               }}
             >
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-              <span style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Our Story</span>
+              <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Our Story</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
             </div>
             <h2
@@ -305,7 +305,7 @@ export default function About() {
               }}
             >
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-              <span style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>What Guides Us</span>
+              <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>What Guides Us</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
             </div>
             <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.03em' }}>Our Guiding Principles</h2>
@@ -332,7 +332,7 @@ export default function About() {
               }}
             >
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-              <span style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Our Beliefs</span>
+              <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Our Beliefs</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
             </div>
             <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.03em' }}>What We Believe</h2>
@@ -359,7 +359,7 @@ export default function About() {
               }}
             >
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-              <span style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>What We Do</span>
+              <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>What We Do</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
             </div>
             <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.03em' }}>Find. Feed. Teach. Restore.</h2>
@@ -431,7 +431,7 @@ export default function About() {
               }}
             >
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-              <span style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Our People</span>
+              <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Our People</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
             </div>
             <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.03em' }}>Leadership Team</h2>
@@ -486,7 +486,7 @@ export default function About() {
             }}
           >
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-            <span style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Come and Live the Mission</span>
+            <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Come and Live the Mission</span>
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
           </div>
           <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.03em', marginBottom: '1.5rem' }}>Join the Mission</h2>

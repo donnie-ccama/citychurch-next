@@ -95,7 +95,7 @@ body {
 
 /* --- Newspaper / Magazine Typography for Blog --- */
 .blog-prose {
-  font-family: 'Source Serif 4', 'Georgia', 'Times New Roman', serif;
+  font-family: var(--font-source-serif), 'Georgia', 'Times New Roman', serif;
   font-size: 1.125rem;
   line-height: 1.85;
   letter-spacing: -0.01em;
@@ -140,7 +140,7 @@ body {
   line-height: 0.8;
   padding-right: 0.5rem;
   padding-top: 0.15rem;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 700;
   color: var(--accent);
 }
@@ -181,7 +181,7 @@ body {
 }
 
 .divider-ornament span {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-style: italic;
 }
 
@@ -373,7 +373,7 @@ body {
 
 .season-focus-copy h1 {
   color: #fff;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: clamp(3.2rem, 6vw, 5.7rem);
   font-weight: 400;
   letter-spacing: -0.04em;
@@ -624,7 +624,7 @@ body {
 
 .season-event-popover h3 {
   color: #241c18;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.025em;
@@ -696,7 +696,7 @@ body {
 }
 
 .whole-season-opening-copy h1 {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: clamp(3rem, 6vw, 5.7rem);
   font-weight: 400;
   letter-spacing: -0.04em;
@@ -746,7 +746,7 @@ body {
 }
 
 .whole-season-month-heading h2 {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: clamp(1.45rem, 2.4vw, 2rem);
   font-weight: 500;
   letter-spacing: -0.025em;
@@ -822,7 +822,7 @@ body {
 }
 
 .season-event-list-intro h2 {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: clamp(2.6rem, 5vw, 4.7rem);
   font-weight: 400;
   letter-spacing: -0.04em;
@@ -851,7 +851,7 @@ body {
 }
 
 .season-event-month-label h3 {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: clamp(2rem, 4vw, 3.2rem);
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -902,7 +902,7 @@ body {
 .season-event-row-date strong {
   color: var(--text-primary);
   display: block;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: 2.15rem;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
@@ -1002,7 +1002,7 @@ body {
 }
 
 .season-ongoing-copy h3 {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: clamp(2.25rem, 4vw, 3.7rem);
   font-weight: 500;
   letter-spacing: -0.04em;
@@ -1302,7 +1302,7 @@ body {
 }
 
 .status-page-title {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: clamp(2rem, 6vw, 3rem);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1337,7 +1337,7 @@ body {
 
 .home-serif-statement {
   color: var(--text-primary);
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: 1.625rem;
   font-weight: 300;
   line-height: 1.75;
@@ -2107,7 +2107,7 @@ body.themed-transition {
   background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
   pointer-events: none;
   text-align: right;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-style: italic;
   font-size: 0.875rem;
   color: white;
@@ -2293,7 +2293,7 @@ body.themed-transition {
 
 .lightbox-caption {
   margin: 1rem 0 0;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-style: italic;
   font-size: 0.9375rem;
   font-weight: 400;
@@ -2475,7 +2475,7 @@ body.themed-transition {
 
 .holiday-hero-copy h1 {
   color: #fff;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: clamp(3.2rem, 6vw, 5.7rem);
   font-weight: 400;
   letter-spacing: -0.04em;
@@ -2614,7 +2614,7 @@ body.themed-transition {
 
 .christmas-party-hero-copy h1 {
   color: #fff;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: clamp(2.8rem, 5.4vw, 5rem);
   font-weight: 400;
   letter-spacing: -0.04em;
@@ -2888,7 +2888,7 @@ body.themed-transition {
 }
 
 .season-highlight-day {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: 1.45rem;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -3013,7 +3013,7 @@ body.themed-transition {
 }
 
 .giving-title {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
   font-size: clamp(2.6rem, 5vw, 4.2rem);
   line-height: 0.98;
@@ -3050,7 +3050,7 @@ body.themed-transition {
 }
 
 .giving-what h2 {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
   font-size: 1.2rem;
   letter-spacing: -0.015em;
@@ -3097,7 +3097,7 @@ body.themed-transition {
 }
 
 .giving-card-title {
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-weight: 400;
   font-size: 1.5rem;
   letter-spacing: -0.02em;
@@ -4508,7 +4508,7 @@ body.themed-transition {
 
 .faq-accordion [data-slot="accordion-body"] {
   padding: 0 1.5rem 1.25rem;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: var(--font-source-serif), Georgia, serif;
   font-size: 1rem;
   line-height: 1.7;
   color: var(--text-secondary);
@@ -4766,4 +4766,10 @@ body.themed-transition {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* The discipleship stylesheet names var(--font-source-serif), which next/font renames. Point those two rules at the font variable. */
+.dtk header.site p.sub,
+.dtk .dtk-main {
+  font-family: var(--font-source-serif), Georgia, serif;
 }

@@ -93,7 +93,7 @@ export default async function BlogPostPage({
 
           <h1
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: 'clamp(2rem, 6vw, 3rem)',
               fontWeight: 600,
               letterSpacing: '-0.02em',
@@ -184,7 +184,7 @@ export default async function BlogPostPage({
           <div
             className="blog-prose"
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               lineHeight: 1.85,
               color: 'var(--text-primary)',
@@ -199,7 +199,7 @@ export default async function BlogPostPage({
                 h2: ({ children }) => (
                   <h2
                     style={{
-                      fontFamily: "'Source Serif 4', Georgia, serif",
+                      fontFamily: "var(--font-source-serif), Georgia, serif",
                       fontSize: '1.75rem',
                       fontWeight: 600,
                       letterSpacing: '-0.015em',

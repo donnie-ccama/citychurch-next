@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { Event } from '@/lib/types';
 
@@ -40,19 +41,15 @@ export default function EventCard({
             width: '100%',
             height: '200px',
             overflow: 'hidden',
+            position: 'relative',
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- event images come from arbitrary remote URLs; next/image would require remote-domain config */}
-          <img
+          <Image
             src={image_url}
             alt={title}
-            loading="lazy"
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              display: 'block',
-            }}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 333px"
+            style={{ objectFit: 'cover' }}
           />
         </div>
       )}
