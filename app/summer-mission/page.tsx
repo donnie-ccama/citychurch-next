@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import Image from 'next/image';
 import { DONATE_URL } from '@/lib/donate';
 import Link from 'next/link';
 import DonateButton from '@/components/DonateButton';
@@ -11,7 +12,7 @@ import SummerMissionFAQ from '@/components/SummerMissionFAQ';
  * Primary CTA: the shared donate link with UTM params for attribution.
  * Lead magnet: 2026 Impact Report email capture (tagged in Mailchimp).
  *
- * Design: matches the citykid.me taupe / oatmeal theme — Inter + Source Serif 4,
+ * Design: matches the citykid.me taupe / oatmeal theme — Inter + the serif font (next/font),
  * accent rules, card-hover, reveal scroll animations.
  */
 
@@ -155,7 +156,7 @@ export default function SummerMissionPage() {
           </h1>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.1875rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,
@@ -205,7 +206,7 @@ export default function SummerMissionPage() {
 
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontStyle: 'italic',
               fontSize: '0.9375rem',
               color: 'var(--text-muted)',
@@ -261,7 +262,7 @@ export default function SummerMissionPage() {
               </h2>
               <p
                 style={{
-                  fontFamily: "'Source Serif 4', Georgia, serif",
+                  fontFamily: "var(--font-source-serif), Georgia, serif",
                   fontSize: '1.0625rem',
                   color: 'var(--text-secondary)',
                   lineHeight: 1.75,
@@ -275,7 +276,7 @@ export default function SummerMissionPage() {
               </p>
               <p
                 style={{
-                  fontFamily: "'Source Serif 4', Georgia, serif",
+                  fontFamily: "var(--font-source-serif), Georgia, serif",
                   fontSize: '1.0625rem',
                   color: 'var(--text-secondary)',
                   lineHeight: 1.75,
@@ -298,15 +299,12 @@ export default function SummerMissionPage() {
                   backgroundColor: 'var(--bg-muted)',
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src="/images/ministry-01.jpg"
                   alt="Citychurch volunteers serving meals in an Amarillo apartment community"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                  }}
+                  fill
+                  sizes="(max-width: 1128px) 45vw, 516px"
+                  style={{ objectFit: 'cover' }}
                 />
                 <div
                   style={{
@@ -322,7 +320,7 @@ export default function SummerMissionPage() {
                 >
                   <p
                     style={{
-                      fontFamily: "'Source Serif 4', Georgia, serif",
+                      fontFamily: "var(--font-source-serif), Georgia, serif",
                       fontStyle: 'italic',
                       fontSize: '0.9375rem',
                       letterSpacing: '0.01em',
@@ -426,7 +424,7 @@ export default function SummerMissionPage() {
                 </h3>
                 <p
                   style={{
-                    fontFamily: "'Source Serif 4', Georgia, serif",
+                    fontFamily: "var(--font-source-serif), Georgia, serif",
                     fontSize: '1rem',
                     color: 'var(--text-secondary)',
                     lineHeight: 1.65,
@@ -483,7 +481,7 @@ export default function SummerMissionPage() {
           </h2>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               lineHeight: 1.75,
               color: 'rgba(255,255,255,0.92)',
@@ -626,7 +624,7 @@ export default function SummerMissionPage() {
               >
                 <blockquote
                   style={{
-                    fontFamily: "'Source Serif 4', Georgia, serif",
+                    fontFamily: "var(--font-source-serif), Georgia, serif",
                     fontSize: '1.125rem',
                     fontStyle: 'italic',
                     lineHeight: 1.55,
@@ -717,7 +715,7 @@ export default function SummerMissionPage() {
           </h2>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.0625rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,
@@ -817,7 +815,7 @@ export default function SummerMissionPage() {
           </h2>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,
@@ -843,7 +841,7 @@ export default function SummerMissionPage() {
 
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontStyle: 'italic',
               fontSize: '0.9375rem',
               color: 'var(--text-muted)',

@@ -18,7 +18,7 @@ export default function DtkRequestGate({
 }) {
   const copy = DTK_COPY[lang];
   return (
-    <main lang={lang} style={{ maxWidth: '40rem', margin: '0 auto', padding: '3rem 1.5rem', color: 'var(--text-primary)' }}>
+    <div lang={lang} style={{ maxWidth: '40rem', margin: '0 auto', padding: '3rem 1.5rem', color: 'var(--text-primary)' }}>
       <DtkLanguageSwitch lang={lang} page={page} />
       <h1 style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>{copy.gateTitle}</h1>
       <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{copy.gateIntro}</p>
@@ -37,6 +37,6 @@ export default function DtkRequestGate({
           {copy.logIn}
         </Link>
       </p>
-    </main>
+    </div>
   );
 }

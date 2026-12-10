@@ -49,9 +49,10 @@ export default function SermonCard({
           >
             <iframe
               src={video_url}
-              title={title}
+              title={title || 'Video'}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
+              loading="lazy"
               style={{
                 width: '100%',
                 height: '100%',

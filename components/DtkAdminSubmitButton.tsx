@@ -1,34 +1,30 @@
 'use client';
 
 import { useFormStatus } from 'react-dom';
-
-const button: React.CSSProperties = {
-  padding: '0.375rem 0.75rem',
-  border: '1px solid var(--border-color)',
-  borderRadius: '6px',
-  background: 'var(--bg-card)',
-  color: 'var(--text-primary)',
-  cursor: 'pointer',
-};
+import { Button } from '@ui-sdk/react/button';
 
 // Submit button for the kit admin forms. Disabled while its form is working,
 // so a slow invite email can't be sent twice by a second click.
 export default function DtkAdminSubmitButton({
   label,
   pendingLabel,
+  target,
 }: {
   label: string;
   pendingLabel: string;
+  target?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button
+    <Button
       type="submit"
       disabled={pending}
+      focusableWhenDisabled
       aria-busy={pending}
-      style={{ ...button, opacity: pending ? 0.6 : 1, cursor: pending ? 'wait' : 'pointer' }}
+      aria-label={target ? `${pending ? pendingLabel : label} ${target}` : undefined}
+      pendingAnnouncement={pendingLabel}
     >
       {pending ? pendingLabel : label}
-    </button>
+    </Button>
   );
 }

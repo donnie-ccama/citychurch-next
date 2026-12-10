@@ -1,240 +1,105 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@ui-sdk/react/button';
+import { Field, FieldError, FieldLabel } from '@ui-sdk/react/field';
+import { Input } from '@ui-sdk/react/input';
+import { Textarea } from '@ui-sdk/react/textarea';
+import { readError } from '@/lib/form-error';
+
+const FALLBACK_ERROR =
+  'We could not send your message. Call (806) 371-0089 or email info@citykid.me.';
 
 export default function ContactForm() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
-
-  const [submitted, setSubmitted] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
-    setError(false);
+    setError('');
+    setSuccess(false);
 
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ name, email, message }),
       });
 
       if (res.ok) {
-        setSubmitted(true);
-        setFormData({ name: '', email: '', message: '' });
-        setTimeout(() => setSubmitted(false), 5000);
+        setSuccess(true);
+        setName('');
+        setEmail('');
+        setMessage('');
       } else {
-        setError(true);
-        setTimeout(() => setError(false), 4000);
+        setError(await readError(res, FALLBACK_ERROR));
       }
     } catch {
-      setError(true);
-      setTimeout(() => setError(false), 4000);
+      setError(FALLBACK_ERROR);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="reveal" style={{ marginBottom: '2rem' }}>
-      {/* NAME */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <label
-          htmlFor="name"
-          style={{
-            display: 'block',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            marginBottom: '0.5rem',
-            color: 'var(--text-primary)',
-          }}
-        >
-          Name
-        </label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
+    <form onSubmit={handleSubmit} className="contact-form reveal">
+      <Field name="name">
+        <FieldLabel>Name</FieldLabel>
+        <Input
           required
-          style={{
-            width: '100%',
-            padding: '0.875rem',
-            fontSize: '1rem',
-            border: '1px solid var(--border-color)',
-            borderRadius: '8px',
-            backgroundColor: 'var(--bg-card)',
-            color: 'var(--text-primary)',
-            boxSizing: 'border-box',
-            transition: 'border-color 0.2s ease',
-          }}
-          onFocus={(e) => {
-            e.currentTarget.style.borderColor = 'var(--accent)';
-          }}
-          onBlur={(e) => {
-            e.currentTarget.style.borderColor = 'var(--border-color)';
-          }}
+          autoComplete="name"
           placeholder="Your name"
+          value={name}
+          onValueChange={setName}
         />
-      </div>
+        <FieldError match="valueMissing">Enter your name.</FieldError>
+      </Field>
 
-      {/* EMAIL */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <label
-          htmlFor="email"
-          style={{
-            display: 'block',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            marginBottom: '0.5rem',
-            color: 'var(--text-primary)',
-          }}
-        >
-          Email
-        </label>
-        <input
+      <Field name="email">
+        <FieldLabel>Email</FieldLabel>
+        <Input
           type="email"
-          id="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
           required
-          style={{
-            width: '100%',
-            padding: '0.875rem',
-            fontSize: '1rem',
-            border: '1px solid var(--border-color)',
-            borderRadius: '8px',
-            backgroundColor: 'var(--bg-card)',
-            color: 'var(--text-primary)',
-            boxSizing: 'border-box',
-            transition: 'border-color 0.2s ease',
-          }}
-          onFocus={(e) => {
-            e.currentTarget.style.borderColor = 'var(--accent)';
-          }}
-          onBlur={(e) => {
-            e.currentTarget.style.borderColor = 'var(--border-color)';
-          }}
+          autoComplete="email"
           placeholder="your@email.com"
+          value={email}
+          onValueChange={setEmail}
         />
-      </div>
+        <FieldError match="valueMissing">Enter your email address.</FieldError>
+        <FieldError match="typeMismatch">
+          Enter an email address like name@example.com.
+        </FieldError>
+      </Field>
 
-      {/* MESSAGE */}
-      <div style={{ marginBottom: '2rem' }}>
-        <label
-          htmlFor="message"
-          style={{
-            display: 'block',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            marginBottom: '0.5rem',
-            color: 'var(--text-primary)',
-          }}
-        >
-          Message
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          value={formData.message}
-          onChange={handleChange}
+      <Field name="message">
+        <FieldLabel>Message</FieldLabel>
+        <Textarea
           required
           rows={5}
-          style={{
-            width: '100%',
-            padding: '0.875rem',
-            fontSize: '1rem',
-            border: '1px solid var(--border-color)',
-            borderRadius: '8px',
-            backgroundColor: 'var(--bg-card)',
-            color: 'var(--text-primary)',
-            boxSizing: 'border-box',
-            fontFamily: "'Inter', system-ui, sans-serif",
-            transition: 'border-color 0.2s ease',
-            resize: 'vertical',
-          }}
-          onFocus={(e) => {
-            e.currentTarget.style.borderColor = 'var(--accent)';
-          }}
-          onBlur={(e) => {
-            e.currentTarget.style.borderColor = 'var(--border-color)';
-          }}
           placeholder="Tell us more..."
+          value={message}
+          onValueChange={setMessage}
         />
-      </div>
+        <FieldError match="valueMissing">Enter a message.</FieldError>
+      </Field>
 
-      {/* SUBMIT BUTTON */}
-      <button
-        type="submit"
-        disabled={loading || submitted}
-        style={{
-          width: '100%',
-          padding: '1rem',
-          backgroundColor: 'var(--accent)',
-          color: 'white',
-          fontSize: '1rem',
-          fontWeight: 600,
-          border: 'none',
-          borderRadius: '8px',
-          cursor: loading || submitted ? 'default' : 'pointer',
-          transition: 'all 0.2s ease',
-          opacity: loading || submitted ? 0.8 : 1,
-          letterSpacing: '-0.01em',
-        }}
-        onMouseEnter={(e) => {
-          if (!loading && !submitted) {
-            e.currentTarget.style.opacity = '0.9';
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!loading && !submitted) {
-            e.currentTarget.style.opacity = '1';
-          }
-        }}
-      >
-        {loading ? 'Sending...' : submitted ? 'Thanks for reaching out!' : 'Send Message'}
-      </button>
+      <Button type="submit" data-variant="solid" disabled={loading}>
+        {loading ? 'Sending...' : 'Send Message'}
+      </Button>
 
-      {/* ERROR MESSAGE */}
-      {error && (
-        <p style={{ fontSize: '0.8125rem', color: '#ef4444', marginTop: '0.75rem', textAlign: 'center' }}>
-          Something went wrong. Please try again.
-        </p>
-      )}
-
-      {/* SUCCESS MESSAGE */}
-      {submitted && (
-        <div
-          style={{
-            marginTop: '1.5rem',
-            padding: '1rem',
-            backgroundColor: 'rgba(34, 197, 94, 0.1)',
-            border: '1px solid rgba(34, 197, 94, 0.3)',
-            borderRadius: '8px',
-            color: 'var(--text-primary)',
-            fontSize: '0.9375rem',
-            textAlign: 'center',
-          }}
-        >
-          We&apos;ve received your message! We&apos;ll get back to you soon.
-        </div>
-      )}
+      <p role="alert" className="contact-form-error">
+        {error}
+      </p>
+      <p role="status" className="contact-form-success">
+        {success
+          ? "We've received your message! We'll get back to you soon."
+          : ''}
+      </p>
     </form>
   );
 }

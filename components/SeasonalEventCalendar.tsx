@@ -2,6 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@ui-sdk/react/popover';
+import { Toggle, ToggleGroup } from '@ui-sdk/react/toggle';
 import { useMemo, useState } from 'react';
 import {
   SEASON_MONTHS,
@@ -27,7 +29,7 @@ interface MonthCalendarProps extends CalendarProps {
   month: SeasonMonth;
   compact?: boolean;
   selectedEventId: string | null;
-  onSelect: (eventId: string) => void;
+  onSelect: (eventId: string, open: boolean) => void;
 }
 
 function MonthCalendar({
@@ -89,43 +91,36 @@ function MonthCalendar({
           }
 
           const selected = selectedEventId === primaryEvent.id;
-          const column = index % 7;
-          const row = Math.floor(index / 7);
-          const horizontalClass = column < 2 ? 'align-left' : column > 4 ? 'align-right' : 'align-center';
-          const verticalClass = row < 2 ? 'open-below' : 'open-above';
           const eventSummary = dayEvents
             .map((event) => `${event.title}, ${event.time}`)
             .join('; ');
 
           return (
             <div
-              className={`season-event-cell ${horizontalClass} ${verticalClass}${isPast ? ' is-past' : ''}${selected ? ' is-open' : ''}`}
+              className={`season-event-cell${isPast ? ' is-past' : ''}${selected ? ' is-open' : ''}`}
               key={date}
             >
-              <button
-                type="button"
-                className="season-event-day"
-                aria-expanded={selected}
-                aria-label={`${formatSeasonDate(primaryEvent.date)}: ${eventSummary}`}
-                onClick={() => onSelect(primaryEvent.id)}
-              >
-                <Image
-                  src={primaryEvent.image}
-                  alt=""
-                  fill
-                  sizes={compact ? '(max-width: 720px) 12vw, 4vw' : '(max-width: 720px) 13vw, 7vw'}
-                />
-                <span className="season-event-shade" aria-hidden="true" />
-                <span className="season-event-day-copy">
-                  <strong>{day}</strong>
-                  <span>{compact ? primaryEvent.title.split(' ')[0] : primaryEvent.title}</span>
-                </span>
-                {dayEvents.length > 1 ? <span className="season-event-count">+{dayEvents.length - 1}</span> : null}
-              </button>
+              <Popover open={selected} onOpenChange={(open) => onSelect(primaryEvent.id, open)}>
+                <PopoverTrigger
+                  className="season-event-day"
+                  aria-label={`${formatSeasonDate(primaryEvent.date)}: ${eventSummary}`}
+                >
+                  <Image
+                    src={primaryEvent.image}
+                    alt=""
+                    fill
+                    sizes={compact ? '(max-width: 720px) 12vw, 4vw' : '(max-width: 720px) 13vw, 7vw'}
+                  />
+                  <span className="season-event-shade" aria-hidden="true" />
+                  <span className="season-event-day-copy">
+                    <strong>{day}</strong>
+                    <span>{compact ? primaryEvent.title.split(' ')[0] : primaryEvent.title}</span>
+                  </span>
+                  {dayEvents.length > 1 ? <span className="season-event-count">+{dayEvents.length - 1}</span> : null}
+                </PopoverTrigger>
 
-              {selected ? (
-                <div className="season-event-popover" role="status">
-                  <p className="season-event-popover-date">{formatSeasonDate(primaryEvent.date)}</p>
+                <PopoverContent className="season-event-popover" sideOffset={8} collisionPadding={12}>
+                  <PopoverTitle className="season-event-popover-date">{formatSeasonDate(primaryEvent.date)}</PopoverTitle>
                   <div className="season-event-popover-events">
                     {dayEvents.map((event) => (
                       <div className="season-event-popover-event" key={event.id}>
@@ -136,15 +131,15 @@ function MonthCalendar({
                           {event.details ?? event.description}
                         </p>
                         {event.href && event.actionLabel ? (
-                          <Link href={event.href} onClick={(clickEvent) => clickEvent.stopPropagation()}>
+                          <Link href={event.href}>
                             {event.actionLabel} <span aria-hidden="true">→</span>
                           </Link>
                         ) : null}
                       </div>
                     ))}
                   </div>
-                </div>
-              ) : null}
+                </PopoverContent>
+              </Popover>
             </div>
           );
         })}
@@ -162,8 +157,8 @@ export function FocusMonthHero({ events, initialMonth, todayIso }: FocusMonthHer
     setSelectedEventId(null);
   }
 
-  function selectEvent(eventId: string) {
-    setSelectedEventId((current) => (current === eventId ? null : eventId));
+  function selectEvent(eventId: string, open: boolean) {
+    setSelectedEventId((current) => (open ? eventId : current === eventId ? null : current));
   }
 
   return (
@@ -194,18 +189,21 @@ export function FocusMonthHero({ events, initialMonth, todayIso }: FocusMonthHer
         </div>
 
         <div className="season-focus-calendar-panel">
-          <div className="season-month-tabs" aria-label="Choose a month">
+          <ToggleGroup
+            className="season-month-tabs"
+            aria-label="Choose a month"
+            value={[String(month)]}
+            deselectable={false}
+            onValueChange={(value) => {
+              if (value.length > 0) selectMonth(Number(value[0]) as SeasonMonth);
+            }}
+          >
             {SEASON_MONTHS.map((seasonMonth) => (
-              <button
-                type="button"
-                key={seasonMonth}
-                aria-pressed={month === seasonMonth}
-                onClick={() => selectMonth(seasonMonth)}
-              >
+              <Toggle key={seasonMonth} value={String(seasonMonth)}>
                 {monthName(seasonMonth)}
-              </button>
+              </Toggle>
             ))}
-          </div>
+          </ToggleGroup>
           <MonthCalendar
             events={events}
             month={month}
@@ -223,8 +221,8 @@ export function FocusMonthHero({ events, initialMonth, todayIso }: FocusMonthHer
 export function WholeSeasonCalendar({ events, todayIso }: CalendarProps) {
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
-  function selectEvent(eventId: string) {
-    setSelectedEventId((current) => (current === eventId ? null : eventId));
+  function selectEvent(eventId: string, open: boolean) {
+    setSelectedEventId((current) => (open ? eventId : current === eventId ? null : current));
   }
 
   return (

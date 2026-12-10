@@ -4,6 +4,8 @@ import { createAdminClient } from '@/lib/supabase-admin';
 import { requireAdmin } from '@/lib/dtk/server';
 import type { DtkRequestStatus } from '@/lib/dtk/access';
 import type { DtkLang } from '@/lib/dtk/pages';
+import '../admin-crud.css';
+import './discipleship-admin.css';
 
 type DtkRequestRow = {
   id: string;
@@ -21,13 +23,6 @@ const SECTIONS: { status: DtkRequestStatus; title: string }[] = [
   { status: 'denied', title: 'Denied' },
 ];
 
-const cell: React.CSSProperties = {
-  padding: '0.5rem 0.75rem',
-  borderBottom: '1px solid var(--border-color)',
-  textAlign: 'left',
-  verticalAlign: 'top',
-};
-
 export default async function AdminDiscipleshipPage({
   searchParams,
 }: {
@@ -43,13 +38,13 @@ export default async function AdminDiscipleshipPage({
   const rows = (data ?? []) as DtkRequestRow[];
 
   return (
-    <div>
-      <h1 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Discipleship Kit Access</h1>
-      <p style={{ color: 'var(--text-secondary)' }}>
+    <div className="admin-crud">
+      <h1 className="dtk-admin-title">Discipleship Kit Access</h1>
+      <p className="admin-crud-note">
         Approving sends a set-password email to people without an account.
       </p>
       {error && (
-        <p role="alert" style={{ color: '#b3261e', marginTop: '1rem' }}>
+        <p role="alert" className="admin-crud-note dtk-admin-error" data-error>
           {error}
         </p>
       )}
@@ -57,47 +52,59 @@ export default async function AdminDiscipleshipPage({
       {SECTIONS.map(({ status, title }) => {
         const list = rows.filter((r) => r.status === status);
         return (
-          <section key={status} style={{ marginTop: '2rem' }}>
-            <h2 style={{ fontSize: '1.25rem', marginBottom: '0.75rem' }}>
+          <section key={status} className="dtk-admin-section">
+            <h2>
               {title} ({list.length})
             </h2>
             {list.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)' }}>None.</p>
+              <p className="dtk-admin-none">None.</p>
             ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <div className="admin-crud-table-wrap">
+                <table className="admin-crud-table dtk-admin-table">
                   <thead>
                     <tr>
-                      <th style={cell}>Name</th>
-                      <th style={cell}>Email</th>
-                      <th style={cell}>Language</th>
-                      <th style={cell}>Note</th>
-                      <th style={cell}>Requested</th>
-                      <th style={cell} aria-label="Actions" />
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Language</th>
+                      <th>Note</th>
+                      <th>Requested</th>
+                      <th aria-label="Actions" />
                     </tr>
                   </thead>
                   <tbody>
                     {list.map((r) => (
                       <tr key={r.id}>
-                        <td style={cell}>{r.name}</td>
-                        <td style={cell}>{r.email}</td>
-                        <td style={cell}>{r.language === 'es' ? 'ES' : 'EN'}</td>
-                        <td style={cell}>{r.note ?? ''}</td>
-                        <td style={cell}>{new Date(r.created_at).toLocaleDateString('en-US')}</td>
-                        <td style={{ ...cell, whiteSpace: 'nowrap' }}>
+                        <td>{r.name}</td>
+                        <td>{r.email}</td>
+                        <td>{r.language === 'es' ? 'ES' : 'EN'}</td>
+                        <td>{r.note ?? ''}</td>
+                        <td>{new Date(r.created_at).toLocaleDateString('en-US')}</td>
+                        <td>
                           {status !== 'approved' && (
-                            <form action={approveDtkRequest} style={{ display: 'inline' }}>
+                            <form action={approveDtkRequest}>
                               <input type="hidden" name="id" value={r.id} />
-                              <DtkAdminSubmitButton label="Approve" pendingLabel="Approving…" />
+                              <DtkAdminSubmitButton
+                                label="Approve"
+                                pendingLabel="Approving…"
+                                target={r.email}
+                              />
                             </form>
                           )}
                           {status !== 'denied' && (
-                            <form action={denyDtkRequest} style={{ display: 'inline', marginLeft: '0.5rem' }}>
+                            <form action={denyDtkRequest}>
                               <input type="hidden" name="id" value={r.id} />
                               {status === 'approved' ? (
-                                <DtkAdminSubmitButton label="Revoke" pendingLabel="Revoking…" />
+                                <DtkAdminSubmitButton
+                                  label="Revoke"
+                                  pendingLabel="Revoking…"
+                                  target={r.email}
+                                />
                               ) : (
-                                <DtkAdminSubmitButton label="Deny" pendingLabel="Denying…" />
+                                <DtkAdminSubmitButton
+                                  label="Deny"
+                                  pendingLabel="Denying…"
+                                  target={r.email}
+                                />
                               )}
                             </form>
                           )}

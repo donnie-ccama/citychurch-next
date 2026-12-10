@@ -1,21 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@ui-sdk/react/button';
+import { Field, FieldLabel } from '@ui-sdk/react/field';
+import { Input } from '@ui-sdk/react/input';
+import { readError } from '@/lib/form-error';
 
-/**
- * EmailSignup — Mailchimp email list signup component.
- *
- * Integration options (choose one and uncomment):
- * 1. Mailchimp embedded form action URL (simplest)
- * 2. Next.js API route that calls Mailchimp API (best UX)
- * 3. Supabase table as fallback
- *
- * Replace MAILCHIMP_FORM_URL with your Mailchimp embedded form action URL.
- * Find it in Mailchimp → Audience → Signup forms → Embedded forms → form action URL.
- */
-
-// TODO: Replace with your Mailchimp form action URL and uncomment (used by Option 1 below)
-// const MAILCHIMP_FORM_URL = 'https://YOUR_MAILCHIMP_FORM_ACTION_URL';
+const FALLBACK_ERROR =
+  'We could not sign you up. Call (806) 371-0089 or email info@citykid.me.';
 
 interface EmailSignupProps {
   variant?: 'inline' | 'stacked' | 'footer';
@@ -32,7 +24,9 @@ export default function EmailSignup({
 }: EmailSignupProps) {
   const [email, setEmail] = useState('');
   const [firstName, setFirstName] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
 
   const isInline = variant === 'inline';
   const isFooter = variant === 'footer';
@@ -41,14 +35,11 @@ export default function EmailSignup({
     e.preventDefault();
     if (!email) return;
 
-    setStatus('loading');
+    setLoading(true);
+    setError('');
+    setSuccess(false);
 
     try {
-      // Option 1: Direct Mailchimp form submission (basic — no JS feedback)
-      // Uncomment and use this if you want the simplest approach:
-      // window.open(`${MAILCHIMP_FORM_URL}&EMAIL=${encodeURIComponent(email)}&FNAME=${encodeURIComponent(firstName)}&TAGS=${tag}`, '_blank');
-
-      // Option 2: API route (recommended for better UX)
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -56,162 +47,73 @@ export default function EmailSignup({
       });
 
       if (res.ok) {
-        setStatus('success');
+        setSuccess(true);
         setEmail('');
         setFirstName('');
-        setTimeout(() => setStatus('idle'), 5000);
       } else {
-        setStatus('error');
-        setTimeout(() => setStatus('idle'), 4000);
+        setError(await readError(res, FALLBACK_ERROR));
       }
     } catch {
-      setStatus('error');
-      setTimeout(() => setStatus('idle'), 4000);
+      setError(FALLBACK_ERROR);
+    } finally {
+      setLoading(false);
     }
   };
 
-  if (status === 'success') {
-    return (
-      <div
-        style={{
-          padding: '1.5rem',
-          backgroundColor: 'rgba(34, 197, 94, 0.1)',
-          border: '1px solid rgba(34, 197, 94, 0.3)',
-          borderRadius: '8px',
-          textAlign: 'center',
-        }}
-      >
-        <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-          Almost done.
-        </p>
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-          Check your email to confirm your signup.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div style={{ textAlign: isFooter ? 'left' : 'center' }}>
+    <div className={`email-signup${isFooter ? ' email-signup-footer' : ''}`}>
       {!isFooter && heading && (
-        <h3
-          style={{
-            fontWeight: 700,
-            fontSize: isInline ? '1.125rem' : '1.5rem',
-            letterSpacing: '-0.02em',
-            marginBottom: '0.5rem',
-            color: 'var(--text-primary)',
-          }}
-        >
+        <h3 className={`email-signup-heading${isInline ? ' email-signup-heading-inline' : ''}`}>
           {heading}
         </h3>
       )}
-      {!isFooter && subtext && (
-        <p
-          style={{
-            fontSize: '0.9375rem',
-            color: 'var(--text-secondary)',
-            lineHeight: 1.6,
-            marginBottom: '1.5rem',
-            maxWidth: '480px',
-            margin: '0 auto 1.5rem',
-          }}
-        >
-          {subtext}
-        </p>
-      )}
-      {isFooter && (
-        <h4
-          style={{
-            fontWeight: 600,
-            fontSize: '0.8125rem',
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-            color: 'var(--text-muted)',
-            marginBottom: '1rem',
-          }}
-        >
-          Join Our Email List
-        </h4>
-      )}
+      {!isFooter && subtext && <p className="email-signup-subtext">{subtext}</p>}
+      {isFooter && <h2 className="footer-heading">Join Our Email List</h2>}
 
       <form
         onSubmit={handleSubmit}
-        style={{
-          display: 'flex',
-          flexDirection: isInline ? 'row' : 'column',
-          gap: '0.75rem',
-          maxWidth: isFooter ? '100%' : '420px',
-          margin: isFooter ? '0' : '0 auto',
-        }}
+        className={`email-signup-form${isInline ? ' email-signup-form-inline' : ''}`}
       >
         {!isFooter && (
-          <input
-            type="text"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            placeholder="First name"
-            style={{
-              padding: '0.75rem 1rem',
-              fontSize: '0.9375rem',
-              border: '1px solid var(--border-color)',
-              borderRadius: '8px',
-              backgroundColor: 'var(--bg-card)',
-              color: 'var(--text-primary)',
-              fontFamily: "'Inter', system-ui, sans-serif",
-              boxSizing: 'border-box',
-              width: '100%',
-            }}
-          />
+          <Field name="firstName">
+            <FieldLabel className="email-signup-label">First name</FieldLabel>
+            <Input
+              autoComplete="given-name"
+              placeholder="First name"
+              value={firstName}
+              onValueChange={setFirstName}
+            />
+          </Field>
         )}
-        <div style={{ display: 'flex', gap: '0.5rem', width: '100%' }}>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder={isFooter ? 'Your email' : 'Email address'}
-            required
-            style={{
-              padding: '0.75rem 1rem',
-              fontSize: isFooter ? '0.875rem' : '0.9375rem',
-              border: '1px solid var(--border-color)',
-              borderRadius: '8px',
-              backgroundColor: 'var(--bg-card)',
-              color: 'var(--text-primary)',
-              fontFamily: "'Inter', system-ui, sans-serif",
-              boxSizing: 'border-box',
-              flex: 1,
-              minWidth: 0,
-            }}
-          />
-          <button
-            type="submit"
-            disabled={status === 'loading'}
-            style={{
-              padding: isFooter ? '0.75rem 1rem' : '0.75rem 1.5rem',
-              backgroundColor: 'var(--accent)',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              fontWeight: 600,
-              fontSize: isFooter ? '0.8125rem' : '0.9375rem',
-              cursor: status === 'loading' ? 'default' : 'pointer',
-              opacity: status === 'loading' ? 0.7 : 1,
-              transition: 'opacity 0.2s ease',
-              fontFamily: "'Inter', system-ui, sans-serif",
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {status === 'loading' ? 'Joining...' : isFooter ? 'Join' : 'Join the List'}
-          </button>
+        <div className="email-signup-row">
+          <Field name="email">
+            <FieldLabel className="email-signup-label">Email</FieldLabel>
+            <Input
+              type="email"
+              required
+              autoComplete="email"
+              placeholder={isFooter ? 'Your email' : 'Email address'}
+              value={email}
+              onValueChange={setEmail}
+            />
+          </Field>
+          <Button type="submit" data-variant="solid" disabled={loading}>
+            {loading ? 'Joining...' : isFooter ? 'Join' : 'Join the List'}
+          </Button>
         </div>
       </form>
 
-      {status === 'error' && (
-        <p style={{ fontSize: '0.8125rem', color: '#ef4444', marginTop: '0.75rem' }}>
-          Something went wrong. Please try again.
-        </p>
-      )}
+      <p role="alert" className="email-signup-error">
+        {error}
+      </p>
+      <p role="status" className="email-signup-success">
+        {success && (
+          <>
+            <strong>Almost done.</strong>
+            <span>Check your email to confirm your signup.</span>
+          </>
+        )}
+      </p>
     </div>
   );
 }

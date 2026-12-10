@@ -33,7 +33,7 @@ export default function Ministries() {
           </h1>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,
@@ -54,7 +54,7 @@ export default function Ministries() {
           <p
             className="reveal"
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.0625rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,
@@ -261,7 +261,7 @@ export default function Ministries() {
           </h2>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               lineHeight: 1.7,
               marginBottom: '2rem',
@@ -331,7 +331,7 @@ export default function Ministries() {
               }}
             >
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-              <span style={{ fontFamily: "'Source Serif 4', Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Ways to Help</span>
+              <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', fontSize: '0.875rem', color: 'var(--text-muted)' }}>Ways to Help</span>
               <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
             </div>
             <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.03em', textAlign: 'center', marginBottom: '3rem' }}>

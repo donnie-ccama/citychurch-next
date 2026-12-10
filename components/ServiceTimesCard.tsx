@@ -1,15 +1,22 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@ui-sdk/react/collapsible';
+import { SUNDAY_TIMES } from '@/lib/service-times';
 
+// Sunday times come from lib/service-times.ts. The Wednesday and volunteer
+// times are not exported there, so they stay here.
 const schedule = [
   {
     heading: 'Sunday',
     items: [
-      { label: 'Breakfast', time: '9:30 AM' },
-      { label: 'Worship (EN)', time: '10:30 AM' },
-      { label: 'Worship (ES)', time: '12:30 PM' },
+      { label: 'Breakfast', time: SUNDAY_TIMES.breakfast },
+      { label: 'Worship (EN)', time: SUNDAY_TIMES.worshipEnglish },
+      { label: 'Worship (ES)', time: SUNDAY_TIMES.worshipSpanish },
     ],
   },
   {
@@ -21,67 +28,14 @@ const schedule = [
   },
   {
     heading: 'Volunteer Hours',
-    items: [{ label: 'Mon\u2013Thu', time: '9:00 AM \u2013 5:00 PM' }],
+    items: [{ label: 'Mon–Thu', time: '9:00 AM to 5:00 PM' }],
   },
 ];
 
-const headingStyle: React.CSSProperties = {
-  color: 'rgba(255, 255, 255, 0.95)',
-  fontSize: '0.75rem',
-  fontWeight: 700,
-  textTransform: 'uppercase',
-  letterSpacing: '0.04em',
-  margin: 0,
-};
-
-const labelStyle: React.CSSProperties = {
-  color: 'rgba(255, 255, 255, 0.85)',
-  fontSize: '0.8125rem',
-  fontWeight: 500,
-};
-
-const timeStyle: React.CSSProperties = {
-  color: '#ffffff',
-  fontSize: '0.8125rem',
-  fontWeight: 600,
-  whiteSpace: 'nowrap',
-};
-
 export default function ServiceTimesCard() {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div
-      style={{
-        position: 'absolute',
-        top: '1.25rem',
-        left: '1.25rem',
-        zIndex: 10,
-      }}
-    >
-      <button
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.5rem',
-          padding: '0.5rem 1.25rem',
-          background: 'rgba(0, 0, 0, 0.6)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          border: '1px solid rgba(255, 255, 255, 0.2)',
-          borderRadius: open ? '10px 10px 0 0' : '10px',
-          color: '#ffffff',
-          fontWeight: 600,
-          fontSize: '0.875rem',
-          cursor: 'pointer',
-          transition: 'border-radius 0.3s ease, background 0.2s ease',
-          letterSpacing: '-0.01em',
-          lineHeight: 1,
-          whiteSpace: 'nowrap',
-        }}
-      >
+    <Collapsible className="service-times">
+      <CollapsibleTrigger className="service-times-trigger">
         <svg
           width="16"
           height="16"
@@ -91,6 +45,7 @@ export default function ServiceTimesCard() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
+          aria-hidden="true"
           style={{ flexShrink: 0 }}
         >
           <circle cx="12" cy="12" r="10" />
@@ -98,6 +53,7 @@ export default function ServiceTimesCard() {
         </svg>
         Service Times
         <svg
+          className="service-times-chevron"
           width="12"
           height="12"
           viewBox="0 0 24 24"
@@ -106,115 +62,35 @@ export default function ServiceTimesCard() {
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{
-            flexShrink: 0,
-            transition: 'transform 0.3s ease',
-            transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-          }}
+          aria-hidden="true"
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
-      </button>
+      </CollapsibleTrigger>
 
-      {/* Expandable panel */}
-      <div
-        style={{
-          overflow: 'hidden',
-          maxHeight: open ? '500px' : '0',
-          opacity: open ? 1 : 0,
-          transition: 'max-height 0.35s ease, opacity 0.25s ease',
-        }}
-      >
-        <div
-          style={{
-            background: 'rgba(0, 0, 0, 0.6)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            borderTop: 'none',
-            borderRadius: '0 0 10px 10px',
-            padding: '0.75rem 1.25rem 1rem',
-            minWidth: '240px',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {schedule.map((section, i) => (
-              <div key={section.heading}>
-                {i > 0 && (
-                  <hr
-                    style={{
-                      border: 'none',
-                      borderTop: '1px solid rgba(255, 255, 255, 0.15)',
-                      margin: '0 0 0.75rem',
-                    }}
-                  />
-                )}
-                <h4 style={headingStyle}>{section.heading}</h4>
-                <ul
-                  style={{
-                    listStyle: 'none',
-                    margin: '0.375rem 0 0',
-                    padding: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.3rem',
-                  }}
-                >
-                  {section.items.map((item) => (
-                    <li
-                      key={item.label}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'baseline',
-                        gap: '1rem',
-                      }}
-                    >
-                      <span style={labelStyle}>{item.label}</span>
-                      <span style={timeStyle}>{item.time}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+      <CollapsiblePanel className="service-times-panel">
+        <div className="service-times-body">
+          {schedule.map((section, i) => (
+            <div key={section.heading}>
+              {i > 0 && <hr className="service-times-rule service-times-rule-spaced" />}
+              <h4 className="service-times-heading">{section.heading}</h4>
+              <ul className="service-times-list">
+                {section.items.map((item) => (
+                  <li key={item.label}>
+                    <span className="service-times-label">{item.label}</span>
+                    <span className="service-times-time">{item.time}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
-            <hr
-              style={{
-                border: 'none',
-                borderTop: '1px solid rgba(255, 255, 255, 0.15)',
-                margin: '0',
-              }}
-            />
-            <Link
-              href="/visit"
-              style={{
-                display: 'block',
-                textAlign: 'center',
-                padding: '0.5rem 1rem',
-                background: 'rgba(255, 255, 255, 0.15)',
-                border: '1px solid rgba(255, 255, 255, 0.3)',
-                borderRadius: '8px',
-                color: '#ffffff',
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                textDecoration: 'none',
-                letterSpacing: '0.02em',
-                transition: 'background 0.2s ease',
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.background =
-                  'rgba(255, 255, 255, 0.25)';
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.background =
-                  'rgba(255, 255, 255, 0.15)';
-              }}
-            >
-              Plan Your Visit &rarr;
-            </Link>
-          </div>
+          <hr className="service-times-rule" />
+          <Link href="/visit" className="service-times-link">
+            Plan Your Visit &rarr;
+          </Link>
         </div>
-      </div>
-    </div>
+      </CollapsiblePanel>
+    </Collapsible>
   );
 }

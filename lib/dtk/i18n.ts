@@ -24,6 +24,8 @@ export type DtkCopy = {
   errTooLong: string;
   loginTitle: string;
   loginPassword: string;
+  showPassword: string;
+  errPassword: string;
   loginSigningIn: string;
   loginFailed: string | null;
   forgotPassword: string;
@@ -70,6 +72,8 @@ export const DTK_COPY: Record<DtkLang, DtkCopy> = {
     errTooLong: 'Your name or note is too long.',
     loginTitle: 'Discipleship Training Kit login',
     loginPassword: 'Password',
+    showPassword: 'Show password',
+    errPassword: 'Enter your password.',
     loginSigningIn: 'Signing in...',
     loginFailed: null,
     forgotPassword: 'Forgot password?',
@@ -116,6 +120,8 @@ export const DTK_COPY: Record<DtkLang, DtkCopy> = {
     errTooLong: 'Su nombre o nota es demasiado largo.',
     loginTitle: 'Iniciar sesión en el Kit de Capacitación en Discipulado',
     loginPassword: 'Contraseña',
+    showPassword: 'Mostrar contraseña',
+    errPassword: 'Escriba su contraseña.',
     loginSigningIn: 'Iniciando sesión...',
     loginFailed: 'El correo electrónico o la contraseña no son correctos.',
     forgotPassword: '¿Olvidó su contraseña?',

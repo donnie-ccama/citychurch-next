@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import SectionHeader from '@/components/SectionHeader';
 import { ministries, getMinistry } from '@/lib/ministries';
 
 interface PageProps {
@@ -56,7 +55,7 @@ export default async function MinistryPage({ params }: PageProps) {
           </h1>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,
@@ -67,22 +66,10 @@ export default async function MinistryPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* DETAILS PLACEHOLDER */}
+      {/* NEXT STEPS */}
       <section style={{ padding: '6rem 1.5rem', backgroundColor: 'var(--bg-primary)' }}>
         <div style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'center' }} className="reveal">
-          <SectionHeader label="More Details" title="Coming Soon" />
-          <p
-            style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
-              fontSize: '1.0625rem',
-              color: 'var(--text-secondary)',
-              lineHeight: 1.7,
-              marginTop: '1.5rem',
-            }}
-          >
-            We&apos;re still building out this page. In the meantime, reach out and we&apos;ll connect you with the right person.
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '2.5rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
             <Link
               href="/contact"
               style={{

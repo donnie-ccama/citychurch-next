@@ -1,19 +1,24 @@
 'use client';
 
-interface ProofOfLifeCardProps {
+import { DialogTrigger, type DialogController } from '@ui-sdk/react/dialog';
+
+export interface ProofOfLifeSubmission {
   id: string;
   photo_url: string;
   description: string | null;
   created_at: string;
-  onClick: () => void;
+}
+
+interface ProofOfLifeCardProps {
+  submission: ProofOfLifeSubmission;
+  controller: DialogController<ProofOfLifeSubmission>;
 }
 
 export default function ProofOfLifeCard({
-  photo_url,
-  description,
-  created_at,
-  onClick,
+  submission,
+  controller,
 }: ProofOfLifeCardProps) {
+  const { photo_url, description, created_at } = submission;
   const date = new Date(created_at).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -21,59 +26,25 @@ export default function ProofOfLifeCard({
   });
 
   return (
-    <div
-      className="card-hover"
-      onClick={onClick}
-      style={{
-        backgroundColor: 'var(--bg-card)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '12px',
-        overflow: 'hidden',
-        cursor: 'pointer',
-        breakInside: 'avoid',
-      }}
+    <DialogTrigger
+      controller={controller}
+      payload={submission}
+      className="pol-card card-hover"
+      data-pol-id={submission.id}
     >
-      {/* Photo — natural aspect ratio, no cropping */}
+      {/* Photo: natural aspect ratio, no cropping */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={photo_url}
-        alt={description || 'Community photo'}
+        alt={description ? '' : 'Community photo'}
         loading="lazy"
-        style={{
-          width: '100%',
-          height: 'auto',
-          display: 'block',
-        }}
+        className="pol-card-photo"
       />
 
-      {/* Content */}
-      <div style={{ padding: '1rem 1.25rem' }}>
-        {description && (
-          <p
-            style={{
-              fontSize: '0.9375rem',
-              color: 'var(--text-primary)',
-              lineHeight: 1.5,
-              marginBottom: '0.5rem',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-            }}
-          >
-            {description}
-          </p>
-        )}
-        <p
-          style={{
-            fontSize: '0.75rem',
-            color: 'var(--text-muted)',
-            fontStyle: 'italic',
-          }}
-        >
-          {date}
-        </p>
-      </div>
-    </div>
+      <span className="pol-card-body">
+        {description && <span className="pol-card-text">{description}</span>}
+        <span className="pol-card-date">{date}</span>
+      </span>
+    </DialogTrigger>
   );
 }

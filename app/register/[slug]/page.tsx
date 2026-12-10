@@ -193,7 +193,7 @@ export default async function RegisterPage({
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
             <span
               style={{
-                fontFamily: "'Source Serif 4', Georgia, serif",
+                fontFamily: "var(--font-source-serif), Georgia, serif",
                 fontStyle: 'italic',
                 color: 'var(--text-muted)',
                 fontSize: '0.875rem',

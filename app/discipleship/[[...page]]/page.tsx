@@ -14,10 +14,14 @@ type Params = Promise<{ page?: string[] }>;
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'discipleship');
 
+const OVERVIEW_DESCRIPTION =
+  'A training kit for staff and volunteers who start discipleship groups, with a six-session training plan and a weekly group toolkit.';
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const route = resolveDtkRoute((await params).page);
   return {
     title: DTK_COPY[route?.lang ?? 'en'].pageTitle,
+    ...(route?.lang === 'en' && route.page === 'index' ? { description: OVERVIEW_DESCRIPTION } : {}),
     robots: { index: false, follow: false },
   };
 }

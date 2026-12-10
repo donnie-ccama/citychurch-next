@@ -1,9 +1,10 @@
 interface SectionHeaderProps {
   label: string;
   title: string;
+  as?: "h1" | "h2";
 }
 
-export default function SectionHeader({ label, title }: SectionHeaderProps) {
+export default function SectionHeader({ label, title, as: Heading = "h2" }: SectionHeaderProps) {
   return (
     <div
       style={{
@@ -23,7 +24,7 @@ export default function SectionHeader({ label, title }: SectionHeaderProps) {
       >
         {label}
       </p>
-      <h2
+      <Heading
         style={{
           fontSize: '2rem',
           fontWeight: 700,
@@ -32,7 +33,7 @@ export default function SectionHeader({ label, title }: SectionHeaderProps) {
         }}
       >
         {title}
-      </h2>
+      </Heading>
     </div>
   );
 }

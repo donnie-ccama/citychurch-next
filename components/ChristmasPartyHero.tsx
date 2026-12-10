@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import ChristmasPartyHeroVideo from '@/components/ChristmasPartyHeroVideo';
 import { CHRISTMAS_PARTY_INVITE_LINE, CHRISTMAS_PARTY_PLACE } from '@/lib/christmas';
 
 export default function ChristmasPartyHero() {
@@ -13,18 +14,7 @@ export default function ChristmasPartyHero() {
         priority
         sizes="100vw"
       />
-      <video
-        className="christmas-party-hero-video"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-      >
-        <source src="/videos/christmas-party-hero.webm" type="video/webm" />
-        <source src="/videos/christmas-party-hero.mp4" type="video/mp4" />
-      </video>
+      <ChristmasPartyHeroVideo />
       <div className="christmas-party-hero-scrim" aria-hidden="true" />
 
       <div className="christmas-party-hero-layout">

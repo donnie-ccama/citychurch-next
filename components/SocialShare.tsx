@@ -1,6 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@ui-sdk/react/button';
+import { Field, FieldLabel } from '@ui-sdk/react/field';
+import { Input } from '@ui-sdk/react/input';
+import {
+  Toast,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+  createToaster,
+} from '@ui-sdk/react/toast';
+import { readError } from '@/lib/form-error';
+
+const FALLBACK_ERROR =
+  'We could not save your share. Call (806) 371-0089 or email info@citykid.me.';
 
 interface SocialShareProps {
   title: string;
@@ -8,18 +22,20 @@ interface SocialShareProps {
 }
 
 export default function SocialShare({ title, slug }: SocialShareProps) {
-  const [copied, setCopied] = useState(false);
+  const [toaster] = useState(() => createToaster());
   const [showHandlePrompt, setShowHandlePrompt] = useState(false);
   const [lastPlatform, setLastPlatform] = useState('');
   const [handle, setHandle] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [thanks, setThanks] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const getArticleUrl = () => `${window.location.origin}/blog/${slug}`;
 
+  // Returns an error text, or an empty string when the share was saved.
   const logShare = async (platform: string, socialHandle?: string) => {
     try {
-      await fetch('/api/blog-share', {
+      const res = await fetch('/api/blog-share', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -29,8 +45,21 @@ export default function SocialShare({ title, slug }: SocialShareProps) {
           handle: socialHandle || '',
         }),
       });
-    } catch (err) {
-      console.error('Failed to log share:', err);
+      if (res.ok) return '';
+      return await readError(res, FALLBACK_ERROR);
+    } catch {
+      return FALLBACK_ERROR;
+    }
+  };
+
+  const copyLink = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toaster('Link copied');
+    } catch {
+      toaster.error('We could not copy the link', {
+        description: `Copy it by hand: ${url}`,
+      });
     }
   };
 
@@ -54,32 +83,38 @@ export default function SocialShare({ title, slug }: SocialShareProps) {
         );
         break;
       case 'Copy Link':
-        navigator.clipboard.writeText(url);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
+        void copyLink(url);
         break;
     }
 
     setLastPlatform(platform);
     setShowHandlePrompt(true);
     setHandle('');
-    setSubmitted(false);
+    setThanks(false);
+    setError('');
   };
 
   const handleSubmitHandle = async () => {
     if (!handle.trim()) return;
     setSubmitting(true);
-    await logShare(lastPlatform, handle.trim());
+    setError('');
+    const failure = await logShare(lastPlatform, handle.trim());
     setSubmitting(false);
-    setSubmitted(true);
-    setTimeout(() => {
-      setShowHandlePrompt(false);
-      setSubmitted(false);
-    }, 2500);
+    if (failure) {
+      setError(failure);
+      return;
+    }
+    setThanks(true);
+    setShowHandlePrompt(false);
   };
 
   const handleSkip = async () => {
-    await logShare(lastPlatform);
+    setError('');
+    const failure = await logShare(lastPlatform);
+    if (failure) {
+      setError(failure);
+      return;
+    }
     setShowHandlePrompt(false);
   };
 
@@ -112,183 +147,76 @@ export default function SocialShare({ title, slug }: SocialShareProps) {
   ];
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-        <p
-          style={{
-            color: 'var(--text-secondary)',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-          }}
-        >
-          Share this story
-        </p>
-        <div style={{ display: 'flex', gap: '1rem' }}>
+    <div className="social-share">
+      <div className="social-share-row">
+        <p className="social-share-label">Share this story</p>
+        <div className="social-share-buttons">
           {platforms.map((platform) => (
-            <button
+            <Button
               key={platform.name}
+              type="button"
+              data-variant="outline"
+              aria-label={platform.name === 'Copy Link' ? 'Copy link' : `Share on ${platform.name}`}
               onClick={() => handleShare(platform.name)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '40px',
-                height: '40px',
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '8px',
-                color: 'var(--text-secondary)',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                position: 'relative',
-              }}
-              title={platform.name === 'Copy Link' ? (copied ? 'Copied!' : 'Copy link') : `Share on ${platform.name}`}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'var(--accent)';
-                e.currentTarget.style.color = 'var(--accent)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'var(--border-color)';
-                e.currentTarget.style.color = 'var(--text-secondary)';
-              }}
             >
               {platform.icon}
-            </button>
+            </Button>
           ))}
         </div>
-
-        {/* Copied tooltip */}
-        {copied && (
-          <span
-            style={{
-              fontSize: '0.8125rem',
-              color: 'var(--accent)',
-              fontWeight: 600,
-              animation: 'fadeIn 0.2s ease',
-            }}
-          >
-            Link copied!
-          </span>
-        )}
       </div>
 
-      {/* Handle prompt */}
-      {showHandlePrompt && !submitted && (
-        <div
-          style={{
-            marginTop: '1.25rem',
-            padding: '1.25rem',
-            backgroundColor: 'var(--bg-card)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '10px',
-            maxWidth: '480px',
-            animation: 'fadeIn 0.2s ease',
-          }}
-        >
-          <p
-            style={{
-              fontSize: '0.9375rem',
-              fontWeight: 600,
-              color: 'var(--text-primary)',
-              marginBottom: '0.375rem',
-            }}
-          >
-            Shared this article?
-          </p>
-          <p
-            style={{
-              fontSize: '0.8125rem',
-              color: 'var(--text-muted)',
-              marginBottom: '1rem',
-              lineHeight: 1.5,
-            }}
-          >
-            Drop your {lastPlatform === 'Copy Link' ? 'social media' : lastPlatform} handle so we can thank you.
-          </p>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <input
-              type="text"
-              value={handle}
-              onChange={(e) => setHandle(e.target.value)}
+      {showHandlePrompt && (
+        <div className="social-share-prompt">
+          <p className="social-share-prompt-title">Shared this article?</p>
+          <Field name="handle">
+            <FieldLabel>
+              Your {lastPlatform === 'Copy Link' ? 'social media' : lastPlatform} handle
+            </FieldLabel>
+            <Input
               placeholder="@yourhandle"
+              value={handle}
+              onValueChange={setHandle}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSubmitHandle();
-              }}
-              style={{
-                flex: 1,
-                padding: '0.625rem 0.875rem',
-                fontSize: '0.875rem',
-                border: '1px solid var(--border-color)',
-                borderRadius: '8px',
-                backgroundColor: 'var(--bg-primary)',
-                color: 'var(--text-primary)',
-                outline: 'none',
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  void handleSubmitHandle();
+                }
               }}
             />
-            <button
+          </Field>
+          <div className="social-share-actions">
+            <Button
+              type="button"
+              data-variant="solid"
               onClick={handleSubmitHandle}
               disabled={submitting || !handle.trim()}
-              style={{
-                padding: '0.625rem 1rem',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                backgroundColor: 'var(--accent)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: submitting || !handle.trim() ? 'not-allowed' : 'pointer',
-                opacity: submitting || !handle.trim() ? 0.5 : 1,
-                transition: 'opacity 0.2s',
-              }}
             >
-              {submitting ? 'Sending...' : 'Submit'}
-            </button>
+              {submitting ? 'Sending...' : 'Submit handle'}
+            </Button>
+            <Button type="button" data-variant="ghost" onClick={handleSkip}>
+              Skip
+            </Button>
           </div>
-          <button
-            onClick={handleSkip}
-            style={{
-              marginTop: '0.625rem',
-              fontSize: '0.75rem',
-              color: 'var(--text-muted)',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: 0,
-              textDecoration: 'underline',
-            }}
-          >
-            Skip
-          </button>
         </div>
       )}
 
-      {/* Thank you message */}
-      {submitted && (
-        <div
-          style={{
-            marginTop: '1.25rem',
-            padding: '1rem 1.25rem',
-            backgroundColor: 'var(--bg-card)',
-            border: '1px solid var(--accent)',
-            borderRadius: '10px',
-            maxWidth: '480px',
-            animation: 'fadeIn 0.2s ease',
-          }}
-        >
-          <p style={{ fontSize: '0.9375rem', color: 'var(--accent)', fontWeight: 600 }}>
-            Thank you for sharing!
-          </p>
-        </div>
-      )}
+      <p role="alert" className="social-share-error">
+        {error}
+      </p>
+      <p role="status" className="social-share-thanks">
+        {thanks ? 'Thank you for sharing!' : ''}
+      </p>
 
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(-4px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
+      <ToastRegion toaster={toaster}>
+        {() => (
+          <Toast>
+            <div data-slot="stack">
+              <ToastTitle />
+              <ToastDescription />
+            </div>
+          </Toast>
+        )}
+      </ToastRegion>
     </div>
   );
 }

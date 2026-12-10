@@ -5,8 +5,19 @@ import { createSupabaseSSR } from '@/lib/supabase-ssr';
 import { requireAdmin as requireAdminEmail } from '@/lib/dtk/server';
 import { fetchVimeoOEmbed, parseVimeoUrl } from '@/lib/vimeo';
 
+export type SessionEnded = { ok: false; reason: 'session-ended' };
+
+const SESSION_ENDED: SessionEnded = { ok: false, reason: 'session-ended' };
+
+// Returns null only for the "Not authorized" denial. Next.js hides thrown
+// messages in production, so the client cannot read them. Other errors rethrow.
 async function requireAdmin() {
-  await requireAdminEmail();
+  try {
+    await requireAdminEmail();
+  } catch (e) {
+    if (e instanceof Error && e.message === 'Not authorized') return null;
+    throw e;
+  }
   const supabase = await createSupabaseSSR();
   return { supabase };
 }
@@ -67,8 +78,10 @@ export interface SaveSermonResult {
 
 export async function saveSermon(
   input: SaveSermonInput
-): Promise<SaveSermonResult> {
-  const { supabase } = await requireAdmin();
+): Promise<SaveSermonResult | SessionEnded> {
+  const admin = await requireAdmin();
+  if (!admin) return SESSION_ENDED;
+  const { supabase } = admin;
 
   if (!input.title?.trim()) throw new Error('Title is required');
   if (!input.speaker?.trim()) throw new Error('Speaker is required');
@@ -157,9 +170,11 @@ export async function saveSermon(
   return { ok: true, id, slug };
 }
 
-export async function deleteSermon(id: string): Promise<{ ok: true }> {
+export async function deleteSermon(id: string): Promise<{ ok: true } | SessionEnded> {
   if (!id) throw new Error('id required');
-  const { supabase } = await requireAdmin();
+  const admin = await requireAdmin();
+  if (!admin) return SESSION_ENDED;
+  const { supabase } = admin;
 
   const { data: existing } = await supabase
     .from('sermons')
@@ -187,7 +202,8 @@ export interface VimeoPreview {
 
 export async function previewVimeo(
   videoUrl: string
-): Promise<{ ok: true; preview: VimeoPreview } | { ok: false; error: string }> {
+): Promise<{ ok: true; preview: VimeoPreview } | { ok: false; error: string } | SessionEnded> {
+  if (!(await requireAdmin())) return SESSION_ENDED;
   const trimmed = videoUrl?.trim();
   if (!trimmed) return { ok: false, error: 'No URL provided' };
   const parts = parseVimeoUrl(trimmed);

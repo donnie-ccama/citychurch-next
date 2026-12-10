@@ -47,7 +47,7 @@ export default async function ChristmasPage() {
   const reservationsUnavailable = usingPreviewData && process.env.NODE_ENV !== 'development';
 
   return (
-    <main
+    <div
       style={{
         backgroundColor: 'var(--bg-primary)',
         color: 'var(--text-primary)',
@@ -91,7 +91,7 @@ export default async function ChristmasPage() {
             style={{
               margin: '0 auto',
               maxWidth: '620px',
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: 'clamp(1.05rem, 2.5vw, 1.3rem)',
               lineHeight: 1.65,
               opacity: 0.92,
@@ -264,6 +264,6 @@ export default async function ChristmasPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

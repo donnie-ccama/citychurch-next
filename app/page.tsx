@@ -12,6 +12,7 @@ import { BlogPost } from '@/lib/types';
 import HolidayGivingHero from '@/components/HolidayGivingHero';
 import ChristmasPartyHero from '@/components/ChristmasPartyHero';
 import { isChristmasPartySeason } from '@/lib/christmas';
+import ServiceTimesBar from '@/components/ServiceTimesBar';
 import SeasonHighlights from '@/components/SeasonHighlights';
 import { getCitychurchTodayIso, getSeasonHighlights, seasonEvents } from '@/lib/seasonal-events';
 
@@ -37,6 +38,8 @@ export default async function Home() {
 
   return (
     <div className="home-shell">
+
+      <ServiceTimesBar />
 
       {/* Party hero through December 16, then the giving hero returns. */}
       {isChristmasPartySeason(todayIso) ? <ChristmasPartyHero /> : <HolidayGivingHero />}

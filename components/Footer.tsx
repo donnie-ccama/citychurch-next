@@ -4,7 +4,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import EmailSignup from './EmailSignup';
 
-import { DONATE_URL } from '@/lib/donate';
 import { LOGO_SRC } from '@/lib/brand';
 
 export default function Footer() {
@@ -63,7 +62,7 @@ export default function Footer() {
             </div>
             <p
               style={{
-                fontFamily: "'Source Serif 4', Georgia, serif",
+                fontFamily: "var(--font-source-serif), Georgia, serif",
                 fontStyle: 'italic',
                 color: 'var(--text-muted)',
                 fontSize: '0.875rem',
@@ -85,18 +84,11 @@ export default function Footer() {
 
           {/* Navigate */}
           <div>
-            <h4
-              style={{
-                fontWeight: 600,
-                fontSize: '0.8125rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                color: 'var(--text-muted)',
-                marginBottom: '1rem',
-              }}
+            <h2
+              className="footer-heading"
             >
               Navigate
-            </h4>
+            </h2>
             <div
               style={{
                 display: 'flex',
@@ -115,18 +107,11 @@ export default function Footer() {
 
           {/* Connect */}
           <div>
-            <h4
-              style={{
-                fontWeight: 600,
-                fontSize: '0.8125rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                color: 'var(--text-muted)',
-                marginBottom: '1rem',
-              }}
+            <h2
+              className="footer-heading"
             >
               Connect
-            </h4>
+            </h2>
             <div
               style={{
                 display: 'flex',
@@ -138,18 +123,6 @@ export default function Footer() {
               <a href="https://www.instagram.com/citychurchamarillo" target="_blank" rel="noopener noreferrer" style={footerLinkStyle}>Instagram</a>
               <a href="https://www.youtube.com/@AmarilloCitychurch" target="_blank" rel="noopener noreferrer" style={footerLinkStyle}>YouTube</a>
               <a href="https://vimeo.com/heartofthecity" target="_blank" rel="noopener noreferrer" style={footerLinkStyle}>Vimeo</a>
-              <a
-                href={DONATE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  ...footerLinkStyle,
-                  color: 'var(--accent)',
-                  fontWeight: 600,
-                }}
-              >
-                Donate
-              </a>
             </div>
           </div>
 
@@ -179,19 +152,6 @@ export default function Footer() {
           >
             &copy; {new Date().getFullYear()} Citychurch Amarillo. All rights reserved.
           </p>
-          <a
-            href="https://www.perplexity.ai/computer"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              color: 'var(--text-muted)',
-              fontSize: '0.6875rem',
-              textDecoration: 'none',
-              opacity: 0.7,
-            }}
-          >
-            Created with Perplexity Computer
-          </a>
         </div>
       </div>
     </footer>
