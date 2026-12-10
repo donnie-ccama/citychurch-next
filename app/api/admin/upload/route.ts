@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { requireAdminApi } from '@/lib/dtk/server';
 
 const BUCKET = 'blog-images';
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 
 export async function POST(request: NextRequest) {
+  const deny = await requireAdminApi();
+  if (deny) return deny;
   const formData = await request.formData();
   const file = formData.get('file') as File | null;
 

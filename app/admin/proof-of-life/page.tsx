@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { SessionEndedNotice, isSessionEnded } from '../session-ended-notice';
 
 interface Submission {
   id: string;
@@ -15,13 +16,17 @@ type FilterTab = 'all' | 'pending' | 'approved';
 export default function AdminProofOfLife() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/proof-of-life/list')
-      .then((res) => res.json())
+      .then((res) => {
+        if (isSessionEnded(res)) setSessionEnded(true);
+        return res.json();
+      })
       .then((data) => setSubmissions(data.submissions || []))
       .catch(() => console.error('Failed to fetch submissions'))
       .finally(() => setLoading(false));
@@ -35,6 +40,7 @@ export default function AdminProofOfLife() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
       });
+      if (isSessionEnded(res)) setSessionEnded(true);
       if (res.ok) {
         setSubmissions((prev) =>
           prev.map((s) => (s.id === id ? { ...s, status: 'approved' } : s))
@@ -55,6 +61,7 @@ export default function AdminProofOfLife() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
       });
+      if (isSessionEnded(res)) setSessionEnded(true);
       if (res.ok) {
         setSubmissions((prev) => prev.filter((s) => s.id !== id));
       }
@@ -103,6 +110,7 @@ export default function AdminProofOfLife() {
 
   return (
     <div>
+      {sessionEnded && <SessionEndedNotice path="/admin/proof-of-life" />}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <h1 style={{ fontSize: '1.5rem', fontWeight: 700, margin: 0 }}>
           Proof of Life

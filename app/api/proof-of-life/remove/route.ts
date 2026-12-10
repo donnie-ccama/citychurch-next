@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { requireAdminApi } from '@/lib/dtk/server';
 
 // POST /api/proof-of-life/remove
 // Body: { id: string }
 // Used by the admin page to permanently delete a submission.
 
 export async function POST(request: NextRequest) {
+  const deny = await requireAdminApi();
+  if (deny) return deny;
   try {
     const { id } = await request.json();
 

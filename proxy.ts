@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { safeReturnPath } from '@/lib/christmas-return-path';
 
 const ADMIN_PREFIX = '/admin';
+const API_ADMIN_PREFIX = '/api/admin';
 const LOGIN_PATH = '/admin/login';
 
 function getAdminEmails(): string[] {
@@ -44,6 +45,14 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
+
+  // Gate /api/admin/* on a valid admin session. APIs get JSON, not a redirect.
+  if (path === API_ADMIN_PREFIX || path.startsWith(`${API_ADMIN_PREFIX}/`)) {
+    const email = (user?.email ?? '').toLowerCase();
+    if (!user || !getAdminEmails().includes(email)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+  }
 
   // Gate /admin/* (except the login page itself) on a valid admin session.
   if (path.startsWith(ADMIN_PREFIX) && path !== LOGIN_PATH) {
