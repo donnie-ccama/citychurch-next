@@ -202,7 +202,8 @@ export interface VimeoPreview {
 
 export async function previewVimeo(
   videoUrl: string
-): Promise<{ ok: true; preview: VimeoPreview } | { ok: false; error: string }> {
+): Promise<{ ok: true; preview: VimeoPreview } | { ok: false; error: string } | SessionEnded> {
+  if (!(await requireAdmin())) return SESSION_ENDED;
   const trimmed = videoUrl?.trim();
   if (!trimmed) return { ok: false, error: 'No URL provided' };
   const parts = parseVimeoUrl(trimmed);

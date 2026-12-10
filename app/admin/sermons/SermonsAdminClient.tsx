@@ -157,13 +157,22 @@ export default function SermonsAdminClient({ sermons }: Props) {
     }
     setVimeoLoading(true);
     setVimeoError(null);
-    const result = await previewVimeo(form.video_url);
-    setVimeoLoading(false);
-    if (result.ok) {
-      setVimeoPreview(result.preview);
-    } else {
+    try {
+      const result = await previewVimeo(form.video_url);
+      if (result.ok) {
+        setVimeoPreview(result.preview);
+      } else if ('reason' in result) {
+        setVimeoPreview(null);
+        setSessionEnded(true);
+      } else {
+        setVimeoPreview(null);
+        setVimeoError(result.error);
+      }
+    } catch (e) {
       setVimeoPreview(null);
-      setVimeoError(result.error);
+      setVimeoError(errorText(e));
+    } finally {
+      setVimeoLoading(false);
     }
   };
 
@@ -462,7 +471,7 @@ function DeleteSermonButton({
         <div data-slot="stack">
           <AlertDialogTitle>Delete “{sermon.title}”?</AlertDialogTitle>
           <AlertDialogDescription>
-            This permanently removes it from the site.
+            This permanently removes it from the site. You cannot undo this.
           </AlertDialogDescription>
         </div>
         <div data-slot="row">

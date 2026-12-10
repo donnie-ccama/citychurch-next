@@ -274,3 +274,73 @@ test("an agent can find and fill every field, and delete needs a person", async 
   expect(removed.ok, removed.error?.message).toBe(true)
   await waitFor(() => expect(calls("DELETE", "/api/admin/blog")).toHaveLength(1))
 })
+
+test("a failed list load shows an error toast and no empty text", async () => {
+  routes["GET /api/admin/blog"] = () => json({ error: "Database error" }, 500)
+  render(<BlogAdminPage />)
+
+  expect(await screen.findByText("Database error")).toBeTruthy()
+  expect(screen.queryByText(/No blog posts yet\./)).toBeNull()
+  expect(screen.queryByText(/Your session ended\./)).toBeNull()
+})
+
+test("a list load that throws shows an error toast and no empty text", async () => {
+  routes["GET /api/admin/blog"] = () => {
+    throw new Error("network")
+  }
+  render(<BlogAdminPage />)
+
+  expect(await screen.findByText("We could not load the blog posts. Try again.")).toBeTruthy()
+  expect(screen.queryByText(/No blog posts yet\./)).toBeNull()
+})
+
+test("an empty list shows the empty text", async () => {
+  routes["GET /api/admin/blog"] = () => json([])
+  render(<BlogAdminPage />)
+
+  expect(await screen.findByText("No blog posts yet. Create your first one.")).toBeTruthy()
+})
+
+test("a successful save after a 401 hides the session notice", async () => {
+  let status = 401
+  routes["POST /api/admin/blog"] = () =>
+    status === 401
+      ? json({ error: "Unauthorized" }, 401)
+      : json({ ...POST, id: "post-2", title: "Draft title" })
+  const user = userEvent.setup()
+  await renderPage()
+  const form = await openNewForm(user)
+
+  await user.type(within(form).getByLabelText("Title"), "Draft title")
+  await user.type(within(form).getByLabelText("Author"), "Sam Lee")
+  await user.type(within(form).getByLabelText("Content (Markdown)"), "Body")
+  await user.click(within(form).getByRole("button", { name: "Save Post" }))
+  expect(await screen.findByText(/Your session ended\./)).toBeTruthy()
+
+  status = 200
+  await user.click(within(form).getByRole("button", { name: "Save Post" }))
+  expect(await screen.findByText("Post saved.")).toBeTruthy()
+  expect(screen.queryByText(/Your session ended\./)).toBeNull()
+})
+
+test("a successful delete after a 401 hides the session notice", async () => {
+  let status = 401
+  routes["DELETE /api/admin/blog"] = () =>
+    status === 401 ? json({ error: "Unauthorized" }, 401) : json({ success: true })
+  const user = userEvent.setup()
+  await renderPage()
+
+  for (const next of [200, 0]) {
+    await user.click(screen.getByRole("button", { name: "Delete Summer Outreach" }))
+    const dialog = await screen.findByRole("alertdialog")
+    await user.click(within(dialog).getByRole("button", { name: "Delete forever" }))
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    if (next) {
+      expect(await screen.findByText(/Your session ended\./)).toBeTruthy()
+      status = next
+    }
+  }
+
+  expect(await screen.findByText("Post deleted.")).toBeTruthy()
+  expect(screen.queryByText(/Your session ended\./)).toBeNull()
+})

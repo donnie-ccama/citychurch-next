@@ -135,6 +135,7 @@ export default function AdminProofOfLife() {
       } else {
         focusAfter.current = buttonKey(tab, 'delete', submission.id);
       }
+      setSessionEnded(false);
       setSubmissions((prev) =>
         prev.map((s) => (s.id === submission.id ? { ...s, status: 'approved' } : s))
       );
@@ -164,6 +165,7 @@ export default function AdminProofOfLife() {
       const index = shown.findIndex((s) => s.id === submission.id);
       const next = shown[index + 1] ?? shown[index - 1];
       focusAfter.current = next ? buttonKey(tab, 'delete', next.id) : SELECTED_TAB;
+      setSessionEnded(false);
       setSubmissions((prev) => prev.filter((s) => s.id !== submission.id));
       toaster.success('Photo deleted.');
     } catch {

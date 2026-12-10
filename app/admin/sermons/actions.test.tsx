@@ -8,7 +8,8 @@ vi.mock("@/lib/supabase-ssr", () => ({ createSupabaseSSR }))
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }))
 vi.mock("@/lib/vimeo", () => ({ fetchVimeoOEmbed: vi.fn(), parseVimeoUrl: vi.fn() }))
 
-import { deleteSermon, saveSermon } from "./actions"
+import { deleteSermon, previewVimeo, saveSermon } from "./actions"
+import { fetchVimeoOEmbed, parseVimeoUrl } from "@/lib/vimeo"
 
 const INPUT = {
   title: "Hope",
@@ -26,6 +27,8 @@ const INPUT = {
 beforeEach(() => {
   requireAdmin.mockReset().mockRejectedValue(new Error("Not authorized"))
   createSupabaseSSR.mockReset()
+  vi.mocked(parseVimeoUrl).mockReset()
+  vi.mocked(fetchVimeoOEmbed).mockReset()
 })
 
 test("saveSermon returns session-ended and does not throw when the admin check fails", async () => {
@@ -52,4 +55,29 @@ test("another error from the admin check is thrown, not read as session-ended", 
   requireAdmin.mockRejectedValue(new Error("Supabase URL is missing"))
   await expect(saveSermon(INPUT)).rejects.toThrow("Supabase URL is missing")
   await expect(deleteSermon("s-1")).rejects.toThrow("Supabase URL is missing")
+})
+
+test("previewVimeo returns session-ended and looks up nothing when the admin check fails", async () => {
+  await expect(previewVimeo("https://vimeo.com/123")).resolves.toStrictEqual({
+    ok: false,
+    reason: "session-ended",
+  })
+  expect(parseVimeoUrl).not.toHaveBeenCalled()
+  expect(fetchVimeoOEmbed).not.toHaveBeenCalled()
+})
+
+test("previewVimeo looks up the video for a signed-in admin", async () => {
+  requireAdmin.mockResolvedValue("admin@example.com")
+  createSupabaseSSR.mockResolvedValue({})
+  vi.mocked(parseVimeoUrl).mockReturnValue({ id: "123" } as ReturnType<typeof parseVimeoUrl>)
+  vi.mocked(fetchVimeoOEmbed).mockResolvedValue({
+    title: "Hope",
+    duration: 60,
+    thumbnail_url: "https://i.vimeocdn.com/x.jpg",
+    author_name: "Ann",
+  } as Awaited<ReturnType<typeof fetchVimeoOEmbed>>)
+  await expect(previewVimeo("https://vimeo.com/123")).resolves.toMatchObject({
+    ok: true,
+    preview: { vimeo_id: "123", title: "Hope" },
+  })
 })

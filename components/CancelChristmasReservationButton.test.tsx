@@ -49,18 +49,18 @@ test("the button opens a dialog and never calls window.confirm", async () => {
   const descriptionId = dialog.getAttribute("aria-describedby")!
   expect(document.getElementById(titleId)!.textContent).toBe("Cancel this reservation?")
   expect(document.getElementById(descriptionId)!.textContent).toMatch(/Jane Doe/)
-  expect(screen.getByRole("button", { name: "Keep my reservation" })).toBeTruthy()
+  expect(screen.getByRole("button", { name: "Keep the reservation" })).toBeTruthy()
   expect(screen.getByRole("button", { name: "Cancel reservation" })).toBeTruthy()
   expect(confirmSpy).not.toHaveBeenCalled()
   expect(cancelAction).not.toHaveBeenCalled()
 })
 
-test("Keep my reservation closes the dialog and sends no request", async () => {
+test("Keep the reservation closes the dialog and sends no request", async () => {
   const user = userEvent.setup()
   renderButton()
   await openDialog(user)
 
-  await user.click(screen.getByRole("button", { name: "Keep my reservation" }))
+  await user.click(screen.getByRole("button", { name: "Keep the reservation" }))
 
   await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
   expect(cancelAction).not.toHaveBeenCalled()
@@ -80,7 +80,7 @@ test("Escape closes the dialog and sends no request", async () => {
 
 test("Cancel reservation sends the same form data and closes the dialog", async () => {
   const user = userEvent.setup()
-  cancelAction.mockResolvedValueOnce(undefined)
+  cancelAction.mockResolvedValueOnce({ ok: true })
   renderButton()
   await openDialog(user)
 
@@ -113,7 +113,7 @@ test("a server error shows in role=alert and keeps the dialog open", async () =>
 test("an agent must be allowed before it confirms the cancel", async () => {
   let approve = false
   const agent = createAgent({ allow: (step) => !step.confirm || approve })
-  cancelAction.mockResolvedValue(undefined)
+  cancelAction.mockResolvedValue({ ok: true })
   renderButton()
 
   const components = agent
@@ -143,4 +143,75 @@ test("an agent must be allowed before it confirms the cancel", async () => {
   const allowed = await act(() => agent.act(confirm))
   expect(allowed.ok, allowed.error?.message).toBe(true)
   await waitFor(() => expect(cancelAction).toHaveBeenCalledTimes(1))
+})
+
+test("a session-ended result shows the session notice and keeps the dialog open", async () => {
+  const user = userEvent.setup()
+  cancelAction.mockResolvedValueOnce({ ok: false, reason: "session-ended" })
+  renderButton()
+  const dialog = await openDialog(user)
+
+  await user.click(screen.getByRole("button", { name: "Cancel reservation" }))
+
+  const notice = await within(dialog).findByText(/Your session ended\./)
+  expect(notice.closest('[role="alert"]')).toBeTruthy()
+  expect(within(dialog).getByRole("link", { name: "Sign in again." }).getAttribute("href")).toBe(
+    "/admin/login?redirect=%2Fadmin%2Fchristmas"
+  )
+  expect(screen.getByRole("alertdialog")).toBeTruthy()
+  expect(within(dialog).queryByText(FALLBACK)).toBeNull()
+})
+
+test("after a cancel, focus moves to the next Cancel button", async () => {
+  const user = userEvent.setup()
+  cancelAction.mockResolvedValueOnce({ ok: true })
+  render(
+    <>
+      <h1 id="christmas-admin-heading" tabIndex={-1}>Christmas Banquets</h1>
+      <CancelChristmasReservationButton reservationId="r-1" contactName="Jane Doe" />
+      <CancelChristmasReservationButton reservationId="r-2" contactName="Sam Lee" />
+    </>
+  )
+
+  await user.click(screen.getByRole("button", { name: "Cancel Jane Doe’s reservation" }))
+  await screen.findByRole("alertdialog")
+  await user.click(screen.getByRole("button", { name: "Cancel reservation" }))
+
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Cancel Sam Lee’s reservation" })
+    )
+  )
+})
+
+test("after a cancel of the only reservation, focus moves to the page heading", async () => {
+  const user = userEvent.setup()
+  cancelAction.mockResolvedValueOnce({ ok: true })
+  render(
+    <>
+      <h1 id="christmas-admin-heading" tabIndex={-1}>Christmas Banquets</h1>
+      <CancelChristmasReservationButton reservationId="r-1" contactName="Jane Doe" />
+    </>
+  )
+
+  await user.click(screen.getByRole("button", { name: "Cancel Jane Doe’s reservation" }))
+  await screen.findByRole("alertdialog")
+  await user.click(screen.getByRole("button", { name: "Cancel reservation" }))
+
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Christmas Banquets" }))
+  )
+})
+
+test("Keep the reservation returns focus to its own Cancel button", async () => {
+  const user = userEvent.setup()
+  renderButton()
+  const trigger = screen.getByRole("button", { name: /^Cancel/ })
+  await openDialog(user)
+
+  await user.click(screen.getByRole("button", { name: "Keep the reservation" }))
+
+  await waitFor(() => expect(document.activeElement).toBe(trigger))
 })

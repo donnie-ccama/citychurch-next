@@ -29,12 +29,14 @@ const SAVE_ERROR = 'We could not save the post. Try again.';
 const DELETE_ERROR = 'We could not delete the post. Try again.';
 const UPLOAD_ERROR = 'We could not upload the image. Try again.';
 const IMAGE_TYPE_ERROR = 'Use a JPEG, PNG, WebP or GIF image.';
+const LOAD_ERROR = 'We could not load the blog posts. Try again.';
 const NEW_BUTTON = 'new';
 
 export default function BlogAdminPage() {
   const [toaster] = useState(() => createToaster());
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [sessionEnded, setSessionEnded] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
@@ -46,14 +48,26 @@ export default function BlogAdminPage() {
     const fetchPosts = async () => {
       try {
         const res = await fetch('/api/admin/blog');
-        if (isSessionEnded(res)) setSessionEnded(true);
-        if (res.ok) setPosts(await res.json());
+        if (isSessionEnded(res)) {
+          setSessionEnded(true);
+          setLoadFailed(true);
+          return;
+        }
+        if (!res.ok) {
+          setLoadFailed(true);
+          toaster.error(await readError(res, LOAD_ERROR));
+          return;
+        }
+        setPosts(await res.json());
+      } catch {
+        setLoadFailed(true);
+        toaster.error(LOAD_ERROR);
       } finally {
         setLoading(false);
       }
     };
     fetchPosts();
-  }, []);
+  }, [toaster]);
 
   useEffect(() => () => void toaster.dismiss(), [toaster]);
 
@@ -120,6 +134,7 @@ export default function BlogAdminPage() {
         return;
       }
       const saved: BlogPost = await res.json();
+      setSessionEnded(false);
       setPosts((prev) =>
         editing ? prev.map((p) => (p.id === saved.id ? saved : p)) : [saved, ...prev]
       );
@@ -148,6 +163,7 @@ export default function BlogAdminPage() {
       const index = posts.findIndex((p) => p.id === post.id);
       const next = posts[index + 1] ?? posts[index - 1];
       focusAfterDelete.current = next ? next.id : NEW_BUTTON;
+      setSessionEnded(false);
       setPosts((prev) => prev.filter((p) => p.id !== post.id));
       toaster.success('Post deleted.');
     } catch {
@@ -235,7 +251,7 @@ export default function BlogAdminPage() {
             </table>
           </div>
 
-          {posts.length === 0 && (
+          {posts.length === 0 && !loadFailed && (
             <p className="blog-admin-empty">No blog posts yet. Create your first one.</p>
           )}
         </>

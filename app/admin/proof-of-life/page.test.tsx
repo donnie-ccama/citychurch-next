@@ -372,3 +372,41 @@ test("an agent can find every control, and delete needs a person", async () => {
   expect(removed.ok, removed.error?.message).toBe(true)
   await waitFor(() => expect(calls("POST", REMOVE)).toHaveLength(1))
 })
+
+test("a successful approve after a 401 hides the session notice", async () => {
+  let status = 401
+  routes[`POST ${APPROVE}`] = () =>
+    status === 401 ? json({ error: "Unauthorized" }, 401) : json({ success: true })
+  const user = userEvent.setup()
+  await renderPage()
+
+  await user.click(screen.getByRole("button", { name: "Approve Kids at the park" }))
+  expect(await screen.findByText(/Your session ended\./)).toBeTruthy()
+
+  status = 200
+  await user.click(screen.getByRole("button", { name: "Approve Kids at the park" }))
+  expect(await screen.findByText("Photo approved.")).toBeTruthy()
+  expect(screen.queryByText(/Your session ended\./)).toBeNull()
+})
+
+test("a successful delete after a 401 hides the session notice", async () => {
+  let status = 401
+  routes[`POST ${REMOVE}`] = () =>
+    status === 401 ? json({ error: "Unauthorized" }, 401) : json({ success: true })
+  const user = userEvent.setup()
+  await renderPage()
+
+  for (const next of [200, 0]) {
+    await user.click(screen.getByRole("button", { name: "Delete Kids at the park" }))
+    const dialog = await screen.findByRole("alertdialog")
+    await user.click(within(dialog).getByRole("button", { name: "Delete forever" }))
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    if (next) {
+      expect(await screen.findByText(/Your session ended\./)).toBeTruthy()
+      status = next
+    }
+  }
+
+  expect(await screen.findByText("Photo deleted.")).toBeTruthy()
+  expect(screen.queryByText(/Your session ended\./)).toBeNull()
+})

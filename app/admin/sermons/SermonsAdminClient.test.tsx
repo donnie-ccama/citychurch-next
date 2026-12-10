@@ -306,6 +306,20 @@ test("deleting the last sermon while the form is open moves focus to the form he
   )
 })
 
+test("a session-ended result on the Vimeo lookup shows the session notice", async () => {
+  actions.previewVimeo.mockResolvedValue({ ok: false, reason: "session-ended" })
+  const user = userEvent.setup()
+  render(<SermonsAdminClient sermons={[FIRST]} />)
+  const form = await openNewForm(user)
+
+  await user.type(within(form).getByLabelText("Vimeo URL"), "https://vimeo.com/123")
+  await user.tab()
+
+  expect(await screen.findByText(/Your session ended\./)).toBeTruthy()
+  expect(actions.previewVimeo).toHaveBeenCalledWith("https://vimeo.com/123")
+  expect(screen.queryByText("Looking up Vimeo metadata…")).toBeNull()
+})
+
 test("a successful save after a session-ended result hides the session notice", async () => {
   actions.saveSermon
     .mockResolvedValueOnce({ ok: false, reason: "session-ended" })
