@@ -1930,6 +1930,9 @@ body.themed-transition {
   .footer-heading {
     font-size: 0.8125rem !important;
   }
+  .resources-divider-heading {
+    font-size: 0.875rem !important;
+  }
 
   /* CTA buttons: full width */
   [style*="display: inline-flex"],

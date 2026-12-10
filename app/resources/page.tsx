@@ -196,7 +196,7 @@ export default function ResourcesPage() {
             }}
           >
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
-            <span style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', color: 'var(--text-muted)', fontSize: '0.875rem' }}>Have a Suggestion?</span>
+            <h2 className="resources-divider-heading" style={{ fontFamily: "var(--font-source-serif), Georgia, serif", fontStyle: 'italic', fontWeight: 400, color: 'var(--text-muted)', fontSize: '0.875rem', margin: 0 }}>Have a Suggestion?</h2>
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
           </div>
 
