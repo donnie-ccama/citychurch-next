@@ -9,13 +9,14 @@ export type SessionEnded = { ok: false; reason: 'session-ended' };
 
 const SESSION_ENDED: SessionEnded = { ok: false, reason: 'session-ended' };
 
-// Returns null when the admin check fails. Next.js hides thrown messages in
-// production, so the client cannot read them to find an ended session.
+// Returns null only for the "Not authorized" denial. Next.js hides thrown
+// messages in production, so the client cannot read them. Other errors rethrow.
 async function requireAdmin() {
   try {
     await requireAdminEmail();
-  } catch {
-    return null;
+  } catch (e) {
+    if (e instanceof Error && e.message === 'Not authorized') return null;
+    throw e;
   }
   const supabase = await createSupabaseSSR();
   return { supabase };

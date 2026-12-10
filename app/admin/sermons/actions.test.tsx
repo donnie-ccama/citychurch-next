@@ -47,3 +47,9 @@ test("saveSermon still throws a validation error for a signed-in admin", async (
   createSupabaseSSR.mockResolvedValue({})
   await expect(saveSermon({ ...INPUT, title: " " })).rejects.toThrow("Title is required")
 })
+
+test("another error from the admin check is thrown, not read as session-ended", async () => {
+  requireAdmin.mockRejectedValue(new Error("Supabase URL is missing"))
+  await expect(saveSermon(INPUT)).rejects.toThrow("Supabase URL is missing")
+  await expect(deleteSermon("s-1")).rejects.toThrow("Supabase URL is missing")
+})

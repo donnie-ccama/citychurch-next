@@ -291,3 +291,73 @@ test("an agent can find and fill every field, and delete needs a person", async 
   expect(removed.ok, removed.error?.message).toBe(true)
   await waitFor(() => expect(actions.deleteSermon).toHaveBeenCalledTimes(1))
 })
+
+test("deleting the last sermon while the form is open moves focus to the form heading", async () => {
+  const user = userEvent.setup()
+  render(<SermonsAdminClient sermons={[FIRST]} />)
+  await openNewForm(user)
+
+  await user.click(screen.getByRole("button", { name: "Delete Grace Alone" }))
+  const dialog = await screen.findByRole("alertdialog")
+  await user.click(within(dialog).getByRole("button", { name: "Delete forever" }))
+
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "New sermon" }))
+  )
+})
+
+test("a successful save after a session-ended result hides the session notice", async () => {
+  actions.saveSermon
+    .mockResolvedValueOnce({ ok: false, reason: "session-ended" })
+    .mockResolvedValueOnce({ ok: true, id: "s-1", slug: "x" })
+  const user = userEvent.setup()
+  render(<SermonsAdminClient sermons={[FIRST]} />)
+  await user.click(screen.getByRole("button", { name: "Edit Grace Alone" }))
+  const form = await screen.findByRole("form", { name: "Edit sermon" })
+
+  await user.click(within(form).getByRole("button", { name: "Save changes" }))
+  expect(await screen.findByText(/Your session ended\./)).toBeTruthy()
+  await user.click(within(form).getByRole("button", { name: "Save changes" }))
+
+  expect(await screen.findByText("Sermon saved.")).toBeTruthy()
+  expect(screen.queryByText(/Your session ended\./)).toBeNull()
+})
+
+test("a successful delete after a session-ended result hides the session notice", async () => {
+  actions.deleteSermon
+    .mockResolvedValueOnce({ ok: false, reason: "session-ended" })
+    .mockResolvedValueOnce({ ok: true })
+  const user = userEvent.setup()
+  render(<SermonsAdminClient sermons={[FIRST, SECOND]} />)
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await user.click(screen.getByRole("button", { name: "Delete Grace Alone" }))
+    const dialog = await screen.findByRole("alertdialog")
+    await user.click(within(dialog).getByRole("button", { name: "Delete forever" }))
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+  }
+
+  await waitFor(() => expect(screen.queryByText("Grace Alone")).toBeNull())
+  expect(screen.queryByText(/Your session ended\./)).toBeNull()
+})
+
+test("Edit buttons are disabled while a save runs", async () => {
+  let finish: (value: unknown) => void = () => {}
+  actions.saveSermon.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+  const user = userEvent.setup()
+  render(<SermonsAdminClient sermons={[FIRST, SECOND]} />)
+  await user.click(screen.getByRole("button", { name: "Edit Grace Alone" }))
+  const form = await screen.findByRole("form", { name: "Edit sermon" })
+
+  await user.click(within(form).getByRole("button", { name: "Save changes" }))
+  const otherEdit = screen.getByRole("button", { name: "Edit Faith Works" })
+  await waitFor(() => expect(otherEdit.hasAttribute("disabled")).toBe(true))
+  await user.click(otherEdit)
+  expect(within(form).getByLabelText<HTMLInputElement>("Title").value).toBe("Grace Alone")
+
+  finish({ ok: true, id: "s-1", slug: "x" })
+  await waitFor(() => expect(screen.queryByRole("form")).toBeNull())
+  expect(screen.getByRole("button", { name: "Edit Faith Works" }).hasAttribute("disabled")).toBe(
+    false
+  )
+})

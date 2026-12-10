@@ -95,6 +95,7 @@ export default function SermonsAdminClient({ sermons }: Props) {
   const [sessionEnded, setSessionEnded] = useState(false);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const newButton = useRef<HTMLButtonElement>(null);
+  const formHeading = useRef<HTMLHeadingElement>(null);
   const deleteButtons = useRef(new Map<string, HTMLButtonElement>());
   const focusAfterDelete = useRef<string | null>(null);
 
@@ -108,7 +109,9 @@ export default function SermonsAdminClient({ sermons }: Props) {
     if (target === null) return;
     focusAfterDelete.current = null;
     const element =
-      target === NEW_BUTTON ? newButton.current : deleteButtons.current.get(target);
+      target === NEW_BUTTON
+        ? (newButton.current ?? formHeading.current)
+        : deleteButtons.current.get(target);
     element?.focus();
   }, [deletedIds]);
 
@@ -174,6 +177,7 @@ export default function SermonsAdminClient({ sermons }: Props) {
         setSessionEnded(true);
         return;
       }
+      setSessionEnded(false);
       toaster.success('Sermon saved.');
       close();
       router.refresh();
@@ -198,6 +202,7 @@ export default function SermonsAdminClient({ sermons }: Props) {
     const index = visible.findIndex((s) => s.id === sermon.id);
     const next = visible[index + 1] ?? visible[index - 1];
     focusAfterDelete.current = next ? next.id : NEW_BUTTON;
+    setSessionEnded(false);
     setDeletedIds((ids) => [...ids, sermon.id]);
     toaster.success('Sermon deleted.');
     router.refresh();
@@ -217,7 +222,7 @@ export default function SermonsAdminClient({ sermons }: Props) {
 
       {showForm && (
         <div className="admin-crud-card admin-crud-editor">
-          <h2 id={headingId}>{isEdit ? 'Edit sermon' : 'New sermon'}</h2>
+          <h2 id={headingId} ref={formHeading} tabIndex={-1}>{isEdit ? 'Edit sermon' : 'New sermon'}</h2>
           <form aria-labelledby={headingId} onSubmit={handleSubmit} className="admin-crud-form">
             <Field>
               <FieldLabel>Title</FieldLabel>
@@ -396,7 +401,11 @@ export default function SermonsAdminClient({ sermons }: Props) {
                   </td>
                   <td data-align="end">
                     <div className="admin-crud-row-actions">
-                      <Button aria-label={`Edit ${s.title}`} onClick={() => openEdit(s)}>
+                      <Button
+                        aria-label={`Edit ${s.title}`}
+                        disabled={saving}
+                        onClick={() => openEdit(s)}
+                      >
                         Edit
                       </Button>
                       <DeleteSermonButton
