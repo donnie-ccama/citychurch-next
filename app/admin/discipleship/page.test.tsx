@@ -4,8 +4,8 @@ import { createAgent } from "@ui-sdk/react/agent"
 import { afterEach, expect, test, vi } from "vitest"
 
 const { approve, deny, rows } = vi.hoisted(() => ({
-  approve: vi.fn(async (_form: FormData) => {}),
-  deny: vi.fn(async (_form: FormData) => {}),
+  approve: vi.fn<(form: FormData) => Promise<void>>(async () => {}),
+  deny: vi.fn<(form: FormData) => Promise<void>>(async () => {}),
   rows: [] as Record<string, unknown>[],
 }))
 
