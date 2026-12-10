@@ -3473,3 +3473,89 @@ body.themed-transition {
 .visitor-form-success:empty {
   display: none;
 }
+
+/* Event registration form (ui-sdk field, input, textarea, select, button). */
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.event-form [data-slot="field"] {
+  gap: 0.5rem;
+}
+
+.event-form [data-slot="field-label"] {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.event-form-optional {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.event-form [data-slot="input"],
+.event-form [data-slot="textarea"],
+.event-form [data-slot="select-trigger"] {
+  padding: 0.875rem;
+  border-radius: 8px;
+  background: var(--bg-card);
+  transition: border-color 0.2s ease;
+}
+
+.event-form [data-slot="input"],
+.event-form [data-slot="select-trigger"] {
+  height: auto;
+}
+
+.event-form [data-slot="select-trigger"] {
+  width: 100%;
+}
+
+.event-form [data-slot="textarea"] {
+  resize: vertical;
+}
+
+.event-form [data-slot="button"] {
+  width: 100%;
+  height: auto;
+  padding: 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.event-form-error {
+  margin: 0;
+  color: var(--ui-destructive);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.event-form-success {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 2rem;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 8px;
+  background-color: rgba(34, 197, 94, 0.1);
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.event-form-success strong {
+  color: var(--text-primary);
+  font-size: 1.125rem;
+}
+
+.event-form-error:empty,
+.event-form-success:empty {
+  padding: 0;
+  margin: 0 0 -1.5rem;
+  border: 0;
+}
