@@ -3562,6 +3562,197 @@ body.themed-transition {
   border: 0;
 }
 
+/* Christmas reservation form (ui-sdk field, radio, input, select, textarea, button). */
+.christmas-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.christmas-party-set {
+  margin-bottom: 0.75rem;
+}
+
+.christmas-party-set [data-slot="field-legend"] {
+  margin-bottom: 1rem;
+  font-size: 1.15rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.christmas-party-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  background-color: var(--bg-card);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.christmas-party-card:has([data-slot="radio"][data-checked]) {
+  border-color: var(--accent);
+  background-color: color-mix(in oklch, var(--accent) 7%, var(--bg-card));
+}
+
+.christmas-party-card:has([data-slot="radio"][data-disabled]) {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.christmas-party-card:has([data-slot="radio"]:focus-visible) {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+.christmas-party-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.christmas-party-card-order {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.christmas-party-card-date {
+  margin: 0.65rem 0 0.5rem;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+}
+
+.christmas-party-card-schedule {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.christmas-party-card-seats {
+  margin-top: 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 750;
+}
+
+.christmas-form [data-slot="field"] {
+  gap: 0.5rem;
+}
+
+.christmas-form [data-slot="field-label"] {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.christmas-form-optional {
+  font-weight: 450;
+  color: var(--text-muted);
+}
+
+.christmas-form [data-slot="input"],
+.christmas-form [data-slot="textarea"],
+.christmas-form [data-slot="select-trigger"] {
+  padding: 0.875rem 1rem;
+  border-radius: 8px;
+  background: var(--bg-card);
+  transition: border-color 0.2s ease;
+}
+
+.christmas-form [data-slot="input"],
+.christmas-form [data-slot="select-trigger"] {
+  height: auto;
+}
+
+.christmas-form [data-slot="select-trigger"] {
+  width: 100%;
+}
+
+.christmas-form [data-slot="textarea"] {
+  resize: vertical;
+}
+
+/* Honeypot: off screen, so people do not see it. */
+.christmas-form-trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.christmas-form [data-slot="button"],
+.christmas-full .christmas-form-actions [data-slot="button"] {
+  width: 100%;
+  height: auto;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.christmas-form-submit {
+  margin-top: 0.25rem;
+}
+
+.christmas-form-location {
+  margin-top: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.christmas-form-error {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--ui-destructive) 35%, transparent);
+  border-radius: 8px;
+  background-color: color-mix(in oklch, var(--ui-destructive) 8%, transparent);
+  color: var(--ui-destructive);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.christmas-full .christmas-form-error {
+  margin-bottom: 1.25rem;
+}
+
+.christmas-form-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.christmas-form-back {
+  margin-top: 1.25rem;
+  text-align: center;
+}
+
+.christmas-form-back [data-slot="button"] {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.christmas-form-back [data-slot="button"]:hover:not([data-disabled]) {
+  background: none;
+}
+
+.christmas-form-error:empty {
+  padding: 0;
+  margin: 0 0 -1.5rem;
+  border: 0;
+}
+
+.christmas-full .christmas-form-error:empty {
+  margin: 0;
+}
+
 /* Newsletter signup (ui-sdk field, input, button). */
 .email-signup {
   text-align: center;
