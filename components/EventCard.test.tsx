@@ -26,6 +26,8 @@ test("the event image uses next/image with a sizes value", () => {
   expect(img.getAttribute("sizes")).toBe(
     "(max-width: 640px) 100vw, (max-width: 980px) 50vw, 333px"
   )
+  expect(img.getAttribute("data-nimg")).toBe("fill")
+  expect(img.parentElement?.style.position).toBe("relative")
   expect(img.getAttribute("srcset")).toContain("/_next/image")
   expect(img.getAttribute("src")).toContain("/_next/image")
 })

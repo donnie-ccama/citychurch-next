@@ -12,7 +12,7 @@ import SummerMissionFAQ from '@/components/SummerMissionFAQ';
  * Primary CTA: the shared donate link with UTM params for attribution.
  * Lead magnet: 2026 Impact Report email capture (tagged in Mailchimp).
  *
- * Design: matches the citykid.me taupe / oatmeal theme — Inter + Source Serif 4,
+ * Design: matches the citykid.me taupe / oatmeal theme — Inter + the serif font (next/font),
  * accent rules, card-hover, reveal scroll animations.
  */
 

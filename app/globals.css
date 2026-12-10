@@ -4767,9 +4767,3 @@ body.themed-transition {
   margin: 0;
   padding: 0;
 }
-
-/* The discipleship stylesheet names var(--font-source-serif), which next/font renames. Point those two rules at the font variable. */
-.dtk header.site p.sub,
-.dtk .dtk-main {
-  font-family: var(--font-source-serif), Georgia, serif;
-}
