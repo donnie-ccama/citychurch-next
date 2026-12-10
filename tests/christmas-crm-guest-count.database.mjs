@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
-const MIGRATIONS = ['20261005204610_christmas_banquet_reservations.sql','20261208130000_christmas_seats_and_shared_waitlist.sql','20261209025248_christmas_household_tickets.sql','20261209180000_christmas_crm_reconciliation.sql','20261210230000_christmas_crm_guest_count.sql'];
+const MIGRATIONS = ['20261005204610_christmas_banquet_reservations.sql','20261208130000_christmas_seats_and_shared_waitlist.sql','20261209025248_christmas_household_tickets.sql','20261209180000_christmas_crm_reconciliation.sql','20261210230000_christmas_crm_guest_count.sql','20261210234500_christmas_crm_guest_count_over_limit.sql'];
 test('a staff guest count from the CRM updates the reservation, the seats and the ticket entitlement', async () => {
  const db=new PGlite();
  try {
@@ -50,19 +50,20 @@ test('a staff guest count from the CRM updates the reservation, the seats and th
  assert.equal((await setCount(3,2)).outcome,'updated','a lower count frees seats');
  assert.equal(await seats(),3);
  await db.query('UPDATE christmas_banquets SET seat_capacity=4 WHERE id=$1',[party]);
- assert.equal((await setCount(5,3)).outcome,'full');
- assert.equal((await reservation()).guest_count,3);
- assert.equal(await seats(),3);
+ assert.equal((await setCount(5,3)).outcome,'updated','staff can go above the seat limit');
+ assert.equal((await reservation()).guest_count,5);
+ assert.equal(await seats(),4,'the party stays full and does not go above its capacity');
+ assert.equal((await scalar('SELECT seat_capacity AS n FROM christmas_banquets WHERE id=$1',[party])).n,4,'the capacity does not change');
 
  const current=await scalar("SELECT apply_christmas_approval($1,$2,$3,$4,now()) AS r",['CC26-TEST0001',date,'crm-reg-1','approved']);
  assert.equal(current.r.outcome,'updated');
  const token=(await scalar('SELECT token FROM christmas_tickets WHERE revoked_at IS NULL')).token;
  assert.equal((await scalar('SELECT check_in_christmas_household($1,$2,$3,$4,$5,$6,$7) AS r',[token,party,2,0,randomUUID(),staff,'staff@example.test'])).r.outcome,'saved');
- assert.equal((await setCount(1,3)).outcome,'below_arrived','the count cannot go below the arrivals');
+ assert.equal((await setCount(1,4)).outcome,'below_arrived','the count cannot go below the arrivals');
 
  await db.query(`INSERT INTO christmas_reservations(id,event_id,banquet_id,confirmation_code,contact_name,email,phone,guest_count,attends_church_regularly,status) VALUES($1,$2,NULL,'CC26-WAIT0001','Wait Family','wait@example.test','8065550101',2,false,'waitlisted')`,[waitlist,event]);
  assert.equal((await setCount(4,0,waitlist)).outcome,'updated');
- assert.equal(await seats(),3,'a waitlisted family holds no seats');
+ assert.equal(await seats(),4,'a waitlisted family holds no seats');
  await db.query("UPDATE christmas_reservations SET status='cancelled' WHERE id=$1",[waitlist]);
  const cancelled=await reservation(waitlist);
  assert.equal((await setCount(3,cancelled.crm_revision,waitlist)).outcome,'not_eligible');
