@@ -121,18 +121,11 @@ export default function EmailSignup({
         </p>
       )}
       {isFooter && (
-        <h4
-          style={{
-            fontWeight: 600,
-            fontSize: '0.8125rem',
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-            color: 'var(--text-muted)',
-            marginBottom: '1rem',
-          }}
+        <h2
+          className="footer-heading"
         >
           Join Our Email List
-        </h4>
+        </h2>
       )}
 
       <form

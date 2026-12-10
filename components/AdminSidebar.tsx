@@ -2,6 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+} from '@ui-sdk/react/navigation-menu';
 import { signOut } from '@/app/admin/actions';
 
 interface AdminSidebarProps {
@@ -9,23 +15,12 @@ interface AdminSidebarProps {
 }
 
 export default function AdminSidebar({ userEmail }: AdminSidebarProps) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '';
 
   const isActive = (href: string) => {
+    if (href === '/admin') return pathname === href;
     return pathname === href || pathname.startsWith(href + '/');
   };
-
-  const linkStyle = (href: string) => ({
-    display: 'block',
-    padding: '0.75rem 1.5rem',
-    margin: '0.25rem 0',
-    textDecoration: 'none',
-    color: isActive(href) ? 'var(--accent)' : 'var(--text-primary)',
-    borderLeft: isActive(href) ? '4px solid var(--accent)' : '4px solid transparent',
-    paddingLeft: '1.25rem',
-    transition: 'all 0.2s ease',
-    fontWeight: isActive(href) ? 600 : 400,
-  });
 
   return (
     <aside
@@ -68,32 +63,50 @@ export default function AdminSidebar({ userEmail }: AdminSidebarProps) {
         </p>
       </div>
 
-      <nav style={{ flex: 1 }}>
-        <Link href="/admin" style={linkStyle('/admin')}>
-          Dashboard
-        </Link>
-        <Link href="/admin/blog" style={linkStyle('/admin/blog')}>
-          Blog Posts
-        </Link>
-        <Link href="/admin/sermons" style={linkStyle('/admin/sermons')}>
-          Sermons
-        </Link>
-        <Link href="/admin/ministries" style={linkStyle('/admin/ministries')}>
-          Ministries
-        </Link>
-        <Link href="/admin/media" style={linkStyle('/admin/media')}>
-          Media
-        </Link>
-        <Link href="/admin/proof-of-life" style={linkStyle('/admin/proof-of-life')}>
-          Proof of Life
-        </Link>
-        <Link href="/admin/discipleship" style={linkStyle('/admin/discipleship')}>
-          Discipleship
-        </Link>
-        <Link href="/admin/christmas" style={linkStyle('/admin/christmas')}>
-          Christmas Banquets
-        </Link>
-      </nav>
+      <NavigationMenu aria-label="Admin" orientation="vertical" className="admin-sidebar-nav" style={{ flex: 1 }}>
+        <NavigationMenuList>
+          <NavigationMenuItem>
+            <NavigationMenuLink current={isActive('/admin')} render={<Link href="/admin" />}>
+              Dashboard
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink current={isActive('/admin/blog')} render={<Link href="/admin/blog" />}>
+              Blog Posts
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink current={isActive('/admin/sermons')} render={<Link href="/admin/sermons" />}>
+              Sermons
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink current={isActive('/admin/ministries')} render={<Link href="/admin/ministries" />}>
+              Ministries
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink current={isActive('/admin/media')} render={<Link href="/admin/media" />}>
+              Media
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink current={isActive('/admin/proof-of-life')} render={<Link href="/admin/proof-of-life" />}>
+              Proof of Life
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink current={isActive('/admin/discipleship')} render={<Link href="/admin/discipleship" />}>
+              Discipleship
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <NavigationMenuLink current={isActive('/admin/christmas')} render={<Link href="/admin/christmas" />}>
+              Christmas Banquets
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
 
       <div
         style={{

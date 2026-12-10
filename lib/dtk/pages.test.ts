@@ -45,8 +45,8 @@ test('dtkPath builds addresses for both languages', () => {
 });
 
 test('extractBody returns the markup inside body', () => {
-  const html = '<html><head><title>x</title></head><body class="a">\n<main><p>Hi</p></main>\n</body></html>';
-  assert.equal(extractBody(html), '<main><p>Hi</p></main>');
+  const html = '<html><head><title>x</title></head><body class="a">\n<div class="dtk-main"><p>Hi</p></div>\n</body></html>';
+  assert.equal(extractBody(html), '<div class="dtk-main"><p>Hi</p></div>');
 });
 
 test('extractBody throws when there is no body', () => {

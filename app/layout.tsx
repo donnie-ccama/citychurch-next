@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollReveal from "@/components/ScrollReveal";
+import SkipLink from "@/components/SkipLink";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.citykid.me"),
@@ -44,9 +45,10 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased themed-transition">
+        <SkipLink />
         <ScrollReveal />
         <Navbar />
-        {children}
+        <main id="main">{children}</main>
         <Footer />
       </body>
     </html>

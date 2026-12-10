@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import SectionHeader from '@/components/SectionHeader';
 import DonateButton from '@/components/DonateButton';
 import VisitorSignupForm from '@/components/VisitorSignupForm';
+import { CHURCH_ADDRESS, serviceTimes } from '@/lib/service-times';
 
 export const metadata: Metadata = {
   title: 'Visit Citychurch — Plan Your First Visit',
@@ -25,12 +26,6 @@ const expectCards = [
     title: 'Serving Together',
     text: 'Monday through Thursday, volunteers serve alongside us — from preparing meals to delivering emergency groceries. Bring your family, your friends, or just yourself.',
   },
-];
-
-const serviceTimes = [
-  'Sunday: Breakfast 9:30 AM · Worship 10:30 AM (EN) / 12:30 PM (ES)',
-  'Wednesday: Family Night — Dinner 5:30 PM · Groups 6:15 PM',
-  'Mon–Thu: Volunteer — 9:00 AM to 5:00 PM',
 ];
 
 export default function Visit() {
@@ -284,7 +279,7 @@ export default function Visit() {
                 marginBottom: '1rem',
               }}
             >
-              205 S. Polk Street, Amarillo, TX 79101
+              {CHURCH_ADDRESS}
             </p>
 
             <div

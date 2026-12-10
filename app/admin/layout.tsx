@@ -20,7 +20,7 @@ export default async function AdminLayout({
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <AdminSidebar userEmail={user.email ?? ''} />
-      <main
+      <div
         style={{
           flex: 1,
           backgroundColor: 'var(--bg-primary)',
@@ -30,7 +30,7 @@ export default async function AdminLayout({
         }}
       >
         {children}
-      </main>
+      </div>
     </div>
   );
 }
