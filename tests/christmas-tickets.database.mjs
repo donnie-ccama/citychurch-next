@@ -10,7 +10,7 @@ test('household tickets: approval, revocation, retries, count limits and private
  await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
  CREATE FUNCTION public.is_admin() RETURNS boolean LANGUAGE sql AS 'SELECT true';
  CREATE FUNCTION public.update_updated_at_column() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN NEW.updated_at=now(); RETURN NEW; END; $$;`);
- for(const file of ['20261005204610_christmas_banquet_reservations.sql','20261208120000_christmas_seats_and_shared_waitlist.sql','20261209025248_christmas_household_tickets.sql']) await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+ for(const file of ['20261005204610_christmas_banquet_reservations.sql','20261208130000_christmas_seats_and_shared_waitlist.sql','20261209025248_christmas_household_tickets.sql','20261209180000_christmas_crm_reconciliation.sql']) await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
  const event=randomUUID(),party=randomUUID(),wrongParty=randomUUID(),registration=randomUUID(),staff=randomUUID();
  await db.query(`INSERT INTO christmas_events(id,slug,title,event_year,location) VALUES($1,'test','Test',2026,'Test')`,[event]);
  await db.query(`INSERT INTO christmas_banquets(id,event_id,event_date,doors_open,dinner_at,ends_at,display_order) VALUES($1,$2,(now() AT TIME ZONE 'America/Chicago')::date,'17:00','18:00','20:00',1)`,[party,event]);
@@ -29,6 +29,7 @@ test('household tickets: approval, revocation, retries, count limits and private
  assert.equal((await arrive({banquet:wrongParty})).outcome,'wrong_party');
  const first=randomUUID();assert.equal((await arrive({id:first})).outcome,'saved');
  assert.equal((await arrive({id:first})).outcome,'already_saved');
+ assert.equal((await scalar('SELECT crm_registration_id FROM christmas_attendance WHERE id=$1',[first])).crm_registration_id,'crm-reg-1','arrival captures CRM mapping');
  assert.equal((await arrive()).outcome,'stale','independent second scanner cannot duplicate stale arrival');
  assert.equal((await arrive({guests:3,total:3})).outcome,'invalid_count');
  assert.equal((await arrive({guests:2,total:3})).outcome,'saved');
@@ -46,6 +47,7 @@ test('household tickets: approval, revocation, retries, count limits and private
  await db.query('UPDATE christmas_banquets SET event_date=$1 WHERE id=$2',[date,party]);
  await db.query('UPDATE christmas_reservations SET guest_count=6 WHERE id=$1',[registration]);
  assert.equal((await scalar('SELECT approval_status AS s FROM christmas_reservations WHERE id=$1',[registration])).s,'pending');
+ assert.equal((await scalar('SELECT crm_revision FROM christmas_reservations WHERE id=$1',[registration])).crm_revision,1,'website entitlement has its own revision');
  assert.equal((await approve('approved',2500)).outcome,'unchanged','delayed pre-edit approval cannot approve the new household size');
  await db.query('UPDATE christmas_reservations SET guest_count=5 WHERE id=$1',[registration]);
  assert.equal((await arrive({token:current.token,guests:1,total:5})).outcome,'not_approved','restoring a count does not resurrect the ticket');

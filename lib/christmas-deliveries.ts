@@ -2,6 +2,7 @@ import 'server-only';
 import QRCode from 'qrcode';
 import { Resend } from 'resend';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { christmasCrmApi } from '@/lib/christmas-crm-integration';
 import { syncChristmasSignupToCrm } from '@/lib/christmas-crm';
 import { getChristmasTicket } from '@/lib/christmas-tickets';
 import { escapeTicketHtml as esc } from '@/lib/christmas-ticket-security';
@@ -21,14 +22,11 @@ async function deliver(job: Job): Promise<'sent'|'cancelled'> {
     return 'sent';
   }
   if (job.kind==='attendance') {
-    const url=process.env.CRM_CHRISTMAS_ATTENDANCE_WEBHOOK_URL, secret=process.env.CRM_CHRISTMAS_ATTENDANCE_SECRET;
-    if (!url || !secret) throw new Error('Attendance delivery not configured');
     const {data:a,error:ae}=await db.from('christmas_attendance').select('*').eq('id',job.payload.attendanceId).single();
-    if (ae || !a || !r.crm_registration_id) throw new Error('Attendance mapping unavailable');
+    if (ae || !a || !a.crm_registration_id) throw new Error('Attendance mapping unavailable');
     const {data:party,error:pe}=await db.from('christmas_banquets').select('event_date').eq('id',a.banquet_id).single();
     if(pe || !party) throw new Error('Attendance party unavailable');
-    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${secret}`,'Idempotency-Key':a.id},body:JSON.stringify({eventId:a.id,crmRegistrationId:r.crm_registration_id,confirmationCode:r.confirmation_code,eventDate:party.event_date,guestsArrived:a.guests,checkedInAt:a.checked_in_at,staffEmail:a.staff_email}),signal:AbortSignal.timeout(10000)});
-    if (!response.ok) throw new Error(`Attendance CRM returned ${response.status}`);
+    await christmasCrmApi().saveArrival({id:a.id,guestId:a.crm_registration_id,confirmationCode:r.confirmation_code,eventDate:party.event_date,guestsArrived:a.guests,checkedInAt:a.checked_in_at,staffEmail:a.staff_email});
     return 'sent';
   }
   if (job.kind!=='ticket') throw new ReviewRequired('Unknown delivery type');

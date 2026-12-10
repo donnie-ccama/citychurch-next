@@ -1,123 +1,70 @@
 # Christmas household tickets
 
-Implementation date: December 8, 2026. Local implementation; live CRM wiring, migration, scheduler activation and email delivery must be verified before release.
+Updated December 9, 2026. The website, Supabase database, Citychurch CRM and Resend implement one household ticket per approved party reservation.
 
-## Agreed behavior
+## Staff operation
 
-The acknowledgment says **“Your reservation is awaiting approval.”** Approval covers every person in the household's original website registration (`guest_count`). One QR ticket represents that household and party. Partial arrivals may be recorded, up to that total. A held seat (`status = confirmed`) is not CRM approval. Waitlisted households do not receive tickets until seats are assigned and CRM approval follows.
+1. In **citychurch.citykid.me → Workflows**, open **Christmas Dec 15 Approvals** or **Christmas Dec 16 Approvals**. These views use the existing party guest records, not duplicate households.
+2. Set **Christmas approval** to **Approved**. This approves all **Registered guests** in that website reservation. “Answered” is the existing RSVP state and does **not** mean approval.
+3. Normally within one or two minutes, Citykid emails the household's QR ticket. Bulk approvals can take longer as the delivery queue drains. Repeated approval/sync does not send another ticket. Pending acknowledgment remains **“Your reservation is awaiting approval.”**
+4. Staff open [check-in](https://www.citykid.me/check-in), sign in and select their party. A normal phone camera opens the guest's QR link; choose **Staff sign-in & check-in**, review the household, enter how many people arrived, and submit.
+5. Partial arrivals count toward the household total. A stale second scan cannot admit additional people accidentally. Check-in is limited to the party's calendar day in America/Chicago.
+6. **Christmas arrivals** in the CRM records each arrival, its guest, count, time and staff email. Each approval view includes the linked arrivals. Sum their **Guests arrived** values for attendance totals.
+7. Set approval to **Revoked** or **Declined** to disable the ticket. Check-in verifies the current CRM decision before recording admission, even between scheduler runs.
 
-The phone camera opens `/ticket/<opaque token>`. Guests see a printable ticket; staff follow the check-in link. Staff sign in with an existing Supabase Auth account, select their party, review the family and arrival count, and explicitly submit. Neither opening the QR URL nor an email security scanner can record attendance. `/check-in` offers manual lookup and an administrator-only resend action and delivery queue view.
+Existing website administrators are authorized to check in and resend tickets. Additional door staff need a Supabase Auth account and inclusion in `CHRISTMAS_CHECKIN_EMAILS`; that allowlist grants check-in without donor/admin access. Both staff and admin allowlists fail closed. Administrators can inspect delivery jobs and resend active tickets at `/check-in`.
 
-## Data and authorization
+## Architecture and reliability
 
-Apply `supabase/migrations/20261209025248_christmas_household_tickets.sql` after the existing reservation and seat/shared-waitlist migrations. It adds separate approval state, versioned revocable tickets, append-only arrival records, and a transactional delivery queue. Existing registrations are not automatically approved or emailed by the migration.
+- Website registrations transactionally enqueue the existing **Christmas Banquet registration from sheet** CRM automation. The name is historical; the website calls its webhook directly.
+- The automation matches/creates the existing person and household, updates the party assignment, and creates a meeting guest with a unique `websiteConfirmationCode`, registered household size and Pending approval. A duplicate confirmation code cannot create a second guest. The source template is [christmas-registration.ts.template](integrations/christmas-registration.ts.template); replace its two placeholders through a secure deployment process, never in Git.
+- The protected minute scheduler reads all three Christmas guest lists, links legacy guest labels by exact confirmation-code suffix, synchronizes website entitlements, and applies current CRM approvals/revocations. Ambiguous matches fail for review.
+- A reservation missing from CRM requeues its registration delivery after five minutes, with a maximum of twelve attempts before review. This recovers asynchronous workflow failures as well as missed initial registration delivery. Canceled reservations are not recreated.
+- Party/count/status edits increment a website revision and invalidate the old ticket immediately. Reconciliation resets changed CRM entitlements to Pending, so staff must approve the changed reservation. Waitlisted families receive no tickets until assigned website capacity and subsequently approved.
+- Approval callbacks remain available for a future event-driven optimization, but production does not rely on them. `CRM_CHRISTMAS_APPROVAL_SECRET` is optional and the endpoint rejects requests when unset. The old attendance-webhook settings are no longer required.
+- Attendance is saved with its durable delivery job in one database transaction. The CRM guest ID is frozen at arrival time. Later party/guest reassignment cannot reroute queued attendance.
+- Delivery creates a **Christmas arrival** using the website attendance UUID as its CRM primary key. On retry, the receiver reads and verifies the existing record. Concurrent retries and lost responses cannot increment attendance twice. A job is sent only after the CRM confirms the matching arrival record, rather than merely accepting an asynchronous workflow run.
+- Queue leases recover interrupted workers. Failures back off and enter `review` after twelve attempts. Frozen email payloads use stable Resend idempotency keys; ambiguous retries older than 23 hours require review rather than risking a duplicate outside the provider's window.
+- Opening a ticket URL is read-only. Staff must be signed in and explicitly submit to record attendance. Random opaque tokens contain no personal details; ticket pages have no-store, noindex and no-referrer headers. Never add third-party QR services or analytics to them.
+- During a CRM outage, check-in fails closed with a retry message. Previously saved arrivals remain queued. There is no offline multi-phone admission mode; use a controlled roster and reconcile later if necessary.
 
-Only the server service role can read or write the ticket/arrival/queue tables or execute their RPCs. Website server actions verify the current Supabase user and explicit email allowlists on every call. `CHRISTMAS_CHECKIN_EMAILS` permits check-in without admin/donor access. `ADMIN_EMAILS` (or `ADMIN_EMAIL`) permits check-in and ticket resend. An empty allowlist grants no access. Existing database admin RLS remains separate.
+## Production configuration
 
-Tickets contain random 256-bit-equivalent hexadecimal tokens, not names or emails. Their pages are private/no-store, noindex and no-referrer. Tokens are bearer access to the minimal guest ticket, not permission to check in. Treat ticket URLs and job payloads as private. Do not add analytics or third-party QR generation. Restrict hosting request-log access because URLs can contain ticket tokens.
+The existing Supabase service-role key and Resend sender/key are server-only. Required additional settings:
 
-Arrival RPCs lock the household, enforce the selected party and America/Chicago event date, compare the staff screen's expected prior total, and require a unique request UUID. A retry with the same UUID returns the original result. Independent simultaneous scans using stale totals cannot double-admit. Party/count/status changes invalidate existing tickets and require fresh approval. Cancellation disables check-in immediately, even if a ticket image still exists in an inbox.
+- `NEXT_PUBLIC_SITE_URL=https://www.citykid.me` — also used at build time, so changing it requires deployment.
+- `CRM_CHRISTMAS_API_KEY` — a server-only key for the Citychurch workspace; the existing registration integration credential is reused. Rotate both consumers together.
+- `CRM_CHRISTMAS_WEBHOOK_URL` and `CRM_CHRISTMAS_WEBHOOK_SECRET` — existing registration automation.
+- `CRON_SECRET` — independent random bearer secret for `/api/christmas/deliveries`.
+- `ADMIN_EMAILS` and optionally `CHRISTMAS_CHECKIN_EMAILS` — explicit authorized users.
+- `RESERVATION_FROM_EMAIL`, `RESERVATION_ADMIN_EMAIL`, `RESEND_API_KEY` — existing verified sender and reply address.
 
-## Production environment
+`vercel.json` schedules the delivery/reconciliation endpoint every minute. Vercel supplies its bearer header. Immediate `after()` processing is an optimization; the scheduler is the recovery path. A reconciliation read outage does not stop the independent delivery worker. Network calls and reconciliation are bounded within the route's 60-second execution allowance.
 
-Set the existing Supabase and Resend variables plus:
+Database migrations through `20261209180000_christmas_crm_reconciliation.sql` are required. Ticket, arrival and queue tables remain private with RLS and no anonymous/authenticated table privileges. Admission/approval functions are service-role only; server actions separately verify the current user's permissions. Do not apply unrelated pending migrations as part of a ticket-only release.
 
-- `NEXT_PUBLIC_SITE_URL=https://www.citykid.me` (canonical HTTPS origin, not a preview deployment).
-- `RESERVATION_FROM_EMAIL`: verified Resend sender; `RESERVATION_ADMIN_EMAIL`: reply-to.
-- `CRM_CHRISTMAS_WEBHOOK_URL` and `CRM_CHRISTMAS_WEBHOOK_SECRET`: existing registration workflow.
-- `CRM_CHRISTMAS_APPROVAL_SECRET`: independent random secret, at least 32 characters.
-- `CRM_CHRISTMAS_ATTENDANCE_WEBHOOK_URL` and `CRM_CHRISTMAS_ATTENDANCE_SECRET`: attendance workflow endpoint and independent random secret.
-- `CRON_SECRET`: independent random secret, at least 32 characters.
-- `CHRISTMAS_CHECKIN_EMAILS`: comma-separated authorized staff emails.
+## Operational references
 
-Keep production credentials out of fixtures and documentation. The local environment inspected during implementation did not include all required ticket integration variables. The saved `citychurch` CLI remote pointed to the requested hostname but returned HTTP 403. The general Twenty connector exposed another workspace and was not used for writes.
+- CRM registration workflow: `06ca2776-2f80-4bc3-8768-c91f80325358`; deployed version `b36b953f-bed8-4a35-8c62-c79d2bdb8a10`.
+- Dec 15 approval view: `a7c689f5-bf2a-4ec9-8b22-8b86d7b57cd1`.
+- Dec 16 approval view: `98f57ceb-23ba-44a0-bafc-58219368e4ef`.
+- Christmas arrival object: `4d2fd450-d4ac-4ce5-811f-ced19def3c61`.
+- Supabase project: `oykedxzykofrjvkbdckz`.
+- Vercel project: `citychurch-next`, team `donnies-projects-02859c02`.
 
-`vercel.json` schedules `GET /api/christmas/deliveries` every minute. Vercel supplies `Authorization: Bearer <CRON_SECRET>`. Verify the deployed hosting plan supports this frequency; otherwise use an authorized external scheduler with the same header. Do not launch without a running scheduler: immediate `after()` processing is an optimization, not the durability guarantee.
+Review `failed`/`missing` in scheduler results and errors in Vercel logs. For registration failures, inspect the completed/failed CRM workflow run; webhook acceptance alone is not completion. For queued arrivals, resolve the failure and reset only the affected job to pending without changing its attendance UUID or dedupe key. Before resending a ticket in review, check Resend delivery history. Never bulk approve existing families to repair missing emails.
 
-## CRM approval workflow contract
+## Verification
 
-Inspect the live party/household schema before mapping names. Do not create a second household or assume a workflow-run record is the guest registration. Match the existing registration using its website `confirmationCode` and party date; persist the corresponding CRM guest/party registration ID.
+`npm test`, `npm run test:tickets`, TypeScript, targeted ESLint and a production build cover confirmation matching, approval mapping, paging, lost-response retries, duplicate attendance, database transaction rollback, household limits, wrong-party/day rejection, revocation, entitlement revisions and private access.
 
-On an approval/status change, POST to `https://www.citykid.me/api/christmas/approval` with JSON and:
+Live verification uses a clearly labeled synthetic household and Resend's delivery test address. Verify registration completion, one approval email, canonical QR destination, revocation and CRM arrival deduplication. Remove synthetic CRM/database records afterward. Physical iPhone/Android scans and real staff devices should still be rehearsed before the parties; automated QR decoding and browser checks do not establish physical-device behavior.
 
-```
-Authorization: Bearer <CRM_CHRISTMAS_APPROVAL_SECRET>
-Content-Type: application/json
-```
+### December 9 verification results
 
-```json
-{
-  "confirmationCode": "CC26-12345678",
-  "eventDate": "2026-12-15",
-  "crmRegistrationId": "actual-crm-party-registration-id",
-  "status": "approved",
-  "updatedAt": "2026-12-08T18:30:00.000Z"
-}
-```
-
-Allowed statuses: `pending`, `approved`, `declined`, `revoked`. Use the CRM record's true, timezone-qualified `updatedAt`, not delivery time. Send revocations as well as approvals. The website uses its registered household count; the webhook cannot increase it. Identity/date mismatches, ineligible waitlist approval and conflicting same-timestamp changes return 409 for review; malformed requests return 400, unauthorized requests 401, database failures 503. `updated` and `unchanged` are successful 200 acknowledgments.
-
-Retries of the same update are safe. Older updates cannot overwrite newer approval decisions. Configure CRM retries for failed HTTP requests and a scheduled reconciliation that resubmits current statuses for linked registrations, including revoked/declined records. This reconciliation is a CRM configuration step, not an already connected website poller. Until notifications/reconciliation arrive, the website uses its last saved CRM approval. A missed revocation can therefore remain valid; test notification recovery before launch.
-
-For existing approved households, run a deliberate backfill through this contract after testing. It sends real ticket emails; review the recipient set first. Waitlist promotion must assign capacity/party on the website before sending approval. Moving a household requires synchronizing its website assignment and a fresh approval event; existing tokens are invalidated.
-
-## CRM attendance workflow contract
-
-The website POSTs an individual arrival event with:
-
-```
-Authorization: Bearer <CRM_CHRISTMAS_ATTENDANCE_SECRET>
-Idempotency-Key: <eventId>
-Content-Type: application/json
-```
-
-```json
-{
-  "eventId": "unique-attendance-uuid",
-  "crmRegistrationId": "actual-crm-party-registration-id",
-  "confirmationCode": "CC26-12345678",
-  "eventDate": "2026-12-15",
-  "guestsArrived": 3,
-  "checkedInAt": "2026-12-15T23:04:00.000Z",
-  "staffEmail": "staff@example.test"
-}
-```
-
-Authenticate before accepting. Upsert an attendance record using a **database-enforced unique external event ID**, relate it to the specified party registration, then sum its arrival records for household attendance. Never increment a count on every webhook call: delivery is at least once and may be out of order. Ensure the existing registration receiver also upserts by website confirmation code before enabling retries.
-
-A webhook HTTP 2xx may mean only that Twenty accepted a workflow run. Verify completed workflow runs, monitor failures, and replay failed runs with the same event IDs. Website queue `sent` means the remote endpoint accepted the request, not proof the CRM workflow completed. Website arrivals remain the durable audit trail for reconciliation.
-
-## Delivery operation
-
-Queue claims use atomic leases and bounded network timeouts. Registration and attendance creation enqueue delivery in the same database transaction. Failed attempts back off; after 12 attempts they enter `review`. Lease expiry recovers interrupted workers. Ticket email content is frozen before the first send, and a stable provider idempotency key is reused. Emails whose first attempt is over 23 hours old enter review instead of risking a blind duplicate beyond Resend's dedupe window. `sent` for email means provider acceptance, not confirmed inbox delivery; review bounces in Resend.
-
-Administrators can inspect the queue at `/check-in` and deliberately resend an active ticket. For an email in `review`, check provider delivery history first. Registration/attendance jobs in `review` require fixing the receiver and resetting the specific job to `pending` with attempts 0 and `available_at=now()` using an authorized server/database operator. Do not change its dedupe key or arrival ID. A frozen failed email should not be edited in place; cancel the old job and use deliberate resend.
-
-If the phone is offline, the application does not claim success. Use a controlled staff roster and reconcile once connected. A lost server response can be retried with the same request ID. No offline multi-device admission algorithm is implemented.
-
-## Verification and release gate
-
-Run `npm test`, `npm run test:tickets`, `npx tsc --noEmit`, targeted ESLint and a production build. The database suite uses embedded PostgreSQL (PGlite) and the actual reservation, seat and ticket SQL migrations; it does not connect to production.
-
-Before launch, use a designated test household and staff account to verify:
-
-1. Pending registration wording and delivery to the correct CRM party.
-2. Approval generates one email; repeated approval does not duplicate it.
-3. QR decodes to the canonical site and works on actual iPhone/Android camera apps and target email clients.
-4. Unauthorized users cannot check in; staff can sign in and return to the scanned household.
-5. Full/partial arrivals, repeat scans, independent simultaneous scans and wrong-party/date rejection.
-6. Revocation, cancellation and party/count edits invalidate the original ticket.
-7. CRM downtime preserves arrivals; retry creates one CRM event; failed workflow runs are reconciled.
-8. Production scheduler, sender configuration and database security advisors pass inspection.
-
-No live CRM workflow, database migration, deployment, or guest email was changed during the local implementation.
-
-Reference: [Supabase database functions](https://supabase.com/docs/guides/database/functions), [Resend idempotency](https://resend.com/changelog/idempotency-keys), [Vercel cron configuration](https://vercel.com/docs/cron-jobs/quickstart).
-
-## Local verification results
-
-- 57 unit tests passed; PostgreSQL transaction suite passed, including duplicate/stale requests, household limits, revocation ordering, changed entitlements, shared-waitlist queueing, private-table/RPC access and rollback when outbox insertion fails.
-- TypeScript and targeted ESLint passed.
-- Production build passed with `npm run build -- --webpack` in an isolated output directory using dummy Supabase values. The default Turbopack build hit a local port permission error, including after escalation; this is not reported as a passing Turbopack build. Unrelated sermon pre-rendering logged an expected dummy-data fetch failure.
-- A local HTTP fixture verified guest ticket HTML and QR image generation (200), staff redirect (307), and rejection of unauthenticated approval/scheduler requests (401).
-- The browser host was unavailable. Visual mobile inspection, real QR scans, authenticated staff browser flow, live email receipt and actual CRM writes remain release checks.
+- 65 unit tests, PostgreSQL transaction suite, TypeScript and targeted ESLint passed; production webpack build passed.
+- Live registration workflow completed for a synthetic household. All 43 active real website registrations were matched to CRM guest records; no real household was auto-approved or sent a ticket.
+- Synthetic approval generated one email per deliberate approval cycle; Resend reported delivered to its simulator. Revocation disabled the original ticket.
+- The live CRM accepted an arrival and its identical retry as one record. A separate synthetic database arrival passed through the actual delivery worker successfully.
+- Mobile Chromium at 390px: guest ticket rendered without horizontal overflow; the generated QR image decoded to the canonical URL. Authenticated check-in-only staff returned from login to the scanned household, selected the party, and received the event-day rejection. Admin access was denied to that staff account.
+- Successful admission on an event day, partial arrivals, concurrent/stale requests and transactional rollback were exercised in PostgreSQL tests. The production event-day guard was not bypassed for a real family.
