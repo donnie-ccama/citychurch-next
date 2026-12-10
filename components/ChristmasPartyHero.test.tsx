@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createAgent } from "@ui-sdk/react/agent"
 import { beforeEach, expect, test, vi } from "vitest"
@@ -23,31 +23,73 @@ function mockMotion(reduce: boolean) {
 beforeEach(() => {
   pause.mockClear()
   play.mockClear()
-  HTMLMediaElement.prototype.pause = pause
-  HTMLMediaElement.prototype.play = play
+  HTMLMediaElement.prototype.pause = function (this: HTMLMediaElement) {
+    pause()
+    this.dispatchEvent(new Event("pause"))
+  }
+  HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+    play()
+    this.dispatchEvent(new Event("play"))
+    return Promise.resolve()
+  }
   mockMotion(false)
+})
+
+test("the video does not use the autoplay attribute", () => {
+  render(<ChristmasPartyHeroVideo />)
+  const video = document.querySelector("video")!
+  expect(video.autoplay).toBe(false)
+  expect(video.hasAttribute("autoplay")).toBe(false)
+})
+
+test("play() runs at mount only when motion is allowed", async () => {
+  render(<ChristmasPartyHeroVideo />)
+  await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(1))
+  expect(
+    screen.getByRole("button", { name: "Pause video" }).getAttribute("aria-pressed")
+  ).toBe("false")
 })
 
 test("the pause toggle calls video.pause() then video.play()", async () => {
   const user = userEvent.setup()
   render(<ChristmasPartyHeroVideo />)
   const toggle = screen.getByRole("button", { name: "Pause video" })
-  expect(toggle.getAttribute("aria-pressed")).toBe("false")
+  await vi.waitFor(() => expect(toggle.getAttribute("aria-pressed")).toBe("false"))
   await user.click(toggle)
   expect(pause).toHaveBeenCalledTimes(1)
   expect(toggle.getAttribute("aria-pressed")).toBe("true")
+  play.mockClear()
   await user.click(toggle)
   expect(play).toHaveBeenCalledTimes(1)
   expect(toggle.getAttribute("aria-pressed")).toBe("false")
 })
 
-test("reduced motion pauses the video and shows the paused state", async () => {
+test("reduced motion never plays and shows the paused state", () => {
   mockMotion(true)
   render(<ChristmasPartyHeroVideo />)
   const toggle = screen.getByRole("button", { name: "Pause video" })
-  await vi.waitFor(() => expect(toggle.getAttribute("aria-pressed")).toBe("true"))
-  expect(pause).toHaveBeenCalled()
+  expect(toggle.getAttribute("aria-pressed")).toBe("true")
   expect(play).not.toHaveBeenCalled()
+})
+
+test("the toggle follows the video events when playback is blocked", async () => {
+  HTMLMediaElement.prototype.play = function () {
+    play()
+    return Promise.reject(new Error("blocked"))
+  }
+  render(<ChristmasPartyHeroVideo />)
+  const toggle = screen.getByRole("button", { name: "Pause video" })
+  await vi.waitFor(() => expect(play).toHaveBeenCalled())
+  expect(toggle.getAttribute("aria-pressed")).toBe("true")
+  const video = document.querySelector("video")!
+  act(() => {
+    fireEvent.play(video)
+  })
+  expect(toggle.getAttribute("aria-pressed")).toBe("false")
+  act(() => {
+    fireEvent.pause(video)
+  })
+  expect(toggle.getAttribute("aria-pressed")).toBe("true")
 })
 
 test("an agent can find and press the pause toggle", async () => {
@@ -60,6 +102,7 @@ test("an agent can find and press the pause toggle", async () => {
     expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy()
   }
   expect(entries.map((entry) => entry.label)).toContain("Pause video")
+  await vi.waitFor(() => expect(play).toHaveBeenCalled())
   const result = await agent.act({
     steps: [{ ref: "Pause video", action: "toggle" }],
   })

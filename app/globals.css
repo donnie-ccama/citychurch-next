@@ -2765,7 +2765,7 @@ body.themed-transition {
 }
 
 /* --- Hero video controls (ui-sdk toggle) ---
-   The video is always dark, so the ring is white in both themes. */
+   The ring is white in both themes. A dark halo keeps it visible over bright frames. */
 .hero-video-controls {
   --ui-ring: #fff;
   position: absolute;
@@ -2797,6 +2797,7 @@ body.themed-transition {
 .hero-video-controls [data-slot="toggle"]:focus-visible {
   outline: 3px solid var(--ui-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 7px rgba(0, 0, 0, 0.7);
 }
 
 .hero-video-controls [data-slot="toggle"][aria-pressed="true"] {
