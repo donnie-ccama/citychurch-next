@@ -1,13 +1,14 @@
 import type { NextConfig } from "next";
 
-// SHA-256 of the inline theme script in app/layout.tsx. Update it if that script changes.
-const THEME_SCRIPT_HASH = 'sha256-EyrBnvMhR1S4Z/Qaa+XrPQNE+6EFCgiFHr0AlIBMONA=';
+// Next.js puts inline scripts in each page. Without a nonce, 'unsafe-inline' lets them run.
+// Do not add a script hash: a browser ignores 'unsafe-inline' when a hash is present.
+const isDev = process.env.NODE_ENV === 'development';
 
 const supabaseHost = 'oykedxzykofrjvkbdckz.supabase.co';
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' '${THEME_SCRIPT_HASH}' https://js.stripe.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://js.stripe.com`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   `img-src 'self' data: blob: https://${supabaseHost} https://drive.google.com https://lh3.googleusercontent.com https://i.vimeocdn.com https://images.unsplash.com https://*.stripe.com`,
