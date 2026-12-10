@@ -1,58 +1,24 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import ProofOfLifeCard from './ProofOfLifeCard';
-
-interface Submission {
-  id: string;
-  photo_url: string;
-  description: string | null;
-  created_at: string;
-}
+import { useRef, useState } from 'react';
+import {
+  createDialogController,
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from '@ui-sdk/react/dialog';
+import ProofOfLifeCard, { type ProofOfLifeSubmission } from './ProofOfLifeCard';
 
 interface ProofOfLifeGridProps {
-  initialSubmissions: Submission[];
+  initialSubmissions: ProofOfLifeSubmission[];
 }
 
 export default function ProofOfLifeGrid({ initialSubmissions }: ProofOfLifeGridProps) {
-  const [submissions] = useState<Submission[]>(initialSubmissions);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [isAnimating, setIsAnimating] = useState(false);
-
-  const selected = submissions.find((s) => s.id === selectedId) || null;
-
-  const openModal = (id: string) => {
-    setSelectedId(id);
-    // Trigger animation on next frame
-    requestAnimationFrame(() => setIsAnimating(true));
-  };
-
-  const closeModal = useCallback(() => {
-    setIsAnimating(false);
-    // Wait for animation to finish before removing
-    setTimeout(() => setSelectedId(null), 300);
-  }, []);
-
-  // Lock body scroll when modal is open
-  useEffect(() => {
-    if (selectedId) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [selectedId]);
-
-  // Close on Escape
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && selectedId) closeModal();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [selectedId, closeModal]);
+  const [submissions] = useState<ProofOfLifeSubmission[]>(initialSubmissions);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const [controller] = useState(() => createDialogController<ProofOfLifeSubmission>());
 
   if (submissions.length === 0) {
     return (
@@ -75,13 +41,16 @@ export default function ProofOfLifeGrid({ initialSubmissions }: ProofOfLifeGridP
   return (
     <>
       {/* Masonry Layout */}
-      <div className="pol-masonry">
+      <div
+        className="pol-masonry"
+        onClickCapture={(e) => {
+          const card = (e.target as HTMLElement).closest<HTMLElement>('[data-pol-id]');
+          if (card) openerRef.current = card;
+        }}
+      >
         {submissions.map((submission) => (
           <div key={submission.id} className="reveal pol-masonry-item">
-            <ProofOfLifeCard
-              {...submission}
-              onClick={() => openModal(submission.id)}
-            />
+            <ProofOfLifeCard submission={submission} controller={controller} />
           </div>
         ))}
       </div>
@@ -111,109 +80,55 @@ export default function ProofOfLifeGrid({ initialSubmissions }: ProofOfLifeGridP
         }
       `}</style>
 
-      {/* Modal Overlay */}
-      {selectedId && selected && (
-        <div
-          onClick={closeModal}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 100,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.5rem',
-            backgroundColor: isAnimating ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0)',
-            transition: 'background-color 0.3s ease',
-          }}
+      <Dialog controller={controller}>
+        <DialogBackdrop className="pol-backdrop" />
+        <DialogContent<ProofOfLifeSubmission>
+          className="pol-dialog"
+          // Safari does not focus a button on click, so return focus to the card that opened the dialog.
+          finalFocus={() => openerRef.current}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: 'var(--bg-card)',
-              borderRadius: '16px',
-              overflow: 'hidden',
-              maxWidth: '640px',
-              width: '100%',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
-              transform: isAnimating ? 'scale(1)' : 'scale(0.9)',
-              opacity: isAnimating ? 1 : 0,
-              transition: 'transform 0.3s ease, opacity 0.3s ease',
-              position: 'relative',
-            }}
-          >
-            {/* Close Button */}
-            <button
-              onClick={closeModal}
-              aria-label="Close"
-              style={{
-                position: 'absolute',
-                top: '1rem',
-                right: '1rem',
-                width: '36px',
-                height: '36px',
-                borderRadius: '50%',
-                border: 'none',
-                backgroundColor: 'rgba(0,0,0,0.5)',
-                color: 'white',
-                fontSize: '1.25rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                zIndex: 101,
-              }}
-            >
-              &times;
-            </button>
+          {(state) => {
+            const selected = state.payload;
+            if (!selected) return null;
+            return (
+              <>
+                <DialogClose className="pol-dialog-close" aria-label="Close">
+                  &times;
+                </DialogClose>
 
-            {/* Image — full natural size */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={selected.photo_url}
-              alt={selected.description || 'Community photo'}
-              style={{
-                width: '100%',
-                height: 'auto',
-                display: 'block',
-                backgroundColor: 'var(--bg-muted)',
-              }}
-            />
+                {/* Image: full natural size */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={selected.photo_url}
+                  alt=""
+                  className="pol-dialog-photo"
+                />
 
-            {/* Details */}
-            <div style={{ padding: '1.5rem' }}>
-              {selected.description && (
-                <p
-                  style={{
-                    fontSize: '1rem',
-                    lineHeight: 1.65,
-                    color: 'var(--text-primary)',
-                    marginBottom: '0.75rem',
-                  }}
-                >
-                  {selected.description}
-                </p>
-              )}
-              <p
-                style={{
-                  fontSize: '0.8125rem',
-                  color: 'var(--text-muted)',
-                  fontStyle: 'italic',
-                }}
-              >
-                {new Date(selected.created_at).toLocaleDateString('en-US', {
-                  weekday: 'long',
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+                <div className="pol-dialog-details">
+                  <DialogTitle
+                    className={
+                      selected.description
+                        ? 'pol-dialog-caption'
+                        : 'pol-dialog-caption pol-dialog-caption-hidden'
+                    }
+                    render={<p />}
+                  >
+                    {selected.description || 'Community photo'}
+                  </DialogTitle>
+                  <p className="pol-dialog-date">
+                    {new Date(selected.created_at).toLocaleDateString('en-US', {
+                      weekday: 'long',
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </p>
+                </div>
+              </>
+            );
+          }}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
