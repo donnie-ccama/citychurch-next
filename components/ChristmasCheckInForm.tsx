@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@ui-sdk/react/button';
-import { Field, FieldLabel } from '@ui-sdk/react/field';
+import { Field, FieldError, FieldLabel } from '@ui-sdk/react/field';
 import {
   NumberInput,
   NumberInputControl,
@@ -15,15 +15,16 @@ const messages:Record<string,string>={saved:'Arrival saved. CRM delivery is queu
 export default function ChristmasCheckInForm({token,banquetId,total,approved}:{token:string;banquetId:string;total:number;approved:number}) {
   const router=useRouter(); const [guests,setGuests]=useState<number|null>(approved-total); const [busy,setBusy]=useState(false); const [message,setMessage]=useState('');
   const [request,setRequest]=useState<{token:string;banquetId:string;guests:number;expectedTotal:number;requestId:string}|null>(null);
-  const [done,setDone]=useState(false);
+  const [done,setDone]=useState(false); const [invalid,setInvalid]=useState(false);
+  const left=approved-total;
   async function submit(e:React.FormEvent) {
     e.preventDefault(); if(busy || done) return;
-    if(!request && guests===null) return;
+    if(!request && (guests===null || !Number.isInteger(guests) || guests<1 || guests>left)) {setInvalid(true);return;}
     if(!navigator.onLine) {setMessage('You are offline. No check-in was submitted. Use the staff backup roster.');return;}
     setBusy(true);
     const input=request??{token,banquetId,guests:guests as number,expectedTotal:total,requestId:crypto.randomUUID()}; setRequest(input);
     try {
-      const result=await checkInHousehold(input);setMessage(messages[result.outcome]??'Unable to check in this household.');
+      const result=await checkInHousehold(input);setMessage(result.outcome==='saved'?`Arrival saved for ${input.guests} ${input.guests===1?'person':'people'}. CRM delivery is queued.`:messages[result.outcome]??'Unable to check in this household.');
       if(['saved','already_saved'].includes(result.outcome)) setDone(true);
       if(result.outcome!=='unavailable') {setRequest(null);router.refresh();}
     } catch {setMessage('Connection interrupted. Retry with the same details to safely confirm this arrival.');}
@@ -31,18 +32,19 @@ export default function ChristmasCheckInForm({token,banquetId,total,approved}:{t
   }
   if(total>=approved) return <p role="status" className="ticket-success">All {approved} household members are checked in.</p>;
   return <form onSubmit={submit}>
-    <Field>
+    <Field invalid={invalid||undefined}>
       <FieldLabel>People arriving now</FieldLabel>
-      <NumberInput min={1} max={approved-total} value={guests} onValueChange={value=>setGuests(value)} disabled={busy||!!request||done} required>
+      <NumberInput value={guests} onValueChange={value=>{setGuests(value);setInvalid(false);}} disabled={busy||!!request||done}>
         <NumberInputGroup>
-          <NumberInputDecrement aria-label="Fewer people" />
+          <NumberInputDecrement aria-label="Fewer people" disabled={guests!==null&&guests<=1} />
           <NumberInputControl />
-          <NumberInputIncrement aria-label="More people" />
+          <NumberInputIncrement aria-label="More people" disabled={guests!==null&&guests>=left} />
         </NumberInputGroup>
       </NumberInput>
+      {invalid&&<FieldError match>Enter a number from 1 to {left}.</FieldError>}
     </Field>
     <Button className="ticket-button" type="submit" disabled={busy||done} focusableWhenDisabled>{busy?'Saving…':request?'Retry this arrival':'Check in household'}</Button>
     <p role="status" aria-live="polite">{message}</p>
-    {done&&<Button className="ticket-button" type="button" onClick={()=>{setDone(false);setGuests(approved-total);setMessage('');}}>Record another arrival</Button>}
+    {done&&<Button className="ticket-button" type="button" onClick={()=>{setDone(false);setGuests(left);setInvalid(false);setMessage('');}}>Record another arrival</Button>}
   </form>;
 }

@@ -32,6 +32,10 @@ function field() {
   return screen.getByLabelText<HTMLInputElement>("People arriving now")
 }
 
+function formStatus() {
+  return document.querySelector<HTMLParagraphElement>('p[role="status"]')!
+}
+
 function submitButton() {
   return screen.getByRole("button", { name: /Check in household|Retry this arrival|Saving…/ })
 }
@@ -68,32 +72,67 @@ test("sends the exact request, with guests as a number", async () => {
   expect(typeof sent.guests).toBe("number")
 })
 
-test("the count cannot go above the approved number still to arrive", async () => {
+test("the step buttons stop at 1 and at the number still to arrive", async () => {
+  const user = userEvent.setup()
+  renderForm(1, 4)
+  const more = screen.getByRole<HTMLButtonElement>("button", { name: "More people" })
+  const fewer = screen.getByRole<HTMLButtonElement>("button", { name: "Fewer people" })
+  expect(more.disabled).toBe(true)
+  expect(fewer.disabled).toBe(false)
+  await user.clear(field())
+  await user.type(field(), "1")
+  await user.tab()
+  expect(field().value).toBe("1")
+  expect(fewer.disabled).toBe(true)
+  expect(more.disabled).toBe(false)
+})
+
+const RANGE_ERROR = "Enter a number from 1 to 3."
+
+test("a typed 22 with 3 left makes no call and shows the error", async () => {
+  const user = userEvent.setup()
+  renderForm(1, 4)
+  await user.clear(field())
+  await user.type(field(), "22{Enter}")
+  expect(field().value).toBe("22")
+  expect(checkIn).not.toHaveBeenCalled()
+  const error = await screen.findByText(RANGE_ERROR)
+  expect(field().getAttribute("aria-invalid")).toBe("true")
+  expect(field().getAttribute("aria-describedby")).toContain(error.id)
+})
+
+test("a typed 0 or an empty count makes no call and shows the error", async () => {
+  const user = userEvent.setup()
+  renderForm(1, 4)
+  await user.clear(field())
+  await user.type(field(), "0")
+  await user.click(submitButton())
+  expect(field().value).toBe("0")
+  expect(checkIn).not.toHaveBeenCalled()
+  expect(screen.getByText(RANGE_ERROR)).toBeTruthy()
+
+  await user.clear(field())
+  await user.click(submitButton())
+  expect(checkIn).not.toHaveBeenCalled()
+  expect(screen.getByText(RANGE_ERROR)).toBeTruthy()
+})
+
+test("a valid count after the error submits that count", async () => {
   const user = userEvent.setup()
   checkIn.mockResolvedValue({ outcome: "saved" })
   renderForm(1, 4)
-  const control = field()
-  const more = screen.getByRole("button", { name: "More people" })
-  expect(more.hasAttribute("data-at-bound")).toBe(true)
-  expect((more as HTMLButtonElement).disabled).toBe(true)
-
-  await user.clear(control)
-  await user.type(control, "9")
-  await user.tab()
-  expect(control.value).toBe("3")
-
-  await user.click(submitButton())
-  expect(checkIn.mock.calls[0][0].guests).toBe(3)
-})
-
-test("Enter after a count above the limit sends the limit", async () => {
-  const user = userEvent.setup()
-  checkIn.mockResolvedValue({ outcome: "saved" })
-  renderForm(2, 4)
   await user.clear(field())
-  await user.type(field(), "7{Enter}")
-  await waitFor(() => expect(checkIn).toHaveBeenCalledTimes(1))
+  await user.type(field(), "22")
+  await user.click(submitButton())
+  expect(screen.getByText(RANGE_ERROR)).toBeTruthy()
+
+  await user.clear(field())
+  await user.type(field(), "2")
+  expect(screen.queryByText(RANGE_ERROR)).toBeNull()
+  await user.click(submitButton())
+  expect(checkIn).toHaveBeenCalledTimes(1)
   expect(checkIn.mock.calls[0][0].guests).toBe(2)
+  expect(await screen.findByText("Arrival saved for 2 people. CRM delivery is queued.")).toBeTruthy()
 })
 
 test("a retry after 'unavailable' sends the same request and locks the count", async () => {
@@ -150,7 +189,7 @@ test("the button says Saving… while the request runs and ignores a second pres
   expect(checkIn).toHaveBeenCalledTimes(1)
 
   finish({ outcome: "saved" })
-  expect(await screen.findByText("Arrival saved. CRM delivery is queued.")).toBeTruthy()
+  expect(await screen.findByText("Arrival saved for 2 people. CRM delivery is queued.")).toBeTruthy()
 })
 
 test("offline makes no call and says so", async () => {
@@ -160,7 +199,7 @@ test("offline makes no call and says so", async () => {
 
   await user.click(submitButton())
   expect(checkIn).not.toHaveBeenCalled()
-  expect(screen.getByRole("status").textContent).toBe(
+  expect(formStatus().textContent).toBe(
     "You are offline. No check-in was submitted. Use the staff backup roster."
   )
 })
@@ -171,8 +210,8 @@ test("'saved' shows the message and Record another arrival", async () => {
   renderForm(1, 4)
 
   await user.click(submitButton())
-  const status = screen.getByRole("status")
-  await waitFor(() => expect(status.textContent).toBe("Arrival saved. CRM delivery is queued."))
+  const status = formStatus()
+  await waitFor(() => expect(status.textContent).toBe("Arrival saved for 3 people. CRM delivery is queued."))
   expect(status.getAttribute("aria-live")).toBe("polite")
   expect(refresh).toHaveBeenCalledTimes(1)
   expect(field().disabled).toBe(true)
@@ -186,7 +225,7 @@ test("'saved' shows the message and Record another arrival", async () => {
 
 test("a household with everyone arrived shows a status and no form", () => {
   renderForm(4, 4)
-  expect(screen.getByRole("status").textContent).toBe("All 4 household members are checked in.")
+  expect(formStatus().textContent).toBe("All 4 household members are checked in.")
   expect(screen.queryByRole("button")).toBeNull()
 })
 
@@ -194,7 +233,10 @@ test("the form has no bare input or inline style", () => {
   renderForm(1, 4)
   expect(document.querySelector('[data-slot="number-input-control"]')).toBe(field())
   expect(submitButton().getAttribute("data-slot")).toBe("button")
-  expect(document.querySelectorAll("[style]:not([data-slot^='number-input-'])")).toHaveLength(0)
+  const styled = [...document.querySelectorAll("form [style]")].filter(
+    (el) => !el.getAttribute("data-slot")?.startsWith("number-input-")
+  )
+  expect(styled).toHaveLength(0)
 })
 
 test("an agent can set the count and check the household in", async () => {
