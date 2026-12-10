@@ -81,7 +81,7 @@ test("the unauthorized query shows its message in the alert", () => {
   params = new URLSearchParams({ error: "unauthorized" })
   render(<LoginPage />)
   expect(screen.getByRole("alert").textContent).toBe(
-    "That account isn’t authorized to access the admin."
+    "This account does not have admin access."
   )
 })
 
@@ -100,6 +100,32 @@ test("the button is busy while the request runs and a second submit sends nothin
   expect(signIn).toHaveBeenCalledTimes(1)
   finish({ error: null })
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/admin"))
+})
+
+test("a thrown sign in error shows a short message and the button works again", async () => {
+  signIn.mockRejectedValueOnce(new Error("network down"))
+  const user = userEvent.setup()
+  render(<LoginPage />)
+  await fill(user)
+  await user.click(screen.getByRole("button", { name: "Sign In" }))
+  await waitFor(() =>
+    expect(screen.getByRole("alert").textContent).toBe("Sign-in failed. Try again.")
+  )
+  expect(replace).not.toHaveBeenCalled()
+  const button = screen.getByRole("button", { name: "Sign In" })
+  expect(button.getAttribute("aria-disabled")).toBeNull()
+  signIn.mockResolvedValueOnce({ error: null })
+  await user.click(button)
+  await waitFor(() => expect(replace).toHaveBeenCalledWith("/admin"))
+  expect(signIn).toHaveBeenCalledTimes(2)
+})
+
+test("the empty alert is not a grid item of the form", () => {
+  const { container } = render(<LoginPage />)
+  const alert = screen.getByRole("alert")
+  expect(alert.textContent).toBe("")
+  expect(alert.closest("form")).toBeNull()
+  expect(container.querySelector(".admin-login-card")?.contains(alert)).toBe(true)
 })
 
 test("an agent can find and fill every field", async () => {

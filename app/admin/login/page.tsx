@@ -23,7 +23,7 @@ function LoginForm() {
 
   const initialError =
     searchParams.get('error') === 'unauthorized'
-      ? 'That account isn’t authorized to access the admin.'
+      ? 'This account does not have admin access.'
       : '';
 
   const redirectTo = safeReturnPath(searchParams.get('redirect'));
@@ -41,21 +41,30 @@ function LoginForm() {
     setError('');
     setIsLoading(true);
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    let succeeded = false;
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (signInError) {
-      setError(signInError.message);
-      setIsLoading(false);
-      inFlight.current = false;
-      return;
+      if (signInError) {
+        setError(signInError.message);
+        return;
+      }
+
+      // Full reload so the middleware re-evaluates with the fresh cookie.
+      router.replace(redirectTo);
+      router.refresh();
+      succeeded = true;
+    } catch {
+      setError('Sign-in failed. Try again.');
+    } finally {
+      if (!succeeded) {
+        setIsLoading(false);
+        inFlight.current = false;
+      }
     }
-
-    // Full reload so the middleware re-evaluates with the fresh cookie.
-    router.replace(redirectTo);
-    router.refresh();
   };
 
   return (
@@ -69,10 +78,10 @@ function LoginForm() {
         <div className="admin-login-card">
           <h2>Sign In</h2>
 
+          <p role="alert" className="admin-login-error">
+            {error}
+          </p>
           <form onSubmit={handleSubmit} className="admin-login-form">
-            <p role="alert" className="admin-login-error">
-              {error}
-            </p>
             <Field name="email">
               <FieldLabel>Email address</FieldLabel>
               <Input
