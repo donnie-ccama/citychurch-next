@@ -4353,3 +4353,179 @@ body.themed-transition {
   outline-offset: 2px;
   box-shadow: 0 0 0 7px rgba(0, 0, 0, 0.7);
 }
+
+/* Accordions (ui-sdk accordion): about page lists and summer mission FAQ. */
+.accordion-list {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.accordion-list [data-slot="accordion-item"] {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.accordion-list [data-slot="accordion-header"],
+.faq-accordion [data-slot="accordion-header"] {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.accordion-list [data-slot="accordion-trigger"],
+.faq-accordion [data-slot="accordion-trigger"] {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.accordion-list [data-slot="accordion-trigger"] {
+  padding: 1.25rem 0;
+}
+
+.accordion-list [data-slot="accordion-trigger"]:focus-visible,
+.faq-accordion [data-slot="accordion-trigger"]:focus-visible {
+  outline: 3px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+.accordion-list [data-slot="accordion-number"] {
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--accent);
+  min-width: 2rem;
+  flex-shrink: 0;
+}
+
+.accordion-list [data-slot="accordion-title"] {
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  flex: 1;
+}
+
+.accordion-list [data-slot="accordion-chevron"] {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.25s ease;
+}
+
+.accordion-list [data-slot="accordion-trigger"][aria-expanded="true"] [data-slot="accordion-chevron"] {
+  transform: rotate(180deg);
+}
+
+[data-slot="accordion-panel"] {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+  transition: height 0.3s ease;
+}
+
+[data-slot="accordion-panel"]:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+
+.accordion-list [data-slot="accordion-body"] {
+  padding: 0 0 1.25rem 3rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.accordion-list [data-slot="accordion-body"] p {
+  margin: 0 0 0.75rem;
+}
+
+.accordion-list [data-slot="accordion-body"] p:last-child {
+  margin-bottom: 0;
+}
+
+.accordion-list [data-slot="accordion-body"] ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.accordion-list [data-slot="accordion-body"] li {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.accordion-list [data-slot="accordion-body"] li > span {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.faq-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.faq-accordion [data-slot="accordion-item"] {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.faq-accordion [data-slot="accordion-trigger"] {
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.faq-accordion [data-slot="faq-icon"] {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--bg-muted);
+  color: var(--text-secondary);
+  font-size: 1.125rem;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.faq-accordion [data-slot="faq-icon"]::before {
+  content: '+';
+}
+
+.faq-accordion [data-slot="accordion-trigger"][aria-expanded="true"] [data-slot="faq-icon"] {
+  background-color: var(--accent);
+  color: white;
+}
+
+.faq-accordion [data-slot="accordion-trigger"][aria-expanded="true"] [data-slot="faq-icon"]::before {
+  content: '–';
+}
+
+.faq-accordion [data-slot="accordion-body"] {
+  padding: 0 1.5rem 1.25rem;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="accordion-panel"],
+  .accordion-list [data-slot="accordion-chevron"],
+  .faq-accordion [data-slot="faq-icon"] {
+    transition: none;
+  }
+}

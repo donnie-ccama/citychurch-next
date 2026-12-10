@@ -1,6 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from '@ui-sdk/react/accordion';
 
 type BeliefItem = {
   title: string;
@@ -62,62 +68,21 @@ const beliefs: BeliefItem[] = [
 ];
 
 export default function WhatWeBelieve() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  const toggle = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
-
   return (
-    <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-      {beliefs.map((belief, idx) => {
-        const isOpen = openIndex === idx;
-
-        return (
-          <div
-            key={idx}
-            style={{
-              borderBottom: '1px solid var(--border-color)',
-            }}
-          >
-            <button
-              onClick={() => toggle(idx)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '1rem',
-                padding: '1.25rem 0',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                textAlign: 'left',
-                color: 'var(--text-primary)',
-                fontFamily: "'Inter', system-ui, sans-serif",
-              }}
-            >
-              <span
-                style={{
-                  fontWeight: 700,
-                  fontSize: '1.125rem',
-                  color: 'var(--accent)',
-                  minWidth: '2rem',
-                  flexShrink: 0,
-                }}
-              >
-                {idx + 1}.
-              </span>
-              <span
-                style={{
-                  fontWeight: 600,
-                  fontSize: '1.0625rem',
-                  letterSpacing: '-0.01em',
-                  flex: 1,
-                }}
-              >
-                {belief.title}
-              </span>
+    <Accordion
+      aria-label="What we believe"
+      className="accordion-list"
+      keepMounted
+    >
+      {beliefs.map((belief, idx) => (
+        <AccordionItem key={belief.title} value={`belief-${idx + 1}`}>
+          <AccordionHeader>
+            <AccordionTrigger>
+              <span data-slot="accordion-number">{idx + 1}.</span>
+              <span data-slot="accordion-title">{belief.title}</span>
               <svg
+                aria-hidden="true"
+                data-slot="accordion-chevron"
                 xmlns="http://www.w3.org/2000/svg"
                 width="18"
                 height="18"
@@ -127,82 +92,29 @@ export default function WhatWeBelieve() {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                style={{
-                  flexShrink: 0,
-                  color: 'var(--text-muted)',
-                  transition: 'transform 0.25s ease',
-                  transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                }}
               >
                 <polyline points="6 9 12 15 18 9" />
               </svg>
-            </button>
-
-            <div
-              style={{
-                overflow: 'hidden',
-                maxHeight: isOpen ? '2000px' : '0',
-                transition: 'max-height 0.4s ease, opacity 0.25s ease',
-                opacity: isOpen ? 1 : 0,
-              }}
-            >
-              <div style={{ padding: '0 0 1.25rem 3rem' }}>
-                {belief.type === 'paragraphs' ? (
-                  belief.body.map((para, pIdx) => (
-                    <p
-                      key={pIdx}
-                      style={{
-                        color: 'var(--text-secondary)',
-                        fontSize: '0.9375rem',
-                        lineHeight: 1.7,
-                        margin: 0,
-                        marginBottom: pIdx < belief.body.length - 1 ? '0.75rem' : 0,
-                      }}
-                    >
-                      {para}
-                    </p>
-                  ))
-                ) : (
-                  <ul
-                    style={{
-                      margin: 0,
-                      padding: 0,
-                      listStyle: 'none',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.625rem',
-                    }}
-                  >
-                    {belief.body.map((item, iIdx) => (
-                      <li
-                        key={iIdx}
-                        style={{
-                          display: 'flex',
-                          gap: '0.625rem',
-                          color: 'var(--text-secondary)',
-                          fontSize: '0.9375rem',
-                          lineHeight: 1.7,
-                        }}
-                      >
-                        <span
-                          style={{
-                            color: 'var(--accent)',
-                            flexShrink: 0,
-                            marginTop: '0.1rem',
-                          }}
-                        >
-                          —
-                        </span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+            </AccordionTrigger>
+          </AccordionHeader>
+          <AccordionPanel>
+            <div data-slot="accordion-body">
+              {belief.type === 'paragraphs' ? (
+                belief.body.map((para) => <p key={para}>{para}</p>)
+              ) : (
+                <ul>
+                  {belief.body.map((item) => (
+                    <li key={item}>
+                      <span aria-hidden="true">—</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-          </div>
-        );
-      })}
-    </div>
+          </AccordionPanel>
+        </AccordionItem>
+      ))}
+    </Accordion>
   );
 }
