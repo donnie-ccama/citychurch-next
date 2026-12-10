@@ -3,8 +3,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
+import { Button } from '@ui-sdk/react/button';
+import { Field, FieldError, FieldLabel } from '@ui-sdk/react/field';
+import {
+  PasswordInput,
+  PasswordInputControl,
+  PasswordInputToggle,
+} from '@ui-sdk/react/password-input';
 import { DTK_COPY } from '@/lib/dtk/i18n';
 import { dtkPath, type DtkLang } from '@/lib/dtk/pages';
+import DtkEyeIcon from '@/components/DtkEyeIcon';
+import '@/app/discipleship/dtk.css';
 
 // Invite links arrive with tokens in the URL hash (#access_token=...).
 // Password-reset links arrive with ?code=... . The default browser client
@@ -16,16 +25,6 @@ function createClient() {
     { isSingleton: false, auth: { detectSessionInUrl: false } }
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '0.625rem 0.75rem',
-  border: '1px solid var(--border-color)',
-  borderRadius: '6px',
-  backgroundColor: 'var(--bg-card)',
-  color: 'var(--text-primary)',
-  font: 'inherit',
-};
 
 export default function DtkSetPasswordForm({ lang }: { lang: DtkLang }) {
   const copy = DTK_COPY[lang];
@@ -87,23 +86,33 @@ export default function DtkSetPasswordForm({ lang }: { lang: DtkLang }) {
   }
 
   return (
-    <div lang={lang} style={{ maxWidth: '24rem', margin: '0 auto', padding: '3rem 1.5rem', color: 'var(--text-primary)' }}>
-      <h1 style={{ fontSize: '1.75rem', marginBottom: '1.5rem' }}>{copy.setTitle}</h1>
+    <div lang={lang} className="dtk-auth">
+      <h1>{copy.setTitle}</h1>
       {!ready && !error && <p>{copy.setChecking}</p>}
-      {error && <p role="alert" style={{ color: '#b3261e' }}>{error}</p>}
+      <p role="alert" className="dtk-form-error">
+        {error}
+      </p>
       {ready && (
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1rem' }}>
-          <label style={{ display: 'grid', gap: '0.375rem' }}>
-            {copy.setNewPassword}
-            <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" style={inputStyle} />
-          </label>
-          <button
-            type="submit"
-            disabled={isLoading}
-            style={{ padding: '0.75rem', border: 'none', borderRadius: '6px', backgroundColor: 'var(--accent)', color: 'white', fontWeight: 600, cursor: isLoading ? 'wait' : 'pointer' }}
-          >
+        <form onSubmit={handleSubmit} className="dtk-form">
+          <Field name="password">
+            <FieldLabel>{copy.setNewPassword}</FieldLabel>
+            <PasswordInput
+              required
+              autoComplete="new-password"
+              value={password}
+              onValueChange={setPassword}
+            >
+              <PasswordInputControl minLength={8} />
+              <PasswordInputToggle aria-label={copy.showPassword}>
+                <DtkEyeIcon />
+              </PasswordInputToggle>
+            </PasswordInput>
+            <FieldError match="valueMissing">{copy.errPassword}</FieldError>
+            <FieldError match="tooShort">{copy.setTooShort}</FieldError>
+          </Field>
+          <Button type="submit" data-variant="solid" disabled={isLoading}>
             {isLoading ? copy.setSaving : copy.setSave}
-          </button>
+          </Button>
         </form>
       )}
     </div>

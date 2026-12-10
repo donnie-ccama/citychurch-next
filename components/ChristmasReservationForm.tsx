@@ -1,12 +1,31 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Button } from '@ui-sdk/react/button';
+import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from '@ui-sdk/react/field';
+import { Input } from '@ui-sdk/react/input';
+import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectTrigger,
+  SelectValue,
+} from '@ui-sdk/react/select';
+import { Textarea } from '@ui-sdk/react/textarea';
 import {
   type ChristmasBanquet,
   formatBanquetDate,
   formatPartySchedule,
   seatsAvailable,
 } from '@/lib/christmas';
+import { readError } from '@/lib/form-error';
+
+const FALLBACK_ERROR =
+  'We could not save your reservation. Call (806) 371-0089 or email info@citykid.me.';
+const ATTENDANCE_ERROR =
+  'Answer the question "Do you regularly attend a church?" before you reserve your place.';
 
 interface ChristmasReservationFormProps {
   banquets: ChristmasBanquet[];
@@ -33,6 +52,16 @@ interface FullParty {
 
 type SubmitAction = 'form' | 'alternative' | 'waitlist';
 
+const guestOptions = Array.from({ length: 8 }, (_, index) => index + 1).map((count) => ({
+  value: String(count),
+  label: `${count} ${count === 1 ? 'guest' : 'guests'}`,
+}));
+
+const attendanceOptions = [
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
+];
+
 const cardStyle: React.CSSProperties = {
   padding: 'clamp(1.5rem, 5vw, 2.5rem)',
   backgroundColor: 'var(--bg-card)',
@@ -57,57 +86,6 @@ const headingStyle: React.CSSProperties = {
   marginBottom: '0.875rem',
 };
 
-const errorStyle: React.CSSProperties = {
-  marginTop: '1.5rem',
-  padding: '0.875rem 1rem',
-  border: '1px solid rgba(220, 38, 38, 0.35)',
-  borderRadius: '8px',
-  backgroundColor: 'rgba(239, 68, 68, 0.08)',
-  color: '#b91c1c',
-  fontSize: '0.9rem',
-  lineHeight: 1.5,
-};
-
-const primaryButtonStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '1rem 1.25rem',
-  backgroundColor: 'var(--accent)',
-  color: 'white',
-  fontSize: '1rem',
-  fontWeight: 700,
-  border: 0,
-  borderRadius: '8px',
-  cursor: 'pointer',
-  fontFamily: "'Inter', system-ui, sans-serif",
-};
-
-const secondaryButtonStyle: React.CSSProperties = {
-  ...primaryButtonStyle,
-  backgroundColor: 'transparent',
-  color: 'var(--accent)',
-  border: '2px solid var(--accent)',
-};
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '0.875rem 1rem',
-  fontSize: '1rem',
-  border: '1px solid var(--border-color)',
-  borderRadius: '8px',
-  backgroundColor: 'var(--bg-card)',
-  color: 'var(--text-primary)',
-  fontFamily: "'Inter', system-ui, sans-serif",
-  boxSizing: 'border-box',
-};
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: '0.875rem',
-  fontWeight: 650,
-  marginBottom: '0.5rem',
-  color: 'var(--text-primary)',
-};
-
 const LOW_SEAT_THRESHOLD = 20;
 
 function availabilityLabel(banquet: ChristmasBanquet): string {
@@ -115,6 +93,22 @@ function availabilityLabel(banquet: ChristmasBanquet): string {
   if (available === 0) return 'Full';
   if (available <= LOW_SEAT_THRESHOLD) return `Only ${available} ${available === 1 ? 'seat' : 'seats'} left`;
   return 'Seats available';
+}
+
+function Chevron() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
 }
 
 export default function ChristmasReservationForm({
@@ -147,6 +141,7 @@ export default function ChristmasReservationForm({
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [previewConfirmation, setPreviewConfirmation] = useState(false);
   const fullHeadingRef = useRef<HTMLHeadingElement>(null);
+  const partyLegendId = useId();
 
   const selectedBanquet = banquets.find((banquet) => banquet.id === selectedBanquetId);
 
@@ -154,10 +149,7 @@ export default function ChristmasReservationForm({
     if (step === 'full') fullHeadingRef.current?.focus();
   }, [step, fullParty]);
 
-  const handleChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = event.target;
+  const setField = (name: keyof typeof formData) => (value: string) => {
     setFormData((current) => ({ ...current, [name]: value }));
   };
 
@@ -191,10 +183,9 @@ export default function ChristmasReservationForm({
         }),
       });
 
-      const result = await response.json();
-
       if (!response.ok) {
-        if (result.code === 'BANQUET_FULL') {
+        const result = await response.clone().json().catch(() => null);
+        if (result?.code === 'BANQUET_FULL') {
           if (Array.isArray(result.banquets)) {
             setBanquets((current) =>
               current.map((banquet) => {
@@ -212,23 +203,24 @@ export default function ChristmasReservationForm({
           setPendingAction(null);
           return;
         }
-        setError(result.error ?? 'Something went wrong. Please try again.');
+        setError(await readError(response, FALLBACK_ERROR));
         setStatus('idle');
         setPendingAction(null);
         return;
       }
 
+      const result = await response.json();
       if (result.reservation) {
         setConfirmation(result.reservation as Confirmation);
         setPreviewConfirmation(result.preview === true);
         setStatus('success');
       } else {
-        setError('Please try again or contact Citychurch for help.');
+        setError(FALLBACK_ERROR);
         setStatus('idle');
       }
       setPendingAction(null);
     } catch {
-      setError('We could not reach the registration service. Please try again.');
+      setError(FALLBACK_ERROR);
       setStatus('idle');
       setPendingAction(null);
     }
@@ -236,6 +228,10 @@ export default function ChristmasReservationForm({
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!formData.attendsChurchRegularly) {
+      setError(ATTENDANCE_ERROR);
+      return;
+    }
     void submitReservation('form', selectedBanquetId, false);
   };
 
@@ -340,7 +336,7 @@ export default function ChristmasReservationForm({
     const loading = status === 'loading';
 
     return (
-      <div style={cardStyle} aria-busy={loading}>
+      <div className="christmas-full" style={cardStyle} aria-busy={loading}>
         <p style={eyebrowStyle}>Party full</p>
         <h2 ref={fullHeadingRef} tabIndex={-1} style={{ ...headingStyle, outline: 'none' }}>
           The {fullDate} party is full
@@ -351,76 +347,50 @@ export default function ChristmasReservationForm({
             : 'The other party cannot seat your family either. You can join the one waitlist shared by both parties with the same information.'}
         </p>
 
-        {error && (
-          <div role="alert" style={{ ...errorStyle, marginTop: 0, marginBottom: '1.25rem' }}>
-            {error}
-          </div>
-        )}
+        <p role="alert" className="christmas-form-error">
+          {error}
+        </p>
 
-        <div style={{ display: 'grid', gap: '0.75rem' }}>
+        <div className="christmas-form-actions">
           {alternativeDate && (
-            <button
+            <Button
               type="button"
+              data-variant="solid"
               onClick={handleRegisterAlternative}
               disabled={loading}
-              style={{
-                ...primaryButtonStyle,
-                cursor: loading ? 'wait' : 'pointer',
-                opacity: loading ? 0.72 : 1,
-              }}
             >
               {loading && pendingAction === 'alternative'
                 ? 'Saving your reservation…'
                 : `Register for ${alternativeDate}`}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
+            data-variant={alternativeDate ? undefined : 'solid'}
             onClick={handleJoinWaitlist}
             disabled={loading}
-            style={{
-              ...(alternativeDate ? secondaryButtonStyle : primaryButtonStyle),
-              cursor: loading ? 'wait' : 'pointer',
-              opacity: loading ? 0.72 : 1,
-            }}
           >
             {loading && pendingAction === 'waitlist'
               ? 'Adding you to the waitlist…'
               : 'Add me to the waitlist'}
-          </button>
+          </Button>
         </div>
 
-        <p style={{ marginTop: '1.25rem', textAlign: 'center' }}>
-          <button
-            type="button"
-            onClick={handleGoBack}
-            disabled={loading}
-            style={{
-              background: 'none',
-              border: 0,
-              padding: 0,
-              color: 'var(--accent)',
-              fontSize: '0.875rem',
-              fontWeight: 700,
-              textDecoration: 'underline',
-              cursor: loading ? 'wait' : 'pointer',
-              fontFamily: "'Inter', system-ui, sans-serif",
-            }}
-          >
+        <p className="christmas-form-back">
+          <Button type="button" onClick={handleGoBack} disabled={loading}>
             Go back
-          </button>
+          </Button>
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} className="christmas-form">
       {usingPreviewData && process.env.NODE_ENV === 'development' && (
         <div
           style={{
             padding: '0.875rem 1rem',
-            marginBottom: '1.5rem',
             borderRadius: '8px',
             backgroundColor: 'rgba(234, 179, 8, 0.12)',
             border: '1px solid rgba(202, 138, 4, 0.35)',
@@ -432,258 +402,213 @@ export default function ChristmasReservationForm({
         </div>
       )}
 
-      <fieldset style={{ border: 0, padding: 0, margin: '0 0 2.25rem' }}>
-        <legend
-          style={{
-            fontSize: '1.15rem',
-            fontWeight: 750,
-            letterSpacing: '-0.02em',
-            marginBottom: '1rem',
-          }}
+      <FieldSet className="christmas-party-set">
+        <FieldLegend id={partyLegendId}>Choose your party</FieldLegend>
+        <RadioGroup
+          className="christmas-banquet-grid"
+          aria-labelledby={partyLegendId}
+          value={selectedBanquetId || null}
+          onValueChange={(value) => setSelectedBanquetId(value ?? '')}
         >
-          Choose your party
-        </legend>
-        <div className="christmas-banquet-grid">
           {banquets.map((banquet) => {
             const available = seatsAvailable(banquet);
             const isFull = available === 0;
-            const selected = banquet.id === selectedBanquetId;
-            const disabled = isFull;
 
             return (
-              <label
-                key={banquet.id}
-                style={{
-                  display: 'block',
-                  border: `2px solid ${selected ? 'var(--accent)' : 'var(--border-color)'}`,
-                  borderRadius: '12px',
-                  padding: '1.25rem',
-                  backgroundColor: selected ? 'color-mix(in oklch, var(--accent) 7%, var(--bg-card))' : 'var(--bg-card)',
-                  cursor: disabled ? 'not-allowed' : 'pointer',
-                  opacity: disabled ? 0.58 : 1,
-                  transition: 'border-color 0.2s ease, transform 0.2s ease',
-                }}
-              >
-                <input
-                  type="radio"
-                  name="banquet"
-                  value={banquet.id}
-                  checked={selected}
-                  disabled={disabled}
-                  onChange={() => {
-                    setSelectedBanquetId(banquet.id);
-                    setError('');
-                  }}
-                  style={{ accentColor: 'var(--accent)', marginRight: '0.625rem' }}
-                />
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                  Party {banquet.display_order}
+              <label key={banquet.id} className="christmas-party-card">
+                <span className="christmas-party-card-top">
+                  <Radio value={banquet.id} disabled={isFull}>
+                    <RadioIndicator />
+                  </Radio>
+                  <span className="christmas-party-card-order">Party {banquet.display_order}</span>
                 </span>
-                <p style={{ margin: '0.65rem 0 0.5rem', fontSize: '1.2rem', fontWeight: 780, color: 'var(--text-primary)', letterSpacing: '-0.025em' }}>
+                <span className="christmas-party-card-date">
                   {formatBanquetDate(banquet.event_date, false)}
-                </p>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: 1.65 }}>
+                </span>
+                <span className="christmas-party-card-schedule">
                   {formatPartySchedule(banquet.doors_open, banquet.dinner_at)}
-                </p>
-                <p
-                  style={{
-                    marginTop: '0.9rem',
-                    color: isFull ? 'var(--text-muted)' : available <= LOW_SEAT_THRESHOLD ? '#b45309' : 'var(--accent)',
-                    fontSize: '0.8125rem',
-                    fontWeight: 750,
-                  }}
+                </span>
+                <span
+                  className="christmas-party-card-seats"
+                  data-seats={isFull ? 'full' : available <= LOW_SEAT_THRESHOLD ? 'low' : 'open'}
                 >
                   {availabilityLabel(banquet)}
-                </p>
+                </span>
               </label>
             );
           })}
-        </div>
-      </fieldset>
+        </RadioGroup>
+      </FieldSet>
 
       <div className="christmas-form-grid">
-        <div>
-          <label htmlFor="christmas-contact-name" style={labelStyle}>Parent or guardian name</label>
-          <input
-            id="christmas-contact-name"
-            name="contactName"
-            type="text"
-            autoComplete="name"
+        <Field name="contactName">
+          <FieldLabel>Parent or guardian name</FieldLabel>
+          <Input
             required
+            autoComplete="name"
             value={formData.contactName}
-            onChange={handleChange}
-            style={inputStyle}
+            onValueChange={setField('contactName')}
           />
-        </div>
-        <div>
-          <label htmlFor="christmas-guests" style={labelStyle}>Number of guests</label>
-          <select
-            id="christmas-guests"
-            name="guestCount"
+          <FieldError match="valueMissing">Enter your name.</FieldError>
+        </Field>
+        <Field name="guestCount">
+          <FieldLabel>Number of guests</FieldLabel>
+          <Select
+            items={guestOptions}
             required
             value={formData.guestCount}
-            onChange={handleChange}
-            style={inputStyle}
+            onValueChange={(value) => setField('guestCount')(String(value ?? '1'))}
           >
-            {Array.from({ length: 8 }, (_, index) => index + 1).map((count) => (
-              <option key={count} value={count}>{count} {count === 1 ? 'guest' : 'guests'}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="christmas-email" style={labelStyle}>Email</label>
-          <input
-            id="christmas-email"
-            name="email"
+            <SelectTrigger>
+              <SelectValue />
+              <Chevron />
+            </SelectTrigger>
+            <SelectContent>
+              {guestOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                  <SelectItemIndicator>&#10003;</SelectItemIndicator>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field name="email">
+          <FieldLabel>Email</FieldLabel>
+          <Input
             type="email"
+            required
             autoComplete="email"
-            required
             value={formData.email}
-            onChange={handleChange}
-            style={inputStyle}
+            onValueChange={setField('email')}
           />
-        </div>
-        <div>
-          <label htmlFor="christmas-phone" style={labelStyle}>Mobile phone</label>
-          <input
-            id="christmas-phone"
-            name="phone"
+          <FieldError match="valueMissing">Enter your email address.</FieldError>
+          <FieldError match="typeMismatch">
+            Enter an email address like name@example.com.
+          </FieldError>
+        </Field>
+        <Field name="phone">
+          <FieldLabel>Mobile phone</FieldLabel>
+          <Input
             type="tel"
-            autoComplete="tel"
             required
-            value={formData.phone}
-            onChange={handleChange}
+            autoComplete="tel"
             placeholder="(806) 555-0123"
-            style={inputStyle}
+            value={formData.phone}
+            onValueChange={setField('phone')}
           />
-        </div>
+          <FieldError match="valueMissing">Enter your mobile phone number.</FieldError>
+        </Field>
       </div>
 
-      <div className="christmas-form-grid" style={{ marginTop: '1.5rem' }}>
-        <div>
-          <label htmlFor="christmas-church-attendance" style={labelStyle}>
-            Do you regularly attend a church?
-          </label>
-          <select
-            id="christmas-church-attendance"
-            name="attendsChurchRegularly"
+      <div className="christmas-form-grid">
+        <Field name="attendsChurchRegularly">
+          <FieldLabel>Do you regularly attend a church?</FieldLabel>
+          <Select
+            items={attendanceOptions}
             required
-            value={formData.attendsChurchRegularly}
-            onChange={(event) => {
-              const value = event.target.value;
+            placeholder="Select yes or no"
+            value={formData.attendsChurchRegularly || null}
+            onValueChange={(value) => {
+              const next = value ? String(value) : '';
               setFormData((current) => ({
                 ...current,
-                attendsChurchRegularly: value,
-                churchName: value === 'yes' ? current.churchName : '',
+                attendsChurchRegularly: next,
+                churchName: next === 'yes' ? current.churchName : '',
               }));
             }}
-            style={inputStyle}
           >
-            <option value="" disabled>Select yes or no</option>
-            <option value="yes">Yes</option>
-            <option value="no">No</option>
-          </select>
-        </div>
+            <SelectTrigger>
+              <SelectValue />
+              <Chevron />
+            </SelectTrigger>
+            <SelectContent>
+              {attendanceOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                  <SelectItemIndicator>&#10003;</SelectItemIndicator>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <FieldError match="valueMissing">Choose yes or no.</FieldError>
+        </Field>
 
         {formData.attendsChurchRegularly === 'yes' && (
-          <div>
-            <label htmlFor="christmas-church-name" style={labelStyle}>
-              Church name <span style={{ color: 'var(--text-muted)', fontWeight: 450 }}>(optional)</span>
-            </label>
-            <input
-              id="christmas-church-name"
-              name="churchName"
-              type="text"
+          <Field name="churchName">
+            <FieldLabel>
+              Church name <span className="christmas-form-optional">(optional)</span>
+            </FieldLabel>
+            <Input
               autoComplete="organization"
               maxLength={160}
-              value={formData.churchName}
-              onChange={handleChange}
               placeholder="Name of the church you attend"
-              style={inputStyle}
+              value={formData.churchName}
+              onValueChange={setField('churchName')}
             />
-          </div>
+          </Field>
         )}
       </div>
 
-      <div style={{ marginTop: '1.5rem' }}>
-        <label htmlFor="christmas-dietary" style={labelStyle}>
-          Dietary needs <span style={{ color: 'var(--text-muted)', fontWeight: 450 }}>(optional)</span>
-        </label>
-        <input
-          id="christmas-dietary"
-          name="dietaryNotes"
-          type="text"
-          value={formData.dietaryNotes}
-          onChange={handleChange}
+      <Field name="dietaryNotes">
+        <FieldLabel>
+          Dietary needs <span className="christmas-form-optional">(optional)</span>
+        </FieldLabel>
+        <Input
           placeholder="Food allergies or dietary needs"
-          style={inputStyle}
+          value={formData.dietaryNotes}
+          onValueChange={setField('dietaryNotes')}
         />
-      </div>
+      </Field>
 
-      <div style={{ marginTop: '1.5rem' }}>
-        <label htmlFor="christmas-accessibility" style={labelStyle}>
-          Accessibility needs <span style={{ color: 'var(--text-muted)', fontWeight: 450 }}>(optional)</span>
-        </label>
-        <input
-          id="christmas-accessibility"
-          name="accessibilityNotes"
-          type="text"
-          value={formData.accessibilityNotes}
-          onChange={handleChange}
+      <Field name="accessibilityNotes">
+        <FieldLabel>
+          Accessibility needs <span className="christmas-form-optional">(optional)</span>
+        </FieldLabel>
+        <Input
           placeholder="Wheelchair access, seating assistance, or other needs"
-          style={inputStyle}
+          value={formData.accessibilityNotes}
+          onValueChange={setField('accessibilityNotes')}
         />
-      </div>
+      </Field>
 
-      <div style={{ marginTop: '1.5rem' }}>
-        <label htmlFor="christmas-comments" style={labelStyle}>
-          Anything else we should know? <span style={{ color: 'var(--text-muted)', fontWeight: 450 }}>(optional)</span>
-        </label>
-        <textarea
-          id="christmas-comments"
-          name="comments"
+      <Field name="comments">
+        <FieldLabel>
+          Anything else we should know? <span className="christmas-form-optional">(optional)</span>
+        </FieldLabel>
+        <Textarea
           rows={3}
           value={formData.comments}
-          onChange={handleChange}
-          style={{ ...inputStyle, resize: 'vertical' }}
+          onValueChange={setField('comments')}
         />
-      </div>
+      </Field>
 
-      <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }}>
-        <label htmlFor="christmas-website">Website</label>
+      {/* Honeypot: people do not see this input. Bots often fill it. */}
+      <div aria-hidden="true" className="christmas-form-trap">
         <input
-          id="christmas-website"
           name="website"
           type="text"
           tabIndex={-1}
           autoComplete="off"
           value={formData.website}
-          onChange={handleChange}
+          onChange={(event) => setField('website')(event.target.value)}
         />
       </div>
 
-      {error && (
-        <div role="alert" style={errorStyle}>
-          {error}
-        </div>
-      )}
-
-      <button
-        type="submit"
-        disabled={status === 'loading' || !selectedBanquet}
-        style={{
-          ...primaryButtonStyle,
-          marginTop: '1.75rem',
-          cursor: status === 'loading' ? 'wait' : 'pointer',
-          opacity: status === 'loading' ? 0.72 : 1,
-        }}
-      >
-        {status === 'loading' ? 'Saving your reservation…' : 'Reserve your place.'}
-      </button>
-
-      <p style={{ marginTop: '0.45rem', color: 'var(--text-muted)', fontSize: '0.75rem', lineHeight: 1.5, textAlign: 'center' }}>
-        {location}
+      <p role="alert" className="christmas-form-error">
+        {error}
       </p>
+
+      <div className="christmas-form-submit">
+        <Button
+          type="submit"
+          data-variant="solid"
+          disabled={status === 'loading' || !selectedBanquet}
+        >
+          {status === 'loading' ? 'Saving your reservation…' : 'Reserve your place.'}
+        </Button>
+        <p className="christmas-form-location">{location}</p>
+      </div>
     </form>
   );
 }

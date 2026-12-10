@@ -1,6 +1,27 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@ui-sdk/react/button';
+import { Field, FieldError, FieldLabel } from '@ui-sdk/react/field';
+import { Input } from '@ui-sdk/react/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectTrigger,
+  SelectValue,
+} from '@ui-sdk/react/select';
+import { Textarea } from '@ui-sdk/react/textarea';
+import { readError } from '@/lib/form-error';
+
+const FALLBACK_ERROR =
+  'We could not send your form. Call (806) 371-0089 or email info@citykid.me.';
+
+const peopleOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({
+  value: String(n),
+  label: `${n} ${n === 1 ? 'person' : 'people'}`,
+}));
 
 interface EventRegistrationFormProps {
   eventSlug: string;
@@ -11,26 +32,20 @@ export default function EventRegistrationForm({
   eventSlug,
   eventTitle,
 }: EventRegistrationFormProps) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    numPeople: '1',
-    comments: '',
-  });
-
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [numPeople, setNumPeople] = useState('1');
+  const [comments, setComments] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatus('loading');
+    setLoading(true);
+    setError('');
+    setSuccess(false);
 
     try {
       const res = await fetch('/api/register', {
@@ -39,241 +54,135 @@ export default function EventRegistrationForm({
         body: JSON.stringify({
           eventSlug,
           eventTitle,
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          numPeople: parseInt(formData.numPeople, 10),
-          comments: formData.comments,
+          name,
+          email,
+          phone,
+          numPeople: parseInt(numPeople, 10),
+          comments,
         }),
       });
 
       if (res.ok) {
-        setStatus('success');
-        setFormData({ name: '', email: '', phone: '', numPeople: '1', comments: '' });
+        setSuccess(true);
+        setName('');
+        setEmail('');
+        setPhone('');
+        setNumPeople('1');
+        setComments('');
       } else {
-        setStatus('error');
-        setTimeout(() => setStatus('idle'), 4000);
+        setError(await readError(res, FALLBACK_ERROR));
       }
     } catch {
-      setStatus('error');
-      setTimeout(() => setStatus('idle'), 4000);
+      setError(FALLBACK_ERROR);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '0.875rem',
-    fontSize: '1rem',
-    border: '1px solid var(--border-color)',
-    borderRadius: '8px',
-    backgroundColor: 'var(--bg-card)',
-    color: 'var(--text-primary)',
-    fontFamily: "'Inter', system-ui, sans-serif",
-    boxSizing: 'border-box',
-    transition: 'border-color 0.2s ease',
-  };
-
-  const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontSize: '0.875rem',
-    fontWeight: 600,
-    marginBottom: '0.5rem',
-    color: 'var(--text-primary)',
-  };
-
-  const handleFocus = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    e.currentTarget.style.borderColor = 'var(--accent)';
-  };
-
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    e.currentTarget.style.borderColor = 'var(--border-color)';
-  };
-
-  if (status === 'success') {
-    return (
-      <div
-        style={{
-          padding: '2rem',
-          backgroundColor: 'rgba(34, 197, 94, 0.1)',
-          border: '1px solid rgba(34, 197, 94, 0.3)',
-          borderRadius: '8px',
-          textAlign: 'center',
-        }}
-      >
-        <p style={{ fontWeight: 700, fontSize: '1.125rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-          You&apos;re registered!
-        </p>
-        <p style={{ fontSize: '0.9375rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          We&apos;re looking forward to seeing you at {eventTitle}. We&apos;ll be in touch soon.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <form onSubmit={handleSubmit} className="reveal">
-      {/* NAME */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <label htmlFor={`reg-name-${eventSlug}`} style={labelStyle}>
-          Name
-        </label>
-        <input
-          type="text"
-          id={`reg-name-${eventSlug}`}
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
+    <form onSubmit={handleSubmit} className="event-form reveal">
+      <Field name="name">
+        <FieldLabel>Name</FieldLabel>
+        <Input
           required
+          autoComplete="name"
           placeholder="Your name"
-          style={inputStyle}
+          value={name}
+          onValueChange={setName}
         />
-      </div>
+        <FieldError match="valueMissing">Enter your name.</FieldError>
+      </Field>
 
-      {/* EMAIL */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <label htmlFor={`reg-email-${eventSlug}`} style={labelStyle}>
-          Email
-        </label>
-        <input
+      <Field name="email">
+        <FieldLabel>Email</FieldLabel>
+        <Input
           type="email"
-          id={`reg-email-${eventSlug}`}
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
           required
+          autoComplete="email"
           placeholder="your@email.com"
-          style={inputStyle}
+          value={email}
+          onValueChange={setEmail}
         />
-      </div>
+        <FieldError match="valueMissing">Enter your email address.</FieldError>
+        <FieldError match="typeMismatch">
+          Enter an email address like name@example.com.
+        </FieldError>
+      </Field>
 
-      {/* PHONE */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <label htmlFor={`reg-phone-${eventSlug}`} style={labelStyle}>
-          Phone <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>(optional)</span>
-        </label>
-        <input
+      <Field name="phone">
+        <FieldLabel>
+          Phone <span className="event-form-optional">(optional)</span>
+        </FieldLabel>
+        <Input
           type="tel"
-          id={`reg-phone-${eventSlug}`}
-          name="phone"
-          value={formData.phone}
-          onChange={handleChange}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
+          autoComplete="tel"
           placeholder="(555) 123-4567"
-          style={inputStyle}
+          value={phone}
+          onValueChange={setPhone}
         />
-      </div>
+      </Field>
 
-      {/* NUMBER OF PEOPLE */}
-      <div style={{ marginBottom: '1.5rem' }}>
-        <label htmlFor={`reg-numPeople-${eventSlug}`} style={labelStyle}>
-          Number of People
-        </label>
-        <div style={{ position: 'relative' }}>
-          <select
-            id={`reg-numPeople-${eventSlug}`}
-            name="numPeople"
-            value={formData.numPeople}
-            onChange={handleChange}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            style={{
-              ...inputStyle,
-              appearance: 'none',
-              paddingRight: '2.5rem',
-              cursor: 'pointer',
-            }}
-          >
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? 'person' : 'people'}
-              </option>
+      <Field name="numPeople">
+        <FieldLabel>Number of People</FieldLabel>
+        <Select
+          items={peopleOptions}
+          value={numPeople}
+          onValueChange={(value) => setNumPeople(String(value))}
+        >
+          <SelectTrigger>
+            <SelectValue />
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </SelectTrigger>
+          <SelectContent>
+            {peopleOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+                <SelectItemIndicator>&#10003;</SelectItemIndicator>
+              </SelectItem>
             ))}
-          </select>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{
-              position: 'absolute',
-              right: '0.875rem',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              pointerEvents: 'none',
-              color: 'var(--text-muted)',
-            }}
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </div>
-      </div>
+          </SelectContent>
+        </Select>
+      </Field>
 
-      {/* COMMENTS */}
-      <div style={{ marginBottom: '2rem' }}>
-        <label htmlFor={`reg-comments-${eventSlug}`} style={labelStyle}>
-          Comments <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>(optional)</span>
-        </label>
-        <textarea
-          id={`reg-comments-${eventSlug}`}
-          name="comments"
-          value={formData.comments}
-          onChange={handleChange}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
+      <Field name="comments">
+        <FieldLabel>
+          Comments <span className="event-form-optional">(optional)</span>
+        </FieldLabel>
+        <Textarea
           rows={3}
           placeholder="Anything we should know?"
-          style={{
-            ...inputStyle,
-            resize: 'vertical',
-          }}
+          value={comments}
+          onValueChange={setComments}
         />
-      </div>
+      </Field>
 
-      {/* SUBMIT */}
-      <button
-        type="submit"
-        disabled={status === 'loading'}
-        style={{
-          width: '100%',
-          padding: '1rem',
-          backgroundColor: 'var(--accent)',
-          color: 'white',
-          fontSize: '1rem',
-          fontWeight: 600,
-          border: 'none',
-          borderRadius: '8px',
-          cursor: status === 'loading' ? 'default' : 'pointer',
-          transition: 'all 0.2s ease',
-          opacity: status === 'loading' ? 0.7 : 1,
-          letterSpacing: '-0.01em',
-          fontFamily: "'Inter', system-ui, sans-serif",
-        }}
-        onMouseEnter={(e) => {
-          if (status !== 'loading') e.currentTarget.style.opacity = '0.9';
-        }}
-        onMouseLeave={(e) => {
-          if (status !== 'loading') e.currentTarget.style.opacity = '1';
-        }}
-      >
-        {status === 'loading' ? 'Registering...' : 'Register'}
-      </button>
+      <Button type="submit" data-variant="solid" disabled={loading}>
+        {loading ? 'Registering...' : 'Register'}
+      </Button>
 
-      {/* ERROR */}
-      {status === 'error' && (
-        <p style={{ fontSize: '0.8125rem', color: '#ef4444', marginTop: '0.75rem', textAlign: 'center' }}>
-          Something went wrong. Please try again.
-        </p>
-      )}
+      <p role="alert" className="event-form-error">
+        {error}
+      </p>
+      <p role="status" className="event-form-success">
+        {success && (
+          <>
+            <strong>You&apos;re registered!</strong>
+            <span>
+              We&apos;re looking forward to seeing you at {eventTitle}. We&apos;ll be in touch soon.
+            </span>
+          </>
+        )}
+      </p>
     </form>
   );
 }
