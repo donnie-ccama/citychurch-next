@@ -1922,12 +1922,10 @@ body.themed-transition {
     font-size: 1.375rem !important;
   }
 
-  /* Mute button: smaller on phone */
-  .hero-video button {
-    width: 40px !important;
-    height: 40px !important;
-    bottom: 1rem !important;
-    right: 1rem !important;
+  /* Video controls: closer to the corner on phone */
+  .hero-video-controls {
+    bottom: 1rem;
+    right: 1rem;
   }
 }
 
@@ -2766,9 +2764,48 @@ body.themed-transition {
   }
 }
 
+/* --- Hero video controls (ui-sdk toggle) ---
+   The video is always dark, so the ring is white in both themes. */
+.hero-video-controls {
+  --ui-ring: #fff;
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 3;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.hero-video-controls [data-slot="toggle"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  cursor: pointer;
+}
+
+.hero-video-controls [data-slot="toggle"]:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.hero-video-controls [data-slot="toggle"]:focus-visible {
+  outline: 3px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+.hero-video-controls [data-slot="toggle"][aria-pressed="true"] {
+  background: rgba(0, 0, 0, 0.9);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .christmas-party-hero-video {
-    display: none;
+  .hero-video-hint {
+    animation: none !important;
   }
 }
 

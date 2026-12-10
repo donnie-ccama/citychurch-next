@@ -3,6 +3,19 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Player from '@vimeo/player';
+import { Toggle, ToggleIcon } from '@ui-sdk/react/toggle';
+
+const iconProps = {
+  xmlns: 'http://www.w3.org/2000/svg',
+  width: 20,
+  height: 20,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
 
 interface HeroVideoProps {
   videoId: string;
@@ -13,6 +26,7 @@ export default function HeroVideo({ videoId, children }: HeroVideoProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<Player | null>(null);
   const [isMuted, setIsMuted] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -22,10 +36,15 @@ export default function HeroVideo({ videoId, children }: HeroVideoProps) {
     // Clear any previous content
     container.innerHTML = '';
 
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setIsPaused(reduceMotion);
+
     const player = new Player(container, {
       id: parseInt(videoId),
       width: 1920,
-      autoplay: true,
+      autoplay: !reduceMotion,
       loop: true,
       muted: true,
       controls: false,
@@ -49,7 +68,7 @@ export default function HeroVideo({ videoId, children }: HeroVideoProps) {
         iframe.style.left = '0';
       }
       player.setMuted(true);
-      player.play().catch(() => {});
+      if (!reduceMotion) player.play().catch(() => {});
     });
 
     return () => {
@@ -58,17 +77,26 @@ export default function HeroVideo({ videoId, children }: HeroVideoProps) {
     };
   }, [videoId, pathname]);
 
-  const toggleMute = useCallback(() => {
-    if (!playerRef.current) return;
-    const next = !isMuted;
-    playerRef.current.setMuted(next);
-    setIsMuted(next);
-  }, [isMuted]);
+  const setMuted = useCallback((muted: boolean) => {
+    setIsMuted(muted);
+    playerRef.current?.setMuted(muted).catch(() => {});
+  }, []);
+
+  const togglePause = useCallback((paused: boolean) => {
+    setIsPaused(paused);
+    const player = playerRef.current;
+    if (!player) return;
+    if (paused) {
+      player.pause().catch(() => {});
+    } else {
+      player.play().catch(() => {});
+    }
+  }, []);
 
   return (
     <section
       className="hero-video"
-      onClick={toggleMute}
+      onClick={() => setMuted(!isMuted)}
       style={{
         position: 'relative',
         minHeight: '65vh',
@@ -132,50 +160,51 @@ export default function HeroVideo({ videoId, children }: HeroVideoProps) {
         {children}
       </div>
 
-      {/* Mute/unmute indicator */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleMute();
-        }}
-        aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-        style={{
-          position: 'absolute',
-          bottom: '1.5rem',
-          right: '1.5rem',
-          zIndex: 3,
-          background: 'rgba(255, 255, 255, 0.15)',
-          backdropFilter: 'blur(8px)',
-          border: '1px solid rgba(255, 255, 255, 0.25)',
-          borderRadius: '50%',
-          width: '48px',
-          height: '48px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          cursor: 'pointer',
-          color: '#fff',
-          transition: 'all 0.2s ease',
-        }}
-      >
-        {isMuted ? (
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <line x1="23" y1="9" x2="17" y2="15" />
-            <line x1="17" y1="9" x2="23" y2="15" />
-          </svg>
-        ) : (
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          </svg>
-        )}
-      </button>
+      {/* Video controls */}
+      <div className="hero-video-controls" onClick={(e) => e.stopPropagation()}>
+        <Toggle
+          aria-label="Pause video"
+          pressed={isPaused}
+          onPressedChange={togglePause}
+        >
+          <ToggleIcon>
+            <svg {...iconProps}>
+              {isPaused ? (
+                <polygon points="7 4 19 12 7 20" />
+              ) : (
+                <path d="M8 5v14M16 5v14" />
+              )}
+            </svg>
+          </ToggleIcon>
+        </Toggle>
+        <Toggle
+          aria-label="Mute video"
+          pressed={isMuted}
+          onPressedChange={setMuted}
+        >
+          <ToggleIcon>
+            <svg {...iconProps}>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              {isMuted ? (
+                <>
+                  <line x1="23" y1="9" x2="17" y2="15" />
+                  <line x1="17" y1="9" x2="23" y2="15" />
+                </>
+              ) : (
+                <>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </>
+              )}
+            </svg>
+          </ToggleIcon>
+        </Toggle>
+      </div>
 
       {/* Hint text */}
       {isMuted && (
         <div
+          className="hero-video-hint"
           style={{
             position: 'absolute',
             bottom: '1.5rem',
@@ -183,7 +212,8 @@ export default function HeroVideo({ videoId, children }: HeroVideoProps) {
             transform: 'translateX(-50%)',
             zIndex: 3,
             fontSize: '0.75rem',
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: '#fff',
+            textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)',
             letterSpacing: '0.05em',
             textTransform: 'uppercase',
             animation: 'hintFadeIn 1s ease 2s both',
