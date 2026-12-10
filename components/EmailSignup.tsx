@@ -121,7 +121,7 @@ export default function EmailSignup({
         </p>
       )}
       {isFooter && (
-        <h4
+        <h2
           style={{
             fontWeight: 600,
             fontSize: '0.8125rem',
@@ -132,7 +132,7 @@ export default function EmailSignup({
           }}
         >
           Join Our Email List
-        </h4>
+        </h2>
       )}
 
       <form
