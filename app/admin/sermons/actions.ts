@@ -2,30 +2,13 @@
 
 import { revalidatePath } from 'next/cache';
 import { createSupabaseSSR } from '@/lib/supabase-ssr';
+import { requireAdmin as requireAdminEmail } from '@/lib/dtk/server';
 import { fetchVimeoOEmbed, parseVimeoUrl } from '@/lib/vimeo';
 
-function getAdminEmails(): string[] {
-  const list = process.env.ADMIN_EMAILS ?? process.env.ADMIN_EMAIL ?? '';
-  return list
-    .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-}
-
 async function requireAdmin() {
+  await requireAdminEmail();
   const supabase = await createSupabaseSSR();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    throw new Error('Not authenticated.');
-  }
-  const allowlist = getAdminEmails();
-  const email = (user.email ?? '').toLowerCase();
-  if (allowlist.length > 0 && !allowlist.includes(email)) {
-    throw new Error('Not authorized.');
-  }
-  return { supabase, user };
+  return { supabase };
 }
 
 function slugify(text: string): string {
