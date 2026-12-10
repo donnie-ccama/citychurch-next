@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test \"lib/**/*.test.ts\"",
-    "test:tickets": "node --test tests/christmas-tickets.database.mjs"
+    "test:tickets": "node --test tests/christmas-tickets.database.mjs",
+    "test:rls": "node --test tests/rls-policies.database.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",
