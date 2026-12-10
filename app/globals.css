@@ -64,7 +64,8 @@
   --ui-muted: var(--bg-muted);      --ui-muted-foreground: var(--text-secondary);
   --ui-border: var(--border-color); --ui-input: var(--taupe-500);
   --ui-primary: var(--accent);      --ui-primary-foreground: white;
-  --ui-ring: var(--accent);         --ui-ring-border: var(--accent);
+  /* The ring uses the text color, so focus never looks like an error. */
+  --ui-ring: var(--text-primary);   --ui-ring-border: var(--text-primary);
   --ui-destructive: #b3261e;        --ui-radius: 6px;
   --ui-font-sans: 'Inter', system-ui, sans-serif; --ui-font-size: 1rem;
   /* Site inputs: 1rem text, 1.5 line height, 0.875rem padding, 1px border.
@@ -74,12 +75,12 @@
 }
 /* --taupe-400 is 2.6:1 on a white card, so light mode uses --taupe-500 (4.9:1).
    --accent and #b3261e are below 3:1 on the dark card (--taupe-800).
-   Dark mode uses the light holiday red (6.8:1) for both.
-   Field errors are text, so --ui-destructive also needs 4.5:1. */
+   Dark checked fills use the text color (13.7:1) with --taupe-900 text (16.2:1).
+   Dark errors use the light holiday red (6.8:1). Field errors are text, so 4.5:1 applies. */
 .dark {
   --ui-input: var(--taupe-400);
-  --ui-ring: oklch(78% 0.14 27);
-  --ui-ring-border: oklch(78% 0.14 27);
+  --ui-primary: var(--text-primary);
+  --ui-primary-foreground: var(--taupe-900);
   --ui-destructive: oklch(78% 0.14 27);
 }
 
