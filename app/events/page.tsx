@@ -15,7 +15,7 @@ export default function EventsPage() {
   const todayIso = getCitychurchTodayIso();
 
   return (
-    <main
+    <div
       className="whole-season-page"
       data-impeccable-contract="user-approved-2026-10-05"
     >
@@ -43,6 +43,6 @@ export default function EventsPage() {
         ongoingOpportunity={ongoingSeasonOpportunity}
         todayIso={todayIso}
       />
-    </main>
+    </div>
   );
 }

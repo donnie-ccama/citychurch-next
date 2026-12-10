@@ -72,7 +72,7 @@ export default function DtkLoginForm({ lang }: { lang: DtkLang }) {
   }
 
   return (
-    <main lang={lang} style={{ maxWidth: '24rem', margin: '0 auto', padding: '3rem 1.5rem', color: 'var(--text-primary)' }}>
+    <div lang={lang} style={{ maxWidth: '24rem', margin: '0 auto', padding: '3rem 1.5rem', color: 'var(--text-primary)' }}>
       <DtkLanguageSwitch lang={lang} page="login" />
       <h1 style={{ fontSize: '1.75rem', marginBottom: '1.5rem' }}>{copy.loginTitle}</h1>
       <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1rem' }}>
@@ -101,6 +101,6 @@ export default function DtkLoginForm({ lang }: { lang: DtkLang }) {
           {copy.forgotPassword}
         </button>
       </form>
-    </main>
+    </div>
   );
 }

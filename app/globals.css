@@ -3092,3 +3092,23 @@ body.themed-transition {
 .ticket-warning { padding: 1rem; border: 1px solid #a16207; border-radius: 8px; }
 .ticket-result { border-top: 1px solid var(--border-color); margin-top: 1.5rem; padding-top: .5rem; }
 @media print { .ticket-card { border: none; margin: 0; } .ticket-card .ticket-button { display: none; } }
+
+/* Skip link: hidden until it has focus. */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 1000;
+  padding: 0.75rem 1rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 2px solid var(--text-primary);
+  border-radius: 6px;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}

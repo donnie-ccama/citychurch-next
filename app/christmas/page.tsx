@@ -47,7 +47,7 @@ export default async function ChristmasPage() {
   const reservationsUnavailable = usingPreviewData && process.env.NODE_ENV !== 'development';
 
   return (
-    <main
+    <div
       style={{
         backgroundColor: 'var(--bg-primary)',
         color: 'var(--text-primary)',
@@ -264,6 +264,6 @@ export default async function ChristmasPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

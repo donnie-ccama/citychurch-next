@@ -87,7 +87,7 @@ export default function DtkSetPasswordForm({ lang }: { lang: DtkLang }) {
   }
 
   return (
-    <main lang={lang} style={{ maxWidth: '24rem', margin: '0 auto', padding: '3rem 1.5rem', color: 'var(--text-primary)' }}>
+    <div lang={lang} style={{ maxWidth: '24rem', margin: '0 auto', padding: '3rem 1.5rem', color: 'var(--text-primary)' }}>
       <h1 style={{ fontSize: '1.75rem', marginBottom: '1.5rem' }}>{copy.setTitle}</h1>
       {!ready && !error && <p>{copy.setChecking}</p>}
       {error && <p role="alert" style={{ color: '#b3261e' }}>{error}</p>}
@@ -106,6 +106,6 @@ export default function DtkSetPasswordForm({ lang }: { lang: DtkLang }) {
           </button>
         </form>
       )}
-    </main>
+    </div>
   );
 }
