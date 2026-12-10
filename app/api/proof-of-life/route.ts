@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { escapeTicketHtml } from '@/lib/christmas-ticket-security';
+import { isProofOfLifePhotoUrl } from '@/lib/proof-of-life';
 
-const ADMIN_EMAIL = 'donnie@citykid.me';
+// Falls back to the old address so approval emails keep working.
+const ADMIN_EMAIL = process.env.RESERVATION_ADMIN_EMAIL || 'donnie@citykid.me';
 
 // This route now receives only metadata (photo_url + description).
 // The actual file upload happens client-side directly to Supabase Storage,
@@ -13,6 +16,10 @@ export async function POST(request: NextRequest) {
 
     if (!photo_url || typeof photo_url !== 'string') {
       return NextResponse.json({ error: 'A photo URL is required' }, { status: 400 });
+    }
+
+    if (!isProofOfLifePhotoUrl(photo_url, process.env.NEXT_PUBLIC_SUPABASE_URL ?? '')) {
+      return NextResponse.json({ error: 'Invalid photo URL' }, { status: 400 });
     }
 
     const trimmedDesc = description?.trim() || null;
@@ -64,8 +71,8 @@ export async function POST(request: NextRequest) {
               <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto;">
                 <h2 style="color: #333;">New Photo Submission</h2>
                 <p>A new photo has been submitted to the Proof of Life bulletin board.</p>
-                ${trimmedDesc ? `<p><strong>Description:</strong> ${trimmedDesc}</p>` : ''}
-                <p><a href="${photo_url}" target="_blank">View Photo</a></p>
+                ${trimmedDesc ? `<p><strong>Description:</strong> ${escapeTicketHtml(trimmedDesc)}</p>` : ''}
+                <p><a href="${escapeTicketHtml(photo_url)}" target="_blank">View Photo</a></p>
                 <br />
                 <div style="display: flex; gap: 12px;">
                   <a href="${approveUrl}" style="display: inline-block; padding: 12px 24px; background-color: #16a34a; color: white; text-decoration: none; border-radius: 6px; font-weight: 600;">

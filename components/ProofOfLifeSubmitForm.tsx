@@ -33,7 +33,8 @@ export default function ProofOfLifeSubmitForm() {
 
       const supabase = createClient(supabaseUrl, supabaseKey);
 
-      const ext = file.name.split('.').pop() || 'jpg';
+      const rawExt = (file.name.split('.').pop() || '').toLowerCase();
+      const ext = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic'].includes(rawExt) ? rawExt : 'jpg';
       const filename = `${crypto.randomUUID()}.${ext}`;
 
       const { error: uploadError } = await supabase.storage

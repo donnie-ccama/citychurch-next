@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { extractPhotoFilename } from '@/lib/proof-of-life';
 import { confirmPageResponse } from '../confirm-page';
 
 export async function GET(request: NextRequest) {
@@ -75,7 +76,10 @@ export async function POST(request: NextRequest) {
   }
 
   // Extract the filename from the photo URL to delete from storage
-  const filename = extractFilename(submission.photo_url);
+  const filename = extractPhotoFilename(
+    submission.photo_url,
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
+  );
 
   // Delete the photo from Supabase Storage
   if (filename) {
@@ -86,6 +90,8 @@ export async function POST(request: NextRequest) {
     if (storageError) {
       console.error('[Storage Delete Error]', storageError);
     }
+  } else {
+    console.warn('[Proof of Life] Photo URL not recognized, skipping storage delete');
   }
 
   // Delete the database row
@@ -106,17 +112,6 @@ export async function POST(request: NextRequest) {
     renderHTML('Rejected', 'The submission has been rejected and the photo has been permanently deleted.'),
     { status: 200, headers: { 'Content-Type': 'text/html' } }
   );
-}
-
-function extractFilename(photoUrl: string): string | null {
-  try {
-    const url = new URL(photoUrl);
-    const parts = url.pathname.split('/');
-    // The filename is the last segment of the path
-    return parts[parts.length - 1] || null;
-  } catch {
-    return null;
-  }
 }
 
 function renderHTML(title: string, message: string): string {
