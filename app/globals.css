@@ -3541,10 +3541,10 @@ body.themed-transition {
   gap: 0.5rem;
   margin: 0;
   padding: 2rem;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  background-color: rgba(34, 197, 94, 0.1);
-  color: var(--text-secondary);
+  background-color: var(--bg-muted);
+  color: var(--text-primary);
   font-size: 0.9375rem;
   line-height: 1.6;
   text-align: center;
