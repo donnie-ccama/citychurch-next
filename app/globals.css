@@ -412,13 +412,22 @@ body {
 }
 
 .season-focus-link:focus-visible,
-.season-month-tabs button:focus-visible,
-.season-event-day:focus-visible,
-.season-event-popover a:focus-visible,
 .season-event-row-link:focus-visible,
 .season-ongoing-copy a:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+
+.season-month-tabs [data-slot="toggle"]:focus-visible,
+.season-event-day:focus-visible,
+.season-event-popover a:focus-visible {
+  outline: 3px solid var(--ui-ring);
+  outline-offset: 3px;
+}
+
+/* The focus panel is dark in both themes, so its ring is white. */
+.season-focus-calendar-panel {
+  --ui-ring: #fff;
 }
 
 .season-focus-calendar-panel {
@@ -439,12 +448,12 @@ body {
   margin-bottom: 1rem;
 }
 
-.season-month-tabs button {
+.season-month-tabs [data-slot="toggle"] {
   appearance: none;
   background: transparent;
-  border: 0;
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 999px;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
   font: inherit;
   font-size: 0.82rem;
@@ -453,9 +462,10 @@ body {
   transition: background-color 160ms ease, color 160ms ease;
 }
 
-.season-month-tabs button[aria-pressed='true'] {
-  background: #fff;
-  color: #2b201c;
+.season-month-tabs [data-slot="toggle"][data-pressed] {
+  background: var(--ui-primary);
+  border-color: rgba(255, 255, 255, 0.9);
+  color: var(--ui-primary-foreground);
 }
 
 .season-calendar {
@@ -540,7 +550,7 @@ body {
 }
 
 .season-event-day:hover,
-.season-event-day[aria-expanded='true'] {
+.season-event-day[data-open] {
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
   transform: translateY(-3px) scale(1.035);
 }
@@ -592,39 +602,20 @@ body {
 }
 
 .season-event-popover {
+  --ui-ring: #241c18;
   background: #fffdf8;
+  border: 0;
   border-radius: 14px;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
   color: #241c18;
+  max-width: calc(100vw - 1.5rem);
   padding: 1rem;
-  position: absolute;
   width: min(320px, calc(100vw - 3rem));
-  z-index: 60;
-}
-
-.season-event-cell.open-below .season-event-popover {
-  top: calc(100% + 0.55rem);
-}
-
-.season-event-cell.open-above .season-event-popover {
-  bottom: calc(100% + 0.55rem);
-}
-
-.season-event-cell.align-left .season-event-popover {
-  left: 0;
-}
-
-.season-event-cell.align-right .season-event-popover {
-  right: 0;
-}
-
-.season-event-cell.align-center .season-event-popover {
-  left: 50%;
-  transform: translateX(-50%);
 }
 
 .season-event-popover-date {
   color: #9e1b1b;
+  display: block;
   font-size: 0.66rem;
   font-weight: 750;
   letter-spacing: 0.08em;
