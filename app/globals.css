@@ -3272,3 +3272,32 @@ body.themed-transition {
 .site-theme-toggle:hover {
   background: var(--bg-muted);
 }
+
+/* Admin sidebar links (ui-sdk navigation menu). */
+.admin-sidebar-nav [data-slot="navigation-menu-list"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.admin-sidebar-nav [data-slot="navigation-menu-link"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0.75rem 1.5rem 0.75rem 1.25rem;
+  border-radius: 0;
+  border-left: 4px solid transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--text-primary);
+  font-weight: 400;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.admin-sidebar-nav [data-slot="navigation-menu-link"][data-current] {
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
