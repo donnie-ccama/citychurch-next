@@ -1,3 +1,5 @@
+import { NextResponse } from 'next/server';
+import { adminDecision } from '@/lib/admin-guard';
 import { createSupabaseSSR } from '@/lib/supabase-ssr';
 import { createAdminClient } from '@/lib/supabase-admin';
 import {
@@ -43,8 +45,20 @@ export async function getDtkViewer(): Promise<{
 // rather than trusting the page gate.
 export async function requireAdmin(): Promise<string> {
   const email = await getSessionEmail();
-  if (!email || !getAdminEmails().includes(email)) {
+  if (adminDecision(email, getAdminEmails()) !== 'ok' || !email) {
     throw new Error('Not authorized');
   }
   return email;
+}
+
+// For route handlers. Returns an error response, or null when allowed.
+export async function requireAdminApi(): Promise<NextResponse | null> {
+  const decision = adminDecision(await getSessionEmail(), getAdminEmails());
+  if (decision === 'unauthenticated') {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (decision === 'forbidden') {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+  return null;
 }
