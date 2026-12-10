@@ -193,7 +193,7 @@ export default function GivingForm() {
         {error}
       </p>
 
-      <Button type="submit" data-variant="solid" className="giving-submit" disabled={pending}>
+      <Button type="submit" className="giving-submit" disabled={pending}>
         {pending ? 'One moment…' : submitLabel}
       </Button>
 

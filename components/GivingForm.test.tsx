@@ -184,16 +184,22 @@ test("a network failure shows the fallback", async () => {
   expect(await liveText("alert")).toContain("(806) 371-0089")
 })
 
-test("the alert stays mounted and the next submit clears it", async () => {
+test("the alert stays mounted and the next submit replaces its text", async () => {
   const user = userEvent.setup()
   render(<GivingForm />)
   expect(screen.getByRole("alert").textContent).toBe("")
-  reply(500, { error: "Failed" })
+  reply(500, { error: "First failure" })
   await user.click(screen.getByRole("button", { name: "Give $25" }))
-  await liveText("alert")
-  reply(200, { clientSecret: "cs_test_secret" })
+  expect(await liveText("alert")).toBe("First failure")
+  reply(502, { error: "Second failure" })
   await user.click(screen.getByRole("button", { name: "Give $25" }))
-  await waitFor(() => expect(screen.getByTestId("embedded-checkout")).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Second failure"))
+  await user.type(amountInput(), "2")
+  await user.click(screen.getByRole("button", { name: /^Give/ }))
+  await waitFor(() =>
+    expect(screen.getByRole("alert").textContent).toBe("Enter an amount between $5 and $25,000.")
+  )
+  expect(fetchMock).toHaveBeenCalledTimes(2)
 })
 
 test("an agent can find and fill every control", async () => {
