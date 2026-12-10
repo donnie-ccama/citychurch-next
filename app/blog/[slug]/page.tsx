@@ -1,9 +1,9 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import BlogCard from '@/components/BlogCard';
 import SocialShare from '@/components/SocialShare';
+import { getPost } from './get-post';
 import { createServerClient } from '@/lib/supabase-server';
 import { BlogPost } from '@/lib/types';
 import ReactMarkdown from 'react-markdown';
@@ -19,17 +19,7 @@ export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = createServerClient();
-  const { data: post } = await supabase
-    .from('blog_posts')
-    .select('title, excerpt')
-    .eq('slug', slug)
-    .eq('published', true)
-    .single();
-
-  if (!post) {
-    notFound();
-  }
+  const post = await getPost(slug);
 
   return {
     title: `${post.title} — Citychurch Blog`,
@@ -55,18 +45,8 @@ export default async function BlogPostPage({
   params,
 }: BlogPostPageProps) {
   const { slug } = await params;
+  const post = await getPost(slug);
   const supabase = createServerClient();
-
-  const { data: post } = await supabase
-    .from('blog_posts')
-    .select('*')
-    .eq('slug', slug)
-    .eq('published', true)
-    .single<BlogPost>();
-
-  if (!post) {
-    notFound();
-  }
 
   // Related posts: same category, excluding current post
   const { data: relatedPosts } = await supabase
