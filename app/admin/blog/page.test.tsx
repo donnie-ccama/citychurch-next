@@ -93,7 +93,7 @@ test("Delete opens a dialog that names the post, and Cancel sends nothing and re
   expect(screen.getByText("Summer Outreach")).toBeTruthy()
 })
 
-test("Delete forever sends one DELETE request and removes the row", async () => {
+test("Delete forever sends one DELETE request, removes the row and focuses + New Post", async () => {
   routes["DELETE /api/admin/blog"] = () => json({ success: true })
   const user = userEvent.setup()
   await renderPage()
@@ -109,6 +109,28 @@ test("Delete forever sends one DELETE request and removes the row", async () => 
   expect(deletes).toHaveLength(1)
   expect(JSON.parse(deletes[0][1].body)).toEqual({ id: "post-1" })
   expect(await screen.findByText("Post deleted.")).toBeTruthy()
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "+ New Post" }))
+  )
+})
+
+test("deleting a post moves focus to the next Delete button", async () => {
+  const second = { ...POST, id: "post-2", title: "Fall Party" }
+  routes["GET /api/admin/blog"] = () => json([POST, second])
+  routes["DELETE /api/admin/blog"] = () => json({ success: true })
+  const user = userEvent.setup()
+  await renderPage()
+
+  await user.click(screen.getByRole("button", { name: "Delete Summer Outreach" }))
+  const dialog = await screen.findByRole("alertdialog")
+  await user.click(within(dialog).getByRole("button", { name: "Delete forever" }))
+
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Delete Fall Party" })
+    )
+  )
+  expect(calls("DELETE", "/api/admin/blog")).toHaveLength(1)
 })
 
 test("a new post sends the same JSON body as before", async () => {

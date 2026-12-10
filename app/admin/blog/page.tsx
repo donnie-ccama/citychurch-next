@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -29,6 +29,7 @@ const SAVE_ERROR = 'We could not save the post. Try again.';
 const DELETE_ERROR = 'We could not delete the post. Try again.';
 const UPLOAD_ERROR = 'We could not upload the image. Try again.';
 const IMAGE_TYPE_ERROR = 'Use a JPEG, PNG, WebP or GIF image.';
+const NEW_BUTTON = 'new';
 
 export default function BlogAdminPage() {
   const [toaster] = useState(() => createToaster());
@@ -37,6 +38,9 @@ export default function BlogAdminPage() {
   const [sessionEnded, setSessionEnded] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
+  const newButton = useRef<HTMLButtonElement>(null);
+  const deleteButtons = useRef(new Map<string, HTMLButtonElement>());
+  const focusAfterDelete = useRef<string | null>(null);
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -52,6 +56,15 @@ export default function BlogAdminPage() {
   }, []);
 
   useEffect(() => () => void toaster.dismiss(), [toaster]);
+
+  useEffect(() => {
+    const target = focusAfterDelete.current;
+    if (target === null) return;
+    focusAfterDelete.current = null;
+    const element =
+      target === NEW_BUTTON ? newButton.current : deleteButtons.current.get(target);
+    element?.focus();
+  }, [posts]);
 
   const closeForm = () => {
     setEditingPost(null);
@@ -85,7 +98,9 @@ export default function BlogAdminPage() {
   };
 
   const rejectImage = (rejected: FileRejection[]) => {
-    if (rejected.length) toaster.error(IMAGE_TYPE_ERROR);
+    if (rejected.some(({ reasons }) => reasons.includes('file-type'))) {
+      toaster.error(IMAGE_TYPE_ERROR);
+    }
   };
 
   const savePost = async (payload: BlogPostPayload) => {
@@ -130,6 +145,9 @@ export default function BlogAdminPage() {
         toaster.error(await readError(res, DELETE_ERROR));
         return;
       }
+      const index = posts.findIndex((p) => p.id === post.id);
+      const next = posts[index + 1] ?? posts[index - 1];
+      focusAfterDelete.current = next ? next.id : NEW_BUTTON;
       setPosts((prev) => prev.filter((p) => p.id !== post.id));
       toaster.success('Post deleted.');
     } catch {
@@ -147,6 +165,7 @@ export default function BlogAdminPage() {
           <div className="blog-admin-header">
             <h1>Blog Posts</h1>
             <Button
+              ref={newButton}
               data-variant="solid"
               onClick={() => (showForm ? closeForm() : setShowForm(true))}
             >
@@ -200,7 +219,14 @@ export default function BlogAdminPage() {
                         >
                           Edit
                         </Button>
-                        <DeletePostButton post={post} onDelete={deletePost} />
+                        <DeletePostButton
+                          post={post}
+                          onDelete={deletePost}
+                          triggerRef={(el) => {
+                            if (el) deleteButtons.current.set(post.id, el);
+                            else deleteButtons.current.delete(post.id);
+                          }}
+                        />
                       </div>
                     </td>
                   </tr>
@@ -232,13 +258,16 @@ export default function BlogAdminPage() {
 function DeletePostButton({
   post,
   onDelete,
+  triggerRef,
 }: {
   post: BlogPost;
   onDelete: (post: BlogPost) => Promise<void>;
+  triggerRef: (el: HTMLButtonElement | null) => void;
 }) {
   return (
     <AlertDialog pendingAnnouncement="Deleting post">
       <AlertDialogTrigger
+        ref={triggerRef}
         data-variant="destructive"
         aria-label={`Delete ${post.title}`}
       >

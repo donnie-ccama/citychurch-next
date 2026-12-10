@@ -253,6 +253,7 @@ export default function BlogPostForm({
           </Field>
           <Field className="blog-admin-switch">
             <FieldLabel>Published</FieldLabel>
+            <FieldDescription>Show the post on the website when you save.</FieldDescription>
             <Switch checked={published} onCheckedChange={setPublished}>
               <SwitchThumb />
             </Switch>
