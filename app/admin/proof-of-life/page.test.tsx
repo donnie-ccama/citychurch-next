@@ -200,6 +200,73 @@ test("Approve sends one request with no dialog and marks the photo approved", as
   expect(screen.queryByRole("button", { name: "Approve Kids at the park" })).toBeNull()
 })
 
+test("Approve in the All tab keeps focus on the same photo's Delete button", async () => {
+  routes[`POST ${APPROVE}`] = () => json({ success: true })
+  const user = userEvent.setup()
+  await renderPage()
+
+  await user.click(screen.getByRole("button", { name: "Approve Kids at the park" }))
+
+  expect(await screen.findByText("Photo approved.")).toBeTruthy()
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Delete Kids at the park" })
+    )
+  )
+})
+
+test("Approve in the Pending tab moves focus to the next Approve button", async () => {
+  routes[`POST ${APPROVE}`] = () => json({ success: true })
+  const user = userEvent.setup()
+  await renderPage()
+
+  await user.click(screen.getByRole("tab", { name: "Pending (2)" }))
+  await user.click(screen.getByRole("button", { name: "Approve Kids at the park" }))
+
+  await waitFor(() => expect(screen.queryByText("Kids at the park")).toBeNull())
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Approve Photo from Jun 3, 2026" })
+    )
+  )
+  expect(calls("POST", APPROVE)).toHaveLength(1)
+})
+
+test("Approve of the last pending photo focuses the selected tab", async () => {
+  routes[`GET ${LIST}`] = () => json({ submissions: [PENDING, APPROVED] })
+  routes[`POST ${APPROVE}`] = () => json({ success: true })
+  const user = userEvent.setup()
+  await renderPage()
+
+  await user.click(screen.getByRole("tab", { name: "Pending (1)" }))
+  await user.click(screen.getByRole("button", { name: "Approve Kids at the park" }))
+
+  expect(await screen.findByText("No pending submissions.")).toBeTruthy()
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Pending (0)" }))
+  )
+})
+
+test("Approve keeps focus and ignores a second press while it runs", async () => {
+  let finish: (res: Response) => void = () => {}
+  const user = userEvent.setup()
+  await renderPage()
+  fetchMock.mockImplementationOnce(
+    () => new Promise<Response>((resolve) => (finish = resolve))
+  )
+
+  const button = screen.getByRole("button", { name: "Approve Kids at the park" })
+  await user.click(button)
+  await user.click(button)
+  expect(document.activeElement).toBe(button)
+  expect(button.getAttribute("aria-busy")).toBe("true")
+  expect(button.hasAttribute("disabled")).toBe(false)
+  expect(calls("POST", APPROVE)).toHaveLength(1)
+
+  finish(json({ success: true }))
+  expect(await screen.findByText("Photo approved.")).toBeTruthy()
+})
+
 test("a failed approve shows an error toast", async () => {
   routes[`POST ${APPROVE}`] = () => json({ error: "Database error" }, 500)
   const user = userEvent.setup()

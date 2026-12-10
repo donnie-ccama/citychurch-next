@@ -50,6 +50,10 @@ function inTab(submission: Submission, tab: FilterTab) {
   return tab === 'all' || submission.status === tab;
 }
 
+function buttonKey(tab: FilterTab, action: 'approve' | 'delete', id: string) {
+  return `${tab}:${action}:${id}`;
+}
+
 function photoName(submission: Submission) {
   if (submission.description) return submission.description;
   const date = new Date(submission.created_at).toLocaleDateString('en-US', {
@@ -66,9 +70,8 @@ export default function AdminProofOfLife() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
   const [sessionEnded, setSessionEnded] = useState(false);
-  const [approving, setApproving] = useState<string | null>(null);
-  const deleteButtons = useRef(new Map<string, HTMLButtonElement>());
-  const focusAfterDelete = useRef<string | null>(null);
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const focusAfter = useRef<string | null>(null);
 
   useEffect(() => {
     const fetchSubmissions = async () => {
@@ -96,15 +99,19 @@ export default function AdminProofOfLife() {
   useEffect(() => () => void toaster.dismiss(), [toaster]);
 
   useEffect(() => {
-    const target = focusAfterDelete.current;
+    const target = focusAfter.current;
     if (target === null) return;
-    focusAfterDelete.current = null;
+    focusAfter.current = null;
     if (target === SELECTED_TAB) tabs.focus();
-    else deleteButtons.current.get(target)?.focus();
+    else buttons.current.get(target)?.focus();
   }, [submissions, tabs]);
 
+  const buttonRef = (key: string) => (el: HTMLButtonElement | null) => {
+    if (el) buttons.current.set(key, el);
+    else buttons.current.delete(key);
+  };
+
   const approvePhoto = async (submission: Submission) => {
-    setApproving(submission.id);
     try {
       const res = await fetch('/api/proof-of-life/approve-by-id', {
         method: 'POST',
@@ -119,14 +126,21 @@ export default function AdminProofOfLife() {
         toaster.error(await readError(res, APPROVE_ERROR));
         return;
       }
+      const tab = tabs.getValue() ?? 'all';
+      if (tab === 'pending') {
+        const shown = submissions.filter((s) => inTab(s, tab));
+        const index = shown.findIndex((s) => s.id === submission.id);
+        const next = shown[index + 1] ?? shown[index - 1];
+        focusAfter.current = next ? buttonKey(tab, 'approve', next.id) : SELECTED_TAB;
+      } else {
+        focusAfter.current = buttonKey(tab, 'delete', submission.id);
+      }
       setSubmissions((prev) =>
         prev.map((s) => (s.id === submission.id ? { ...s, status: 'approved' } : s))
       );
       toaster.success('Photo approved.');
     } catch {
       toaster.error(APPROVE_ERROR);
-    } finally {
-      setApproving(null);
     }
   };
 
@@ -149,7 +163,7 @@ export default function AdminProofOfLife() {
       const shown = submissions.filter((s) => inTab(s, tab));
       const index = shown.findIndex((s) => s.id === submission.id);
       const next = shown[index + 1] ?? shown[index - 1];
-      focusAfterDelete.current = next ? next.id : SELECTED_TAB;
+      focusAfter.current = next ? buttonKey(tab, 'delete', next.id) : SELECTED_TAB;
       setSubmissions((prev) => prev.filter((s) => s.id !== submission.id));
       toaster.success('Photo deleted.');
     } catch {
@@ -212,21 +226,19 @@ export default function AdminProofOfLife() {
                           <div className="admin-crud-row-actions">
                             {s.status === 'pending' && (
                               <Button
+                                ref={buttonRef(buttonKey(tab.value, 'approve', s.id))}
                                 data-variant="solid"
                                 aria-label={`Approve ${photoName(s)}`}
-                                disabled={approving === s.id}
+                                pendingAnnouncement="Approving photo"
                                 onClick={() => approvePhoto(s)}
                               >
-                                {approving === s.id ? 'Approving...' : 'Approve'}
+                                Approve
                               </Button>
                             )}
                             <DeletePhotoButton
                               submission={s}
                               onDelete={deletePhoto}
-                              triggerRef={(el) => {
-                                if (el) deleteButtons.current.set(s.id, el);
-                                else deleteButtons.current.delete(s.id);
-                              }}
+                              triggerRef={buttonRef(buttonKey(tab.value, 'delete', s.id))}
                             />
                           </div>
                         </div>
