@@ -1,6 +1,34 @@
 import type { NextConfig } from "next";
 
+// SHA-256 of the inline theme script in app/layout.tsx. Update it if that script changes.
+const THEME_SCRIPT_HASH = 'sha256-EyrBnvMhR1S4Z/Qaa+XrPQNE+6EFCgiFHr0AlIBMONA=';
+
+const supabaseHost = 'oykedxzykofrjvkbdckz.supabase.co';
+
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' '${THEME_SCRIPT_HASH}' https://js.stripe.com`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  `img-src 'self' data: blob: https://${supabaseHost} https://drive.google.com https://lh3.googleusercontent.com https://i.vimeocdn.com https://images.unsplash.com https://*.stripe.com`,
+  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://api.stripe.com`,
+  "frame-src https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://m.stripe.network https://player.vimeo.com https://www.youtube.com https://open.spotify.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+const securityHeaders = [
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' },
+  { key: 'Content-Security-Policy-Report-Only', value: csp },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   distDir: process.env.NEXT_DIST_DIR || ".next",
   turbopack: {
     root: __dirname,
@@ -12,11 +40,14 @@ const nextConfig: NextConfig = {
     '/api/discipleship/booklet': ['./content/discipleship/**/*.pdf'],
   },
   async headers() {
-    return ['/ticket/:path*', '/check-in/:path*'].map(source => ({ source, headers: [
-      { key: 'Referrer-Policy', value: 'no-referrer' },
-      { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
-      { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
-    ] }));
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      ...['/ticket/:path*', '/check-in/:path*'].map(source => ({ source, headers: [
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+        { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+      ] })),
+    ];
   },
   images: {
     remotePatterns: [
