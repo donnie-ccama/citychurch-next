@@ -2934,65 +2934,85 @@ body.themed-transition {
   margin: 0 0 1rem;
 }
 
-.giving-frequency {
+/* Giving form (ui-sdk segmented control, number input, field, button). */
+.giving-card [data-slot="segmented-control"] {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: var(--bg-muted);
-  border-radius: 999px;
-  padding: 4px;
+  width: 100%;
   margin-bottom: 1rem;
 }
 
-.giving-frequency-option {
-  appearance: none;
+.giving-frequency {
+  gap: 0;
+  padding: 4px;
   border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.92rem;
-  padding: 0.6rem 0.75rem;
   border-radius: 999px;
-  cursor: pointer;
-  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  background: var(--bg-muted);
 }
 
-.giving-frequency-option[aria-checked='true'] {
-  background: var(--bg-card);
+.giving-frequency [data-slot="segmented-control-item"] {
+  height: auto;
+  padding: 0.6rem 0.75rem;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.giving-frequency [data-slot="segmented-control-item"][data-checked] {
   color: var(--text-primary);
+}
+
+.giving-frequency [data-slot="segmented-control-indicator"] {
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-card);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition-property: top, left, width, height;
+  transition-duration: 160ms;
+}
+
+.giving-frequency [data-slot="segmented-control-indicator"]:not([data-visible]) {
+  visibility: hidden;
+}
+
+.giving-frequency [data-slot="segmented-control-indicator"][data-activation-direction="none"] {
+  transition: none;
 }
 
 .giving-levels {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 0.6rem;
-  margin-bottom: 1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 
-.giving-level {
-  appearance: none;
-  display: flex;
+.giving-levels [data-slot="segmented-control-item"] {
   flex-direction: column;
-  gap: 0.15rem;
   align-items: flex-start;
-  text-align: left;
-  background: var(--bg-primary);
+  justify-content: flex-start;
+  gap: 0.15rem;
+  height: auto;
+  padding: 0.8rem 0.9rem;
   border: 1.5px solid var(--border-color);
   border-radius: 12px;
-  padding: 0.8rem 0.9rem;
+  background: var(--bg-primary);
   color: var(--text-primary);
-  font: inherit;
-  cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+  text-align: left;
+  white-space: normal;
+  transition: border-color 140ms ease, background 140ms ease;
 }
 
-.giving-level:hover {
+.giving-levels [data-slot="segmented-control-item"]:last-child {
+  grid-column: 1 / -1;
+}
+
+.giving-levels [data-slot="segmented-control-item"]:hover {
   border-color: var(--taupe-400);
 }
 
-.giving-level[aria-checked='true'],
-.giving-level[data-selected='true'] {
+.giving-levels [data-slot="segmented-control-item"][data-checked] {
   border-color: var(--accent);
   background: color-mix(in oklab, var(--accent) 7%, var(--bg-card));
 }
@@ -3008,58 +3028,60 @@ body.themed-transition {
   color: var(--text-secondary);
 }
 
-.giving-level-custom {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+.giving-custom {
+  gap: 0.4rem;
+  margin-bottom: 1rem;
 }
 
-.giving-custom-input {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
+.giving-custom [data-slot="field-label"] {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.giving-custom [data-slot="number-input-group"] {
+  display: flex;
+}
+
+.giving-custom [data-slot="number-input-control"] {
+  height: auto;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-card);
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: -0.02em;
 }
 
-.giving-custom-input input {
-  width: 6.5rem;
-  font: inherit;
-  font-weight: 700;
-  color: var(--text-primary);
-  background: var(--bg-card);
-  border: 1.5px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.35rem 0.5rem;
-  caret-color: var(--accent);
-  -moz-appearance: textfield;
-}
-
-.giving-custom-input input::-webkit-outer-spin-button,
-.giving-custom-input input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.giving-custom-input input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+.giving-custom[data-selected] [data-slot="number-input-control"] {
   border-color: var(--accent);
 }
 
-.giving-custom-input input::placeholder {
+.giving-custom [data-slot="number-input-control"]::placeholder {
   color: var(--text-muted);
   font-weight: 500;
 }
 
 .giving-error {
   margin: 0 0 0.9rem;
-  color: var(--accent);
+  color: var(--ui-destructive);
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+.giving-error:empty {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.giving-card > [data-slot="button"] {
+  width: 100%;
+  height: auto;
+  padding: 0.95rem 1.25rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 1.05rem;
 }
 
 .giving-submit {
@@ -3088,15 +3110,7 @@ body.themed-transition {
   box-shadow: 0 14px 26px -12px color-mix(in oklab, var(--accent) 80%, black);
 }
 
-.giving-submit:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.giving-level:focus-visible,
-.giving-frequency-option:focus-visible,
-.giving-submit:focus-visible,
-.giving-change:focus-visible {
+.giving-submit:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -3126,18 +3140,22 @@ body.themed-transition {
   font-size: 1.25rem;
 }
 
-.giving-change {
-  appearance: none;
+.giving-change[data-slot="button"] {
+  height: auto;
+  padding: 0;
   border: 0;
-  background: transparent;
+  background: none;
   color: var(--accent);
-  font: inherit;
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: underline;
   text-underline-offset: 0.22em;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.giving-change[data-slot="button"]:hover:not([data-disabled]) {
+  background: none;
 }
 
 .giving-checkout-frame {
@@ -3184,15 +3202,6 @@ body.themed-transition {
 @media (max-width: 480px) {
   .giving-card {
     padding: 1.25rem 1rem;
-  }
-
-  .giving-level-custom {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .giving-custom-input input {
-    width: 100%;
   }
 }
 
