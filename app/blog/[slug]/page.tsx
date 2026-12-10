@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import BlogCard from '@/components/BlogCard';
 import SocialShare from '@/components/SocialShare';
@@ -27,10 +28,7 @@ export async function generateMetadata({
     .single();
 
   if (!post) {
-    return {
-      title: 'Post Not Found — Citychurch',
-      description: 'The blog post you are looking for does not exist.',
-    };
+    notFound();
   }
 
   return {
@@ -67,21 +65,7 @@ export default async function BlogPostPage({
     .single<BlogPost>();
 
   if (!post) {
-    return (
-      <div style={{ fontFamily: "'Inter', system-ui, sans-serif", backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
-
-        <section style={{ padding: '6rem 1.5rem', textAlign: 'center' }}>
-          <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '1rem' }}>Post Not Found</h1>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>
-            The blog post you&apos;re looking for doesn&apos;t exist.
-          </p>
-          <Link href="/blog" style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'none' }}>
-            Back to Blog
-          </Link>
-        </section>
-
-      </div>
-    );
+    notFound();
   }
 
   // Related posts: same category, excluding current post
