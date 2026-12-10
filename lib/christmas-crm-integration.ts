@@ -1,6 +1,6 @@
 import 'server-only';
 import { createAdminClient } from '@/lib/supabase-admin';
-import { CHRISTMAS_MEETINGS, createChristmasCrmApi, crmApprovalStatus, matchChristmasGuest, type CrmGuest } from '@/lib/christmas-crm-api';
+import { CHRISTMAS_MEETINGS, createChristmasCrmApi, crmApprovalStatus, isCrmStaffGuestCountEdit, matchChristmasGuest, type CrmGuest } from '@/lib/christmas-crm-api';
 
 export function christmasCrmApi(signal?: AbortSignal) {
   const key = process.env.CRM_CHRISTMAS_API_KEY;
@@ -34,9 +34,10 @@ export async function reconcileChristmasCrm() {
   ]);
   if (reservations.error || parties.error || !reservations.data || reservations.data.length > 1000) throw new Error('Christmas reconciliation could not load reservations');
   const dates = new Map(parties.data?.map(p => [p.id, p.event_date]));
-  let synced = 0, missing = 0, failed = 0;
+  let synced = 0, missing = 0, failed = 0, countsFromCrm = 0;
   for (let start = 0; start < reservations.data.length; start += 5) {
-    await Promise.all(reservations.data.slice(start, start + 5).map(async (r: Reservation) => {
+    await Promise.all(reservations.data.slice(start, start + 5).map(async (reservation: Reservation) => {
+      let r = reservation;
       try {
         let guest = matchChristmasGuest(guests, r.confirmation_code);
         if (!guest) {
@@ -52,6 +53,20 @@ export async function reconcileChristmasCrm() {
             if (error) throw new Error('Registration repair unavailable');
           }
           return;
+        }
+        if (isCrmStaffGuestCountEdit(guest, r)) {
+          // Staff own the household size. A refused count falls through, and the website count goes back to the CRM.
+          const {data, error} = await db.rpc('apply_christmas_crm_guest_count', {
+            p_reservation_id: r.id, p_guest_count: guest.registeredGuests, p_expected_revision: r.crm_revision,
+          });
+          if (error) throw new Error('Guest count reconciliation unavailable');
+          if (data?.outcome === 'updated') {
+            r = {...r, guest_count: guest.registeredGuests as number, crm_revision: data.crm_revision};
+            guest = await api.updateGuest(guest.id, {websiteRevision: r.crm_revision});
+            countsFromCrm++;
+          } else {
+            console.error('[Christmas CRM] Staff guest count refused', {confirmationCode: r.confirmation_code, outcome: data?.outcome});
+          }
         }
         const date = r.banquet_id ? dates.get(r.banquet_id) : null;
         const meetingId = r.status === 'waitlisted' ? CHRISTMAS_MEETINGS.WAITLIST : date ? CHRISTMAS_MEETINGS[date] : null;
@@ -73,7 +88,7 @@ export async function reconcileChristmasCrm() {
     }));
   }
   if (failed || missing) console.error('[Christmas CRM] Reconciliation needs attention', {failed, missing});
-  return {synced, missing, failed};
+  return {synced, missing, failed, countsFromCrm};
 }
 
 export async function verifyChristmasCheckIn(token: string): Promise<boolean> {
