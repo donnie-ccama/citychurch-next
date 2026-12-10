@@ -1,7 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { confirmPageResponse } from '../confirm-page';
 
 export async function GET(request: NextRequest) {
+  const token = request.nextUrl.searchParams.get('token');
+
+  if (!token) {
+    return new NextResponse(renderHTML('Missing Token', 'No token was provided.'), {
+      status: 400,
+      headers: { 'Content-Type': 'text/html' },
+    });
+  }
+
+  const supabaseAdmin = createAdminClient();
+  const { data: submission, error: fetchError } = await supabaseAdmin
+    .from('proof_of_life')
+    .select('id, status')
+    .eq('approval_token', token)
+    .single();
+
+  if (fetchError || !submission) {
+    return new NextResponse(
+      renderHTML('Not Found', 'This link is invalid or the submission has already been removed.'),
+      { status: 404, headers: { 'Content-Type': 'text/html' } }
+    );
+  }
+
+  if (submission.status === 'rejected') {
+    return new NextResponse(
+      renderHTML('Already Rejected', 'This submission was already rejected and removed.'),
+      { status: 200, headers: { 'Content-Type': 'text/html' } }
+    );
+  }
+
+  return confirmPageResponse(
+    token,
+    'reject',
+    'Press the button to reject this photo. The photo will be deleted. You cannot undo this.',
+    'Reject photo'
+  );
+}
+
+export async function POST(request: NextRequest) {
   const token = request.nextUrl.searchParams.get('token');
 
   if (!token) {

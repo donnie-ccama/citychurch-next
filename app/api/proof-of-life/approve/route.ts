@@ -1,7 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase-admin';
+import { confirmPageResponse } from '../confirm-page';
 
 export async function GET(request: NextRequest) {
+  const token = request.nextUrl.searchParams.get('token');
+
+  if (!token) {
+    return new NextResponse(renderHTML('Missing Token', 'No approval token was provided.'), {
+      status: 400,
+      headers: { 'Content-Type': 'text/html' },
+    });
+  }
+
+  const supabaseAdmin = createAdminClient();
+  const { data: submission, error: fetchError } = await supabaseAdmin
+    .from('proof_of_life')
+    .select('id, status')
+    .eq('approval_token', token)
+    .single();
+
+  if (fetchError || !submission) {
+    return new NextResponse(
+      renderHTML('Not Found', 'This approval link is invalid or has expired.'),
+      { status: 404, headers: { 'Content-Type': 'text/html' } }
+    );
+  }
+
+  if (submission.status === 'approved') {
+    return new NextResponse(
+      renderHTML('Already Approved', 'This submission has already been approved. It should be visible on the bulletin board.', true),
+      { status: 200, headers: { 'Content-Type': 'text/html' } }
+    );
+  }
+
+  return confirmPageResponse(
+    token,
+    'approve',
+    'Press the button to approve this photo. It will show on the bulletin board.',
+    'Approve photo'
+  );
+}
+
+export async function POST(request: NextRequest) {
   const token = request.nextUrl.searchParams.get('token');
 
   if (!token) {
