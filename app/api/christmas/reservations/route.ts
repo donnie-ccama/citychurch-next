@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from 'next/server';
+import { rejectBots } from '@/lib/bot-guard';
 import { createAdminClient } from '@/lib/supabase-admin';
 import { sendChristmasReservationEmails } from '@/lib/christmas-email';
 import { processChristmasDeliveries } from '@/lib/christmas-deliveries';
@@ -79,6 +80,8 @@ function isUuid(value: string): boolean {
 }
 
 export async function POST(request: NextRequest) {
+  const botResponse = await rejectBots();
+  if (botResponse) return botResponse;
   let body: ReservationRequest;
 
   try {

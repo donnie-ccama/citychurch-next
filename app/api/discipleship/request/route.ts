@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rejectBots } from '@/lib/bot-guard';
 import { createAdminClient } from '@/lib/supabase-admin';
 import { validateDtkRequest } from '@/lib/dtk/request';
 import { notifyAdminsOfDtkRequest } from '@/lib/dtk/notify';
 import { getAdminEmails } from '@/lib/dtk/server';
 
 export async function POST(request: NextRequest) {
+  const botResponse = await rejectBots();
+  if (botResponse) return botResponse;
   try {
     const result = validateDtkRequest(await request.json());
     if (!result.ok) {

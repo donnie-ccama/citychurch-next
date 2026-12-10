@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rejectBots } from '@/lib/bot-guard';
 import { createAdminClient } from '@/lib/supabase-admin';
 import { escapeTicketHtml } from '@/lib/christmas-ticket-security';
 import { isProofOfLifePhotoUrl } from '@/lib/proof-of-life';
@@ -11,6 +12,8 @@ const ADMIN_EMAIL = process.env.RESERVATION_ADMIN_EMAIL || 'donnie@citykid.me';
 // bypassing Vercel's 4.5MB serverless body size limit.
 
 export async function POST(request: NextRequest) {
+  const botResponse = await rejectBots();
+  if (botResponse) return botResponse;
   try {
     const { photo_url, description } = await request.json();
 

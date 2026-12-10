@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from 'next/server';
+import { rejectBots } from '@/lib/bot-guard';
 import { createServerClient } from '@/lib/supabase-server';
 import { syncNewsletterSignupToCrm } from '@/lib/website-crm';
 
@@ -19,6 +20,8 @@ import { syncNewsletterSignupToCrm } from '@/lib/website-crm';
  */
 
 export async function POST(request: NextRequest) {
+  const botResponse = await rejectBots();
+  if (botResponse) return botResponse;
   try {
     const { email, firstName, tag } = await request.json();
 
