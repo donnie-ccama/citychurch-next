@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "lib/christmas-deliveries.ts",
+          "lib/christmas-email.ts"
+        ],
+        "createdAt": "2026-12-10T17:42:06.571Z",
+        "reason": "Codex review: these inline Arial,sans-serif declarations style transactional HTML emails sent through Resend. Retain the existing system-font choice for email compatibility; this exception is limited to these email templates."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "files": [
+          "lib/christmas-deliveries.ts",
+          "lib/christmas-email.ts"
+        ],
+        "createdAt": "2026-12-10T17:42:14.931Z",
+        "reason": "Codex review: these files generate standalone transactional email HTML with inline Arial,sans-serif and do not load the website Source Serif 4 or Inter fonts. Preserve the existing email-compatible typography as a template-specific exception."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "content/discipleship/es/index.html",
+          "content/discipleship/es/pitfalls.html",
+          "content/discipleship/es/toolkit.html",
+          "content/discipleship/es/training.html",
+          "content/discipleship/index.html",
+          "content/discipleship/pitfalls.html",
+          "content/discipleship/toolkit.html",
+          "content/discipleship/training.html"
+        ],
+        "createdAt": "2026-12-10T19:53:21.103Z",
+        "reason": "Codex review: these HTML files supply body fragments via extractBody in app/discipleship/[[...page]]/page.tsx, which wraps them in .dtk and imports app/discipleship/dtk.css. That stylesheet sets h1 to 32-48px, h2 to 24-28px, h3 to 20px, and reading text to 17-18px. The standalone detector cannot load this runtime stylesheet and incorrectly reports every role as 16px. Rendered preview confirms the hierarchy."
+      }
+    ]
+  }
+}
