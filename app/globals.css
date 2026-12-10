@@ -3561,3 +3561,131 @@ body.themed-transition {
   margin: 0 0 -1.5rem;
   border: 0;
 }
+
+/* Newsletter signup (ui-sdk field, input, button). */
+.email-signup {
+  text-align: center;
+}
+
+.email-signup-footer {
+  text-align: left;
+}
+
+.email-signup-heading {
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.email-signup-heading-inline {
+  font-size: 1.125rem;
+}
+
+.email-signup-subtext {
+  max-width: 480px;
+  margin: 0 auto 1.5rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.email-signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.email-signup-footer .email-signup-form {
+  max-width: 100%;
+  margin: 0;
+}
+
+.email-signup-form-inline {
+  flex-direction: row;
+}
+
+.email-signup-row {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.email-signup-row > [data-slot="field"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.email-signup [data-slot="input"] {
+  height: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--bg-card);
+  font-size: 0.9375rem;
+}
+
+.email-signup-footer [data-slot="input"] {
+  font-size: 0.875rem;
+}
+
+.email-signup [data-slot="button"] {
+  height: auto;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.email-signup-footer [data-slot="button"] {
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+}
+
+/* Visually hidden label. The input keeps its accessible name. */
+.email-signup-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.email-signup-error {
+  margin: 0.75rem 0 0;
+  color: var(--ui-destructive);
+  font-size: 0.8125rem;
+}
+
+.email-signup-success {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.75rem 0 0;
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--bg-muted);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.email-signup-success strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.email-signup-error:empty,
+.email-signup-success:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
