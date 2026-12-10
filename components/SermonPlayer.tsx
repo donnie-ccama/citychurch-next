@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Player from '@vimeo/player';
+import { Button } from '@ui-sdk/react/button';
 import { buildVimeoEmbedUrl } from '@/lib/vimeo';
 
 interface SermonPlayerProps {
@@ -77,41 +78,15 @@ export default function SermonPlayer({
         title={title}
         allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
         allowFullScreen
+        loading="lazy"
         style={{ width: '100%', height: '100%', border: 'none' }}
       />
 
       {isMuted && (
-        <button
-          type="button"
+        <Button
+          className="sermon-unmute"
           onClick={handleUnmute}
           aria-label="Unmute sermon audio"
-          style={{
-            position: 'absolute',
-            top: '1rem',
-            right: '1rem',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            padding: '0.625rem 1rem',
-            background: 'rgba(0, 0, 0, 0.7)',
-            color: '#ffffff',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            letterSpacing: '-0.01em',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-            zIndex: 2,
-            transition: 'background 0.2s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(0, 0, 0, 0.85)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(0, 0, 0, 0.7)';
-          }}
         >
           <svg
             width="16"
@@ -129,7 +104,7 @@ export default function SermonPlayer({
             <line x1="17" y1="9" x2="23" y2="15" />
           </svg>
           Tap to unmute
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -20,6 +20,7 @@ export default function VideoEmbed({ url, title }: VideoEmbedProps) {
         title={title}
         allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
         allowFullScreen
+        loading="lazy"
         style={{
           width: '100%',
           height: '100%',
