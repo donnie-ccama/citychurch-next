@@ -1,7 +1,29 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@ui-sdk/react/alert-dialog';
+import { Button } from '@ui-sdk/react/button';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+import { DateInput } from '@ui-sdk/react/date-input';
+import { Field, FieldLabel } from '@ui-sdk/react/field';
+import { Input } from '@ui-sdk/react/input';
+import { Textarea } from '@ui-sdk/react/textarea';
+import {
+  Toast,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+  createToaster,
+} from '@ui-sdk/react/toast';
 import {
   saveSermon,
   deleteSermon,
@@ -10,12 +32,16 @@ import {
   type VimeoPreview,
 } from './actions';
 import { Sermon } from '@/lib/types';
+import { SessionEndedNotice } from '../session-ended-notice';
+import '../admin-crud.css';
 
 interface Props {
   sermons: Sermon[];
 }
 
 type FormState = SaveSermonInput;
+
+const NEW_BUTTON = 'new';
 
 const blankForm: FormState = {
   title: '',
@@ -46,48 +72,55 @@ function fromSermon(s: Sermon): FormState {
   };
 }
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '0.625rem 0.875rem',
-  border: '1px solid var(--border-color)',
-  borderRadius: '8px',
-  backgroundColor: 'var(--bg-primary)',
-  color: 'var(--text-primary)',
-  fontFamily: 'Inter, sans-serif',
-  fontSize: '0.9375rem',
-  boxSizing: 'border-box',
-};
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  marginBottom: '0.375rem',
-  fontWeight: 500,
-  fontSize: '0.875rem',
-};
-
 function formatDuration(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m}m ${s}s`;
 }
 
+function errorText(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+// requireAdmin() in actions.ts throws this message when the session is gone.
+function isSessionError(e: unknown): boolean {
+  return e instanceof Error && e.message === 'Not authorized';
+}
+
 export default function SermonsAdminClient({ sermons }: Props) {
   const router = useRouter();
+  const headingId = useId();
+  const [toaster] = useState(() => createToaster());
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<FormState>(blankForm);
   const [vimeoPreview, setVimeoPreview] = useState<VimeoPreview | null>(null);
   const [vimeoError, setVimeoError] = useState<string | null>(null);
   const [vimeoLoading, setVimeoLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [saving, setSaving] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
+  const newButton = useRef<HTMLButtonElement>(null);
+  const deleteButtons = useRef(new Map<string, HTMLButtonElement>());
+  const focusAfterDelete = useRef<string | null>(null);
 
+  const visible = sermons.filter((s) => !deletedIds.includes(s.id));
   const isEdit = Boolean(form.id);
+
+  useEffect(() => () => void toaster.dismiss(), [toaster]);
+
+  useEffect(() => {
+    const target = focusAfterDelete.current;
+    if (target === null) return;
+    focusAfterDelete.current = null;
+    const element =
+      target === NEW_BUTTON ? newButton.current : deleteButtons.current.get(target);
+    element?.focus();
+  }, [deletedIds]);
 
   const openCreate = () => {
     setForm(blankForm);
     setVimeoPreview(null);
     setVimeoError(null);
-    setError(null);
     setShowForm(true);
   };
 
@@ -105,7 +138,6 @@ export default function SermonsAdminClient({ sermons }: Props) {
         : null
     );
     setVimeoError(null);
-    setError(null);
     setShowForm(true);
   };
 
@@ -114,13 +146,10 @@ export default function SermonsAdminClient({ sermons }: Props) {
     setForm(blankForm);
     setVimeoPreview(null);
     setVimeoError(null);
-    setError(null);
   };
 
-  const updateField = <K extends keyof FormState>(
-    key: K,
-    value: FormState[K]
-  ) => setForm((f) => ({ ...f, [key]: value }));
+  const updateField = <K extends keyof FormState>(key: K, value: FormState[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
 
   const handleVimeoBlur = async () => {
     if (!form.video_url.trim()) {
@@ -140,569 +169,244 @@ export default function SermonsAdminClient({ sermons }: Props) {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    startTransition(async () => {
-      try {
-        await saveSermon(form);
-        close();
-        router.refresh();
-      } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
-      }
-    });
+    if (saving) return;
+    setSaving(true);
+    try {
+      await saveSermon(form);
+      toaster.success('Sermon saved.');
+      close();
+      router.refresh();
+    } catch (e) {
+      if (isSessionError(e)) setSessionEnded(true);
+      else toaster.error(errorText(e));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleDelete = (sermon: Sermon) => {
-    if (
-      !window.confirm(
-        `Delete "${sermon.title}"? This permanently removes it from the site.`
-      )
-    ) {
+  const handleDelete = async (sermon: Sermon) => {
+    try {
+      await deleteSermon(sermon.id);
+    } catch (e) {
+      if (isSessionError(e)) setSessionEnded(true);
+      else toaster.error(errorText(e));
       return;
     }
-    startTransition(async () => {
-      try {
-        await deleteSermon(sermon.id);
-        router.refresh();
-      } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
-      }
-    });
+    const index = visible.findIndex((s) => s.id === sermon.id);
+    const next = visible[index + 1] ?? visible[index - 1];
+    focusAfterDelete.current = next ? next.id : NEW_BUTTON;
+    setDeletedIds((ids) => [...ids, sermon.id]);
+    toaster.success('Sermon deleted.');
+    router.refresh();
   };
 
   return (
-    <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '2rem',
-        }}
-      >
-        <h1 style={{ fontSize: '2rem', fontWeight: 700, margin: 0 }}>Sermons</h1>
+    <div className="admin-crud">
+      {sessionEnded && <SessionEndedNotice path="/admin/sermons" />}
+      <div className="admin-crud-header">
+        <h1>Sermons</h1>
         {!showForm && (
-          <button
-            type="button"
-            onClick={openCreate}
-            style={{
-              padding: '0.625rem 1.25rem',
-              backgroundColor: 'var(--accent)',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: '0.875rem',
-            }}
-          >
+          <Button ref={newButton} data-variant="solid" onClick={openCreate}>
             + New Sermon
-          </button>
+          </Button>
         )}
       </div>
 
       {showForm && (
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            backgroundColor: 'var(--bg-card)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '12px',
-            padding: '2rem',
-            marginBottom: '2rem',
-          }}
-        >
-          <h2
-            style={{
-              marginTop: 0,
-              marginBottom: '1.5rem',
-              fontSize: '1.25rem',
-              fontWeight: 600,
-            }}
-          >
-            {isEdit ? 'Edit sermon' : 'New sermon'}
-          </h2>
-
-          <div style={{ marginBottom: '1.25rem' }}>
-            <label style={labelStyle}>Title *</label>
-            <input
-              type="text"
-              required
-              value={form.title}
-              onChange={(e) => updateField('title', e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '1rem',
-              marginBottom: '1.25rem',
-            }}
-          >
-            <div>
-              <label style={labelStyle}>Speaker *</label>
-              <input
-                type="text"
+        <div className="admin-crud-card admin-crud-editor">
+          <h2 id={headingId}>{isEdit ? 'Edit sermon' : 'New sermon'}</h2>
+          <form aria-labelledby={headingId} onSubmit={handleSubmit} className="admin-crud-form">
+            <Field>
+              <FieldLabel>Title</FieldLabel>
+              <Input
                 required
-                value={form.speaker}
-                onChange={(e) => updateField('speaker', e.target.value)}
-                style={inputStyle}
+                value={form.title}
+                onValueChange={(value) => updateField('title', value)}
               />
-            </div>
-            <div>
-              <label style={labelStyle}>Series</label>
-              <input
-                type="text"
-                value={form.series}
-                onChange={(e) => updateField('series', e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-          </div>
+            </Field>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '1rem',
-              marginBottom: '1.25rem',
-            }}
-          >
-            <div>
-              <label style={labelStyle}>Sermon date *</label>
-              <input
-                type="date"
-                required
-                value={form.sermon_date}
-                onChange={(e) => updateField('sermon_date', e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-            <div>
-              <label style={labelStyle}>Scripture reference</label>
-              <input
-                type="text"
-                placeholder="e.g. Ephesians 5:21–33"
-                value={form.scripture_reference}
-                onChange={(e) =>
-                  updateField('scripture_reference', e.target.value)
-                }
-                style={inputStyle}
-              />
-            </div>
-          </div>
-
-          <div style={{ marginBottom: '1.25rem' }}>
-            <label style={labelStyle}>Vimeo URL</label>
-            <input
-              type="url"
-              placeholder="https://vimeo.com/1172206088 or https://player.vimeo.com/video/…"
-              value={form.video_url}
-              onChange={(e) => updateField('video_url', e.target.value)}
-              onBlur={handleVimeoBlur}
-              style={inputStyle}
-            />
-            {vimeoLoading && (
-              <p
-                style={{
-                  marginTop: '0.5rem',
-                  fontSize: '0.8125rem',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                Looking up Vimeo metadata…
-              </p>
-            )}
-            {vimeoError && !vimeoLoading && (
-              <p
-                style={{
-                  marginTop: '0.5rem',
-                  fontSize: '0.8125rem',
-                  color: '#dc2626',
-                }}
-              >
-                {vimeoError}
-              </p>
-            )}
-            {vimeoPreview && !vimeoLoading && (
-              <div
-                style={{
-                  marginTop: '0.75rem',
-                  display: 'flex',
-                  gap: '1rem',
-                  alignItems: 'center',
-                  padding: '0.75rem',
-                  backgroundColor: 'var(--bg-secondary)',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={vimeoPreview.thumbnail_url}
-                  alt={vimeoPreview.title}
-                  style={{
-                    width: '120px',
-                    aspectRatio: '16/9',
-                    objectFit: 'cover',
-                    borderRadius: '4px',
-                    flexShrink: 0,
-                  }}
+            <div className="admin-crud-row">
+              <Field>
+                <FieldLabel>Speaker</FieldLabel>
+                <Input
+                  required
+                  value={form.speaker}
+                  onValueChange={(value) => updateField('speaker', value)}
                 />
-                <div style={{ minWidth: 0, fontSize: '0.875rem' }}>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontWeight: 600,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {vimeoPreview.title}
-                  </p>
-                  <p
-                    style={{
-                      margin: '0.25rem 0 0',
-                      color: 'var(--text-muted)',
-                      fontSize: '0.8125rem',
-                    }}
-                  >
-                    {vimeoPreview.author_name} ·{' '}
-                    {formatDuration(vimeoPreview.duration)} · ID{' '}
-                    {vimeoPreview.vimeo_id}
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div style={{ marginBottom: '1.25rem' }}>
-            <label style={labelStyle}>Description</label>
-            <textarea
-              value={form.description}
-              onChange={(e) => updateField('description', e.target.value)}
-              style={{ ...inputStyle, minHeight: '100px', resize: 'vertical' }}
-            />
-          </div>
-
-          <div style={{ marginBottom: '1.25rem' }}>
-            <label style={labelStyle}>Transcript (markdown)</label>
-            <textarea
-              value={form.transcript_markdown}
-              onChange={(e) =>
-                updateField('transcript_markdown', e.target.value)
-              }
-              placeholder="Use # for headings, > for quotes, **bold**, *italic*, - for lists."
-              style={{
-                ...inputStyle,
-                minHeight: '300px',
-                resize: 'vertical',
-                fontFamily:
-                  "'SF Mono', 'Menlo', 'Monaco', 'Consolas', monospace",
-                fontSize: '0.875rem',
-                lineHeight: 1.5,
-              }}
-            />
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              gap: '1.5rem',
-              marginBottom: '1.5rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                cursor: 'pointer',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={form.featured}
-                onChange={(e) => updateField('featured', e.target.checked)}
-                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-              />
-              <span style={{ fontSize: '0.875rem' }}>Featured</span>
-            </label>
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                cursor: 'pointer',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={form.published}
-                onChange={(e) => updateField('published', e.target.checked)}
-                style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-              />
-              <span style={{ fontSize: '0.875rem' }}>Published</span>
-            </label>
-          </div>
-
-          {error && (
-            <div
-              style={{
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid #ef4444',
-                color: '#b91c1c',
-                borderRadius: '8px',
-                padding: '0.75rem 1rem',
-                marginBottom: '1rem',
-                fontSize: '0.875rem',
-              }}
-            >
-              {error}
+              </Field>
+              <Field>
+                <FieldLabel>Series</FieldLabel>
+                <Input
+                  value={form.series}
+                  onValueChange={(value) => updateField('series', value)}
+                />
+              </Field>
             </div>
-          )}
 
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
-            <button
-              type="submit"
-              disabled={pending}
-              style={{
-                padding: '0.625rem 1.25rem',
-                backgroundColor: pending
-                  ? 'var(--text-muted)'
-                  : 'var(--accent)',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: pending ? 'not-allowed' : 'pointer',
-                fontWeight: 600,
-                fontSize: '0.875rem',
-              }}
-            >
-              {pending ? 'Saving…' : isEdit ? 'Save changes' : 'Create sermon'}
-            </button>
-            <button
-              type="button"
-              onClick={close}
-              disabled={pending}
-              style={{
-                padding: '0.625rem 1.25rem',
-                backgroundColor: 'transparent',
-                color: 'var(--text-secondary)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '8px',
-                cursor: pending ? 'not-allowed' : 'pointer',
-                fontWeight: 500,
-                fontSize: '0.875rem',
-              }}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
+            <div className="admin-crud-row">
+              <Field>
+                <FieldLabel>Sermon date</FieldLabel>
+                <DateInput
+                  required
+                  value={form.sermon_date || null}
+                  onValueChange={(value) => updateField('sermon_date', value ?? '')}
+                />
+              </Field>
+              <Field>
+                <FieldLabel>Scripture reference</FieldLabel>
+                <Input
+                  placeholder="e.g. Ephesians 5:21–33"
+                  value={form.scripture_reference}
+                  onValueChange={(value) => updateField('scripture_reference', value)}
+                />
+              </Field>
+            </div>
 
-      {!showForm && error && (
-        <div
-          style={{
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid #ef4444',
-            color: '#b91c1c',
-            borderRadius: '8px',
-            padding: '0.75rem 1rem',
-            marginBottom: '1rem',
-            fontSize: '0.875rem',
-          }}
-        >
-          {error}
+            <Field>
+              <FieldLabel>Vimeo URL</FieldLabel>
+              <Input
+                type="url"
+                placeholder="https://vimeo.com/1172206088 or https://player.vimeo.com/video/…"
+                value={form.video_url}
+                onValueChange={(value) => updateField('video_url', value)}
+                onBlur={handleVimeoBlur}
+              />
+              {vimeoLoading && <p className="admin-crud-note">Looking up Vimeo metadata…</p>}
+              {vimeoError && !vimeoLoading && (
+                <p className="admin-crud-note" data-error>
+                  {vimeoError}
+                </p>
+              )}
+              {vimeoPreview && !vimeoLoading && (
+                <div className="admin-crud-preview">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Vimeo thumbnail URL. next/image needs remote-domain config. */}
+                  <img src={vimeoPreview.thumbnail_url} alt={vimeoPreview.title} />
+                  <div>
+                    <p>{vimeoPreview.title}</p>
+                    <p className="admin-crud-muted">
+                      {vimeoPreview.author_name} · {formatDuration(vimeoPreview.duration)} · ID{' '}
+                      {vimeoPreview.vimeo_id}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </Field>
+
+            <Field>
+              <FieldLabel>Description</FieldLabel>
+              <Textarea
+                className="admin-crud-textarea"
+                value={form.description}
+                onValueChange={(value) => updateField('description', value)}
+              />
+            </Field>
+
+            <Field>
+              <FieldLabel>Transcript (markdown)</FieldLabel>
+              <Textarea
+                className="admin-crud-mono"
+                placeholder="Use # for headings, > for quotes, **bold**, *italic*, - for lists."
+                value={form.transcript_markdown}
+                onValueChange={(value) => updateField('transcript_markdown', value)}
+              />
+            </Field>
+
+            <div className="admin-crud-checks">
+              <label className="admin-crud-check">
+                <Checkbox
+                  checked={form.featured}
+                  onCheckedChange={(checked) => updateField('featured', checked === true)}
+                >
+                  <CheckboxIndicator aria-hidden="true">&#10003;</CheckboxIndicator>
+                </Checkbox>
+                Featured
+              </label>
+              <label className="admin-crud-check">
+                <Checkbox
+                  checked={form.published}
+                  onCheckedChange={(checked) => updateField('published', checked === true)}
+                >
+                  <CheckboxIndicator aria-hidden="true">&#10003;</CheckboxIndicator>
+                </Checkbox>
+                Published
+              </label>
+            </div>
+
+            <div className="admin-crud-actions">
+              <Button
+                type="submit"
+                data-variant="solid"
+                disabled={saving}
+                focusableWhenDisabled
+                aria-busy={saving || undefined}
+              >
+                {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Create sermon'}
+              </Button>
+              <Button onClick={close} disabled={saving}>
+                Cancel
+              </Button>
+            </div>
+          </form>
         </div>
       )}
 
-      <div
-        style={{
-          backgroundColor: 'var(--bg-card)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '12px',
-          overflow: 'hidden',
-        }}
-      >
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <div className="admin-crud-card admin-crud-table-wrap">
+        <table className="admin-crud-table">
           <thead>
-            <tr
-              style={{
-                backgroundColor: 'var(--bg-secondary)',
-                borderBottom: '1px solid var(--border-color)',
-              }}
-            >
-              {['Title', 'Speaker', 'Series', 'Date', 'Status', 'Actions'].map(
-                (h, i) => (
-                  <th
-                    key={h}
-                    style={{
-                      padding: '0.875rem 1rem',
-                      textAlign: i === 5 ? 'right' : 'left',
-                      fontWeight: 600,
-                      fontSize: '0.75rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    {h}
-                  </th>
-                )
-              )}
+            <tr>
+              <th>Title</th>
+              <th>Speaker</th>
+              <th>Series</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th data-align="end">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {sermons.length === 0 ? (
+            {visible.length === 0 ? (
               <tr>
-                <td
-                  colSpan={6}
-                  style={{
-                    padding: '3rem',
-                    textAlign: 'center',
-                    color: 'var(--text-muted)',
-                    fontSize: '0.9375rem',
-                  }}
-                >
+                <td colSpan={6} className="admin-crud-empty">
                   No sermons yet — click &ldquo;+ New Sermon&rdquo; to add one.
                 </td>
               </tr>
             ) : (
-              sermons.map((s, idx) => (
-                <tr
-                  key={s.id}
-                  style={{
-                    borderBottom:
-                      idx === sermons.length - 1
-                        ? 'none'
-                        : '1px solid var(--border-color)',
-                  }}
-                >
-                  <td style={{ padding: '0.875rem 1rem', fontWeight: 500 }}>
+              visible.map((s) => (
+                <tr key={s.id}>
+                  <td className="admin-crud-title">
                     {s.title}
                     {!s.vimeo_id && s.video_url && (
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          marginLeft: '0.5rem',
-                          fontSize: '0.6875rem',
-                          color: 'var(--text-muted)',
-                          fontWeight: 400,
-                        }}
-                      >
-                        (non-Vimeo URL)
-                      </span>
+                      <span className="admin-crud-muted"> (non-Vimeo URL)</span>
                     )}
                   </td>
-                  <td
-                    style={{
-                      padding: '0.875rem 1rem',
-                      color: 'var(--text-secondary)',
-                      fontSize: '0.875rem',
-                    }}
-                  >
-                    {s.speaker}
-                  </td>
-                  <td
-                    style={{
-                      padding: '0.875rem 1rem',
-                      color: 'var(--text-secondary)',
-                      fontSize: '0.875rem',
-                    }}
-                  >
-                    {s.series || '—'}
-                  </td>
-                  <td
-                    style={{
-                      padding: '0.875rem 1rem',
-                      color: 'var(--text-secondary)',
-                      fontSize: '0.875rem',
-                    }}
-                  >
-                    {s.sermon_date}
-                  </td>
-                  <td style={{ padding: '0.875rem 1rem' }}>
-                    <span
-                      style={{
-                        padding: '0.125rem 0.5rem',
-                        borderRadius: '4px',
-                        fontSize: '0.6875rem',
-                        fontWeight: 600,
-                        backgroundColor: s.published
-                          ? 'rgba(34, 197, 94, 0.1)'
-                          : 'rgba(107, 114, 128, 0.1)',
-                        color: s.published ? '#16a34a' : '#6b7280',
-                      }}
-                    >
+                  <td className="admin-crud-muted">{s.speaker}</td>
+                  <td className="admin-crud-muted">{s.series || '—'}</td>
+                  <td className="admin-crud-muted">{s.sermon_date}</td>
+                  <td>
+                    <span className="admin-crud-badge" data-on={s.published || undefined}>
                       {s.published ? 'Published' : 'Draft'}
                     </span>
                     {s.featured && (
-                      <span
-                        style={{
-                          marginLeft: '0.375rem',
-                          padding: '0.125rem 0.5rem',
-                          borderRadius: '4px',
-                          fontSize: '0.6875rem',
-                          fontWeight: 600,
-                          backgroundColor: 'rgba(194, 65, 12, 0.1)',
-                          color: '#c2410c',
-                        }}
-                      >
+                      <span className="admin-crud-badge" data-on>
                         Featured
                       </span>
                     )}
                   </td>
-                  <td
-                    style={{
-                      padding: '0.875rem 1rem',
-                      textAlign: 'right',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => openEdit(s)}
-                      disabled={pending}
-                      style={{
-                        padding: '0.375rem 0.875rem',
-                        backgroundColor: 'transparent',
-                        color: 'var(--accent)',
-                        border: '1px solid var(--accent)',
-                        borderRadius: '6px',
-                        cursor: pending ? 'not-allowed' : 'pointer',
-                        fontSize: '0.8125rem',
-                        fontWeight: 500,
-                        marginRight: '0.375rem',
-                      }}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(s)}
-                      disabled={pending}
-                      style={{
-                        padding: '0.375rem 0.875rem',
-                        backgroundColor: 'transparent',
-                        color: '#dc2626',
-                        border: '1px solid #dc2626',
-                        borderRadius: '6px',
-                        cursor: pending ? 'not-allowed' : 'pointer',
-                        fontSize: '0.8125rem',
-                        fontWeight: 500,
-                      }}
-                    >
-                      Delete
-                    </button>
+                  <td data-align="end">
+                    <div className="admin-crud-row-actions">
+                      <Button aria-label={`Edit ${s.title}`} onClick={() => openEdit(s)}>
+                        Edit
+                      </Button>
+                      <DeleteSermonButton
+                        sermon={s}
+                        onDelete={handleDelete}
+                        triggerRef={(el) => {
+                          if (el) deleteButtons.current.set(s.id, el);
+                          else deleteButtons.current.delete(s.id);
+                        }}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))
@@ -710,6 +414,59 @@ export default function SermonsAdminClient({ sermons }: Props) {
           </tbody>
         </table>
       </div>
+
+      <ToastRegion toaster={toaster}>
+        {() => (
+          <Toast>
+            <div data-slot="stack">
+              <ToastTitle />
+              <ToastDescription />
+            </div>
+          </Toast>
+        )}
+      </ToastRegion>
     </div>
+  );
+}
+
+function DeleteSermonButton({
+  sermon,
+  onDelete,
+  triggerRef,
+}: {
+  sermon: Sermon;
+  onDelete: (sermon: Sermon) => Promise<void>;
+  triggerRef: (el: HTMLButtonElement | null) => void;
+}) {
+  return (
+    <AlertDialog pendingAnnouncement="Deleting sermon">
+      <AlertDialogTrigger
+        ref={triggerRef}
+        data-variant="destructive"
+        aria-label={`Delete ${sermon.title}`}
+      >
+        Delete
+      </AlertDialogTrigger>
+      <AlertDialogBackdrop />
+      <AlertDialogContent className="admin-crud-dialog">
+        <div data-slot="stack">
+          <AlertDialogTitle>Delete “{sermon.title}”?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This permanently removes it from the site.
+          </AlertDialogDescription>
+        </div>
+        <div data-slot="row">
+          <AlertDialogClose>Keep sermon</AlertDialogClose>
+          <AlertDialogClose
+            data-variant="destructive"
+            value="confirm"
+            data-agent-confirm={`Deletes the sermon “${sermon.title}”`}
+            action={() => onDelete(sermon)}
+          >
+            Delete forever
+          </AlertDialogClose>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
