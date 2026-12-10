@@ -7,7 +7,7 @@ export const dynamic='force-dynamic';
 export default async function TicketPage({params}:{params:Promise<{token:string}>}) {
   const {token}=await params;
   const info=await getChristmasTicket(token);
-  if(!info) return <div className="ticket-card"><h1>Ticket unavailable</h1><p>This ticket may have expired or been replaced. Please contact Citychurch or ask a staff member at the door.</p><Link href="/check-in">Staff check-in</Link></div>;
+  if(!info) return <div className="ticket-card"><h1>Ticket unavailable</h1><p>This ticket may have expired or been replaced. Please contact Citychurch or ask a staff member at the door.</p><p>Call <a href="tel:+18063710089">(806) 371-0089</a> or use the <Link href="/contact">contact page</Link>.</p><Link href="/check-in">Staff check-in</Link></div>;
   const staff=await christmasStaff();
   const origin=process.env.NEXT_PUBLIC_SITE_URL;
   if(!origin) throw new Error('Ticket website URL not configured');
