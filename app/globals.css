@@ -3257,3 +3257,18 @@ body.themed-transition {
 .service-times-bar a:last-child {
   font-weight: 700;
 }
+
+.site-theme-toggle {
+  width: auto;
+  height: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.site-theme-toggle:hover {
+  background: var(--bg-muted);
+}
