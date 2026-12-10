@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   createDialogController,
   Dialog,
@@ -17,6 +17,7 @@ interface ProofOfLifeGridProps {
 
 export default function ProofOfLifeGrid({ initialSubmissions }: ProofOfLifeGridProps) {
   const [submissions] = useState<ProofOfLifeSubmission[]>(initialSubmissions);
+  const openerRef = useRef<HTMLElement | null>(null);
   const [controller] = useState(() => createDialogController<ProofOfLifeSubmission>());
 
   if (submissions.length === 0) {
@@ -40,7 +41,13 @@ export default function ProofOfLifeGrid({ initialSubmissions }: ProofOfLifeGridP
   return (
     <>
       {/* Masonry Layout */}
-      <div className="pol-masonry">
+      <div
+        className="pol-masonry"
+        onClickCapture={(e) => {
+          const card = (e.target as HTMLElement).closest<HTMLElement>('[data-pol-id]');
+          if (card) openerRef.current = card;
+        }}
+      >
         {submissions.map((submission) => (
           <div key={submission.id} className="reveal pol-masonry-item">
             <ProofOfLifeCard submission={submission} controller={controller} />
@@ -75,7 +82,11 @@ export default function ProofOfLifeGrid({ initialSubmissions }: ProofOfLifeGridP
 
       <Dialog controller={controller}>
         <DialogBackdrop className="pol-backdrop" />
-        <DialogContent<ProofOfLifeSubmission> className="pol-dialog">
+        <DialogContent<ProofOfLifeSubmission>
+          className="pol-dialog"
+          // Safari does not focus a button on click, so return focus to the card that opened the dialog.
+          finalFocus={() => openerRef.current}
+        >
           {(state) => {
             const selected = state.payload;
             if (!selected) return null;

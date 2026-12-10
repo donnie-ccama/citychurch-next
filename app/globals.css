@@ -1496,6 +1496,12 @@ body.themed-transition {
   break-inside: avoid;
 }
 
+.pol-card:focus-visible,
+.pol-dialog-close:focus-visible {
+  outline: 3px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
 .pol-card-photo {
   display: block;
   width: 100%;

@@ -81,6 +81,29 @@ test("the Close button closes the dialog and focus returns to the card", async (
   await waitFor(() => expect(document.activeElement).toBe(card))
 })
 
+test("focus returns to the card even when the click did not focus it", async () => {
+  const user = renderGrid()
+  const card = screen.getAllByRole("button")[1]
+  // Another card has focus first. Safari does not focus a button on a mouse click.
+  await user.tab()
+  card.addEventListener("mousedown", (e) => e.preventDefault())
+  await user.click(card)
+  await screen.findByRole("dialog")
+  expect(document.activeElement).not.toBe(card)
+  await user.keyboard("{Escape}")
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  await waitFor(() => expect(document.activeElement).toBe(card))
+})
+
+test("a click on the backdrop closes the dialog", async () => {
+  const user = renderGrid()
+  await user.click(screen.getAllByRole("button")[0])
+  await screen.findByRole("dialog")
+  const backdrop = document.querySelector(".pol-backdrop") as HTMLElement
+  await user.click(backdrop)
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+})
+
 test("it shows the empty message when there are no photos", () => {
   render(<ProofOfLifeGrid initialSubmissions={[]} />)
   expect(screen.getByText(/No photos yet/)).toBeTruthy()

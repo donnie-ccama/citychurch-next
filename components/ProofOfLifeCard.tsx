@@ -30,6 +30,7 @@ export default function ProofOfLifeCard({
       controller={controller}
       payload={submission}
       className="pol-card card-hover"
+      data-pol-id={submission.id}
     >
       {/* Photo: natural aspect ratio, no cropping */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
