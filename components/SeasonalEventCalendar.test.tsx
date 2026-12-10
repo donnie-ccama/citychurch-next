@@ -4,7 +4,7 @@ import { createAgent } from "@ui-sdk/react/agent"
 import { expect, test } from "vitest"
 
 import type { SeasonEvent } from "@/lib/seasonal-events"
-import { FocusMonthHero } from "./SeasonalEventCalendar"
+import { FocusMonthHero, WholeSeasonCalendar } from "./SeasonalEventCalendar"
 
 const base = {
   sortTime: "10:00",
@@ -82,4 +82,37 @@ test("an agent can find the month picker and change the month", async () => {
   })
   expect(result.ok, result.error?.message).toBe(true)
   expect(screen.getByLabelText("November 2026 event calendar")).toBeTruthy()
+})
+
+function setupWhole() {
+  return render(<WholeSeasonCalendar events={events} todayIso={today} />)
+}
+
+test("whole season: the popover opens on an event day and Escape closes it with focus on the day", async () => {
+  const user = userEvent.setup()
+  setupWhole()
+  const day = screen.getByRole("button", { name: /Harvest Night, 6 PM/ })
+  await user.click(day)
+  const popover = await screen.findByRole("dialog")
+  expect(within(popover).getByRole("link", { name: /Plan your visit/ })).toBeTruthy()
+  await user.keyboard("{Escape}")
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  expect(document.activeElement).toBe(day)
+})
+
+test("whole season: opening a day in a second month closes the first popover", async () => {
+  const user = userEvent.setup()
+  setupWhole()
+  const october = screen.getByRole("button", { name: /Harvest Night, 6 PM/ })
+  const november = screen.getByRole("button", { name: /Thanks Lunch, 12 PM/ })
+  await user.click(october)
+  await screen.findByRole("dialog")
+  await user.click(november)
+  await waitFor(() => {
+    const dialogs = screen.getAllByRole("dialog")
+    expect(dialogs).toHaveLength(1)
+    expect(within(dialogs[0]).getByText("Thanks Lunch")).toBeTruthy()
+  })
+  expect(october.getAttribute("aria-expanded")).toBe("false")
+  expect(november.getAttribute("aria-expanded")).toBe("true")
 })
