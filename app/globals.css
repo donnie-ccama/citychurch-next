@@ -3880,3 +3880,33 @@ body.themed-transition {
   padding: 0;
   border: 0;
 }
+
+/* Cancel reservation dialog (ui-sdk alert-dialog). */
+.cancel-reservation-trigger {
+  height: auto;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid color-mix(in oklch, var(--ui-destructive) 35%, transparent);
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--ui-destructive);
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.cancel-reservation-error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--ui-destructive) 35%, transparent);
+  border-radius: 8px;
+  background-color: color-mix(in oklch, var(--ui-destructive) 8%, transparent);
+  color: var(--ui-destructive);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.cancel-reservation-error:empty {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}

@@ -1,6 +1,17 @@
 'use client';
 
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@ui-sdk/react/alert-dialog';
 import { cancelChristmasReservation } from '@/app/admin/christmas/actions';
+
+const CANCEL_ERROR = 'We could not cancel this reservation. Try again.';
 
 export default function CancelChristmasReservationButton({
   reservationId,
@@ -9,32 +20,52 @@ export default function CancelChristmasReservationButton({
   reservationId: string;
   contactName: string;
 }) {
+  async function cancelReservation() {
+    const formData = new FormData();
+    formData.set('reservationId', reservationId);
+    try {
+      await cancelChristmasReservation(formData);
+    } catch {
+      throw new Error(CANCEL_ERROR);
+    }
+  }
+
   return (
-    <form
-      action={cancelChristmasReservation}
-      onSubmit={(event) => {
-        if (!window.confirm(`Cancel ${contactName}’s Christmas reservation and free up their seats?`)) {
-          event.preventDefault();
-        }
-      }}
-    >
-      <input type="hidden" name="reservationId" value={reservationId} />
-      <button
-        type="submit"
-        style={{
-          padding: '0.45rem 0.7rem',
-          backgroundColor: 'transparent',
-          border: '1px solid rgba(220, 38, 38, 0.35)',
-          borderRadius: '6px',
-          color: '#b91c1c',
-          fontSize: '0.75rem',
-          fontWeight: 650,
-          cursor: 'pointer',
-          whiteSpace: 'nowrap',
-        }}
+    <AlertDialog pendingAnnouncement="Cancelling reservation">
+      <AlertDialogTrigger
+        className="cancel-reservation-trigger"
+        aria-label={`Cancel ${contactName}’s reservation`}
       >
         Cancel
-      </button>
-    </form>
+      </AlertDialogTrigger>
+      <AlertDialogBackdrop />
+      <AlertDialogContent className="cancel-reservation-dialog">
+        <div data-slot="stack">
+          <AlertDialogTitle>Cancel this reservation?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This cancels the reservation for {contactName} and frees their seats.
+          </AlertDialogDescription>
+        </div>
+        <AlertDialogClose
+          data-variant="solid"
+          value="confirm"
+          data-agent-confirm={`Cancels the Christmas reservation for ${contactName} and frees their seats`}
+          action={cancelReservation}
+          render={(props, state) => (
+            <div data-slot="stack">
+              <p className="cancel-reservation-error" role="alert">
+                {state.error instanceof Error ? state.error.message : ''}
+              </p>
+              <div data-slot="row">
+                <AlertDialogClose>Keep my reservation</AlertDialogClose>
+                <button {...props}>
+                  {state.pending ? 'Cancelling…' : 'Cancel reservation'}
+                </button>
+              </div>
+            </div>
+          )}
+        />
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
