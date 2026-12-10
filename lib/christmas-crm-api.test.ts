@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createChristmasCrmApi, matchChristmasGuest, crmApprovalStatus, type CrmGuest, type CrmArrival} from './christmas-crm-api.ts';
+import {createChristmasCrmApi, matchChristmasGuest, crmApprovalStatus, isCrmStaffGuestCountEdit, type CrmGuest, type CrmArrival} from './christmas-crm-api.ts';
 const guest: CrmGuest = {id:'g',name:'A Family - party of 4 - CC26-12345678',websiteConfirmationCode:null,christmasApproval:'PENDING',registeredGuests:4,websiteRevision:0,updatedAt:'2026-12-09T12:00:00Z',meetingId:'m'};
 const arrival: CrmArrival = {id:'a',guestId:'g',confirmationCode:'CC26-12345678',eventDate:'2026-12-15',guestsArrived:2,checkedInAt:'2026-12-15T23:00:00Z',staffEmail:'staff@example.test'};
 const api = (handler: (query:string,variables:Record<string,unknown>)=>unknown) => createChristmasCrmApi({url:'https://crm.example.test',key:'test-key'},async (_url,options) => {
@@ -41,4 +41,14 @@ test('CRM errors and unavailable writes are not acknowledged as delivered',async
 test('guest reconciliation follows all pages',async()=>{
  const client=api((_query,vars)=>({meetingGuests:{edges:[{node:{...guest,id:vars.after?'second':'first'}}],pageInfo:{hasNextPage:!vars.after,endCursor:'cursor'}}}));
  assert.deepEqual((await client.listGuests()).map(g=>g.id),['first','second']);
+});
+test('a CRM guest count edit is a staff edit only when the website revision did not change',()=>{
+ const synced={...guest,websiteConfirmationCode:'CC26-12345678',websiteRevision:2,registeredGuests:6};
+ assert.equal(isCrmStaffGuestCountEdit(synced,{status:'confirmed',guest_count:5,crm_revision:2}),true);
+ assert.equal(isCrmStaffGuestCountEdit(synced,{status:'waitlisted',guest_count:5,crm_revision:2}),true);
+ assert.equal(isCrmStaffGuestCountEdit(synced,{status:'confirmed',guest_count:6,crm_revision:2}),false,'same count');
+ assert.equal(isCrmStaffGuestCountEdit(synced,{status:'confirmed',guest_count:5,crm_revision:3}),false,'the website changed after the last sync');
+ assert.equal(isCrmStaffGuestCountEdit(synced,{status:'cancelled',guest_count:5,crm_revision:2}),false,'cancelled reservation');
+ assert.equal(isCrmStaffGuestCountEdit({...synced,registeredGuests:null},{status:'confirmed',guest_count:5,crm_revision:2}),false,'empty CRM count');
+ assert.equal(isCrmStaffGuestCountEdit({...synced,websiteConfirmationCode:null},{status:'confirmed',guest_count:5,crm_revision:2}),false,'guest not linked yet');
 });

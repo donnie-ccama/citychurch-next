@@ -84,6 +84,18 @@ export function matchChristmasGuest(guests: CrmGuest[], code: string): CrmGuest 
   return matches[0] ?? null;
 }
 
+// Each website change adds one to the revision. So a different count with the
+// same revision can only come from a staff edit in the CRM.
+export function isCrmStaffGuestCountEdit(
+  guest: Pick<CrmGuest, 'websiteConfirmationCode' | 'registeredGuests' | 'websiteRevision'>,
+  reservation: {status: string; guest_count: number; crm_revision: number},
+) {
+  return Boolean(guest.websiteConfirmationCode) && guest.registeredGuests !== null
+    && guest.websiteRevision === reservation.crm_revision
+    && guest.registeredGuests !== reservation.guest_count
+    && ['confirmed', 'waitlisted'].includes(reservation.status);
+}
+
 export function crmApprovalStatus(value: string | null) {
   switch (value) {
     case null: case 'PENDING': return 'pending';
