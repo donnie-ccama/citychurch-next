@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createAgent } from "@ui-sdk/react/agent"
-import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, expect, type MockInstance, test, vi } from "vitest"
 import MediaAdminPage from "./page"
 
 let approve = false
@@ -9,7 +9,7 @@ const agent = createAgent({ allow: (step) => !step.confirm || approve })
 
 let alertSpy: ReturnType<typeof vi.spyOn>
 let confirmSpy: ReturnType<typeof vi.spyOn>
-let logSpy: ReturnType<typeof vi.spyOn>
+let logSpy: MockInstance<typeof console.log>
 let fetchMock: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
