@@ -4532,3 +4532,184 @@ body.themed-transition {
     transition: none;
   }
 }
+
+/* Disclosures (ui-sdk collapsible): home hero service times and staff delivery queue. */
+.service-times {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 10;
+}
+
+.service-times-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-radius 0.3s ease, background 0.2s ease;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.service-times-trigger[data-open] {
+  border-radius: 10px 10px 0 0;
+}
+
+.service-times-trigger:focus-visible {
+  outline: 3px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+.service-times-chevron {
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+.service-times-trigger[data-open] .service-times-chevron {
+  transform: rotate(180deg);
+}
+
+.service-times-panel {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height 0.3s ease;
+}
+
+.service-times-panel:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+
+.service-times-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  padding: 0.75rem 1.25rem 1rem;
+  min-width: 240px;
+}
+
+.service-times-heading {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+.service-times-list {
+  list-style: none;
+  margin: 0.375rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.service-times-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.service-times-label {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.service-times-time {
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.service-times-rule {
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  margin: 0;
+}
+
+.service-times-rule-spaced {
+  margin: 0 0 0.75rem;
+}
+
+.service-times-link {
+  display: block;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  transition: background 0.2s ease;
+}
+
+.service-times-link:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.service-times-link:focus-visible {
+  outline: 3px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+.delivery-queue-trigger {
+  display: block;
+  width: 100%;
+  margin: 1rem 0 0;
+  padding: 0.5rem 0;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.delivery-queue-trigger:focus-visible {
+  outline: 3px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+.delivery-queue-panel {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height 0.3s ease;
+}
+
+.delivery-queue-panel:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-times-trigger,
+  .service-times-chevron,
+  .service-times-panel,
+  .service-times-link,
+  .delivery-queue-panel {
+    transition: none;
+  }
+}
