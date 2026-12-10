@@ -406,11 +406,10 @@ export default async function SermonDetailPage({ params }: PageProps) {
             >
               More sermons
             </h2>
-            <div role="list">
+            <ul className="plain-list">
               {related.map((r, idx) => (
-                <div
+                <li
                   key={r.id}
-                  role="listitem"
                   className="reveal"
                   style={{
                     borderBottom:
@@ -428,9 +427,9 @@ export default async function SermonDetailPage({ params }: PageProps) {
                     description={r.description}
                     thumbnail_url={r.thumbnail_url}
                   />
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
       )}

@@ -183,7 +183,7 @@ export default function ResourcesPage() {
         </div>
       </section>
 
-      {/* MORE COMING SOON */}
+      {/* SUGGESTIONS */}
       <section style={{ padding: '6rem 1.5rem', backgroundColor: 'var(--bg-primary)' }}>
         <div style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'center' }} className="reveal">
           <div
@@ -200,9 +200,6 @@ export default function ResourcesPage() {
             <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-color)' }} />
           </div>
 
-          <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.03em', marginBottom: '1.5rem' }}>
-            More Resources Coming Soon
-          </h2>
           <p style={{ fontSize: '1.0625rem', color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: '2rem' }}>
             We&rsquo;re always building new tools for our community. If you have an idea for a resource that would help families in Amarillo, we&rsquo;d love to hear it.
           </p>

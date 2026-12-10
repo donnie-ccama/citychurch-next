@@ -123,11 +123,10 @@ export default async function Sermons() {
                 <div className="reveal">
                   <SectionHeader label="Archive" title="All Sermons" />
                 </div>
-                <div role="list">
+                <ul className="plain-list">
                   {rest.map((sermon, idx) => (
-                    <div
+                    <li
                       key={sermon.id}
-                      role="listitem"
                       className="reveal"
                       style={{
                         borderBottom:
@@ -145,9 +144,9 @@ export default async function Sermons() {
                         description={sermon.description}
                         thumbnail_url={sermon.thumbnail_url}
                       />
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             </section>
           )}

@@ -465,7 +465,7 @@ export default function About() {
             </div>
             <h3 style={{ fontWeight: 700, fontSize: '1.25rem', letterSpacing: '-0.02em', marginBottom: '1rem' }}>Our Team</h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '1.0625rem', lineHeight: 1.7 }}>
-              Citychurch is led by faithful servants who have given their lives to the children and families of Amarillo. Team bios coming soon.
+              Citychurch is led by faithful servants who have given their lives to the children and families of Amarillo.
             </p>
           </div>
 
