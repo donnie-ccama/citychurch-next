@@ -1760,6 +1760,9 @@ body.themed-transition {
   h2 {
     font-size: 1.5rem !important;
   }
+  .footer-heading {
+    font-size: 0.8125rem !important;
+  }
 
   /* CTA buttons: full width */
   [style*="display: inline-flex"],
@@ -3300,4 +3303,13 @@ body.themed-transition {
   border-left-color: var(--accent);
   color: var(--accent);
   font-weight: 600;
+}
+
+.footer-heading {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
 }

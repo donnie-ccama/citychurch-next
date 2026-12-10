@@ -85,14 +85,7 @@ export default function Footer() {
           {/* Navigate */}
           <div>
             <h2
-              style={{
-                fontWeight: 600,
-                fontSize: '0.8125rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                color: 'var(--text-muted)',
-                marginBottom: '1rem',
-              }}
+              className="footer-heading"
             >
               Navigate
             </h2>
@@ -115,14 +108,7 @@ export default function Footer() {
           {/* Connect */}
           <div>
             <h2
-              style={{
-                fontWeight: 600,
-                fontSize: '0.8125rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                color: 'var(--text-muted)',
-                marginBottom: '1rem',
-              }}
+              className="footer-heading"
             >
               Connect
             </h2>
