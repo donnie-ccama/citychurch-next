@@ -3229,3 +3229,31 @@ body.themed-transition {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
+
+.service-times-bar {
+  align-items: center;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  gap: 0.25rem 1.5rem;
+  justify-content: center;
+  line-height: 1.4;
+  padding: 0.5rem 1rem;
+}
+
+.service-times-bar p {
+  margin: 0;
+}
+
+.service-times-bar a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.service-times-bar a:last-child {
+  font-weight: 700;
+}
