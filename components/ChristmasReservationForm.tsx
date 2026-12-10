@@ -24,6 +24,8 @@ import { readError } from '@/lib/form-error';
 
 const FALLBACK_ERROR =
   'We could not save your reservation. Call (806) 371-0089 or email info@citykid.me.';
+const ATTENDANCE_ERROR =
+  'Answer the question "Do you regularly attend a church?" before you reserve your place.';
 
 interface ChristmasReservationFormProps {
   banquets: ChristmasBanquet[];
@@ -226,6 +228,10 @@ export default function ChristmasReservationForm({
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!formData.attendsChurchRegularly) {
+      setError(ATTENDANCE_ERROR);
+      return;
+    }
     void submitReservation('form', selectedBanquetId, false);
   };
 
@@ -424,9 +430,7 @@ export default function ChristmasReservationForm({
                 </span>
                 <span
                   className="christmas-party-card-seats"
-                  style={{
-                    color: isFull ? 'var(--text-muted)' : available <= LOW_SEAT_THRESHOLD ? '#b45309' : 'var(--accent)',
-                  }}
+                  data-seats={isFull ? 'full' : available <= LOW_SEAT_THRESHOLD ? 'low' : 'open'}
                 >
                   {availabilityLabel(banquet)}
                 </span>

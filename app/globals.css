@@ -3640,6 +3640,21 @@ body.themed-transition {
   font-weight: 750;
 }
 
+/* Seat text uses text tokens. Each one is 4.5:1 or more on the plain and the
+   selected card in both themes. Low seats use the strongest text and weight. */
+.christmas-party-card-seats[data-seats="open"] {
+  color: var(--text-secondary);
+}
+
+.christmas-party-card-seats[data-seats="low"] {
+  color: var(--text-primary);
+  font-weight: 850;
+}
+
+.christmas-party-card-seats[data-seats="full"] {
+  color: var(--text-muted);
+}
+
 .christmas-form [data-slot="field"] {
   gap: 0.5rem;
 }

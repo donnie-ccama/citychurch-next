@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createAgent } from "@ui-sdk/react/agent"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
@@ -161,6 +161,31 @@ test("a full party is disabled and the first open party is chosen", () => {
   expect(radios[1].hasAttribute("data-disabled")).toBe(false)
   expect(radios[1].getAttribute("aria-checked")).toBe("true")
   expect(screen.getByText("Full")).toBeTruthy()
+})
+
+test("an empty church answer sends nothing and names the question", async () => {
+  renderForm()
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+  await user.type(screen.getByLabelText("Parent or guardian name"), "Jane Doe")
+  await user.type(screen.getByLabelText("Email"), "jane@example.com")
+  await user.type(screen.getByLabelText("Mobile phone"), "806-555-0100")
+  await send(user)
+  expect(await screen.findByText("Choose yes or no.")).toBeTruthy()
+  expect(fetchMock).not.toHaveBeenCalled()
+  // A browser with no form validation submits anyway. The guard stops it.
+  fireEvent.submit(screen.getByRole("button", { name: "Reserve your place." }).closest("form")!)
+  expect(await liveText("alert")).toContain("Do you regularly attend a church?")
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test("seat text uses a seat state, not a fixed color", () => {
+  const { container } = renderForm([
+    banquet(PARTY_ONE, "2026-12-15", 1, 120),
+    banquet(PARTY_TWO, "2026-12-16", 2),
+  ])
+  const seats = [...container.querySelectorAll<HTMLElement>(".christmas-party-card-seats")]
+  expect(seats.map((el) => el.dataset.seats)).toEqual(["low", "open"])
+  expect(seats.every((el) => el.style.color === "")).toBe(true)
 })
 
 test("a yes answer shows the church name field and sends it", async () => {
