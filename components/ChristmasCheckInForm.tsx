@@ -17,6 +17,10 @@ export default function ChristmasCheckInForm({token,banquetId,total,approved}:{t
   const [request,setRequest]=useState<{token:string;banquetId:string;guests:number;expectedTotal:number;requestId:string}|null>(null);
   const [done,setDone]=useState(false); const [invalid,setInvalid]=useState(false);
   const left=approved-total;
+  // A refresh after a save brings a new total. Keep the saved message and follow the new count.
+  const [shownTotal,setShownTotal]=useState(total);
+  if(total!==shownTotal) {setShownTotal(total);setGuests(left);setInvalid(false);}
+  const complete=total>=approved&&!request;
   async function submit(e:React.FormEvent) {
     e.preventDefault(); if(busy || done) return;
     if(!request && (guests===null || !Number.isInteger(guests) || guests<1 || guests>left)) {setInvalid(true);return;}
@@ -30,9 +34,10 @@ export default function ChristmasCheckInForm({token,banquetId,total,approved}:{t
     } catch {setMessage('Connection interrupted. Retry with the same details to safely confirm this arrival.');}
     finally {setBusy(false);}
   }
-  if(total>=approved) return <p role="status" className="ticket-success">All {approved} household members are checked in.</p>;
+  const allIn=<p role="status" className="ticket-success">All {approved} household members are checked in.</p>;
+  if(complete&&!message) return allIn;
   return <form onSubmit={submit}>
-    <Field invalid={invalid||undefined}>
+    {!complete&&<Field invalid={invalid||undefined}>
       <FieldLabel>People arriving now</FieldLabel>
       <NumberInput value={guests} onValueChange={value=>{setGuests(value);setInvalid(false);}} disabled={busy||!!request||done}>
         <NumberInputGroup>
@@ -42,9 +47,9 @@ export default function ChristmasCheckInForm({token,banquetId,total,approved}:{t
         </NumberInputGroup>
       </NumberInput>
       {invalid&&<FieldError match>Enter a number from 1 to {left}.</FieldError>}
-    </Field>
-    <Button className="ticket-button" type="submit" disabled={busy||done} focusableWhenDisabled>{busy?'Saving…':request?'Retry this arrival':'Check in household'}</Button>
+    </Field>}
+    {!complete&&<Button className="ticket-button" type="submit" disabled={busy||done} focusableWhenDisabled>{busy?'Saving…':request?'Retry this arrival':'Check in household'}</Button>}
     <p role="status" aria-live="polite">{message}</p>
-    {done&&<Button className="ticket-button" type="button" onClick={()=>{setDone(false);setGuests(left);setInvalid(false);setMessage('');}}>Record another arrival</Button>}
+    {complete?allIn:done&&<Button className="ticket-button" type="button" onClick={()=>{setDone(false);setGuests(left);setInvalid(false);setMessage('');}}>Record another arrival</Button>}
   </form>;
 }

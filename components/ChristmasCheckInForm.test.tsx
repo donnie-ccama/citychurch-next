@@ -261,3 +261,72 @@ test("an agent can set the count and check the household in", async () => {
   await waitFor(() => expect(checkIn).toHaveBeenCalledTimes(1))
   expect(checkIn.mock.calls[0][0].guests).toBe(2)
 })
+
+function formAt(total: number, approved: number) {
+  return <ChristmasCheckInForm token="tok-1" banquetId="party-1" total={total} approved={approved} />
+}
+
+test("the saved message and Record another arrival stay after the refresh brings a new total", async () => {
+  const user = userEvent.setup()
+  checkIn.mockResolvedValueOnce({ outcome: "saved" })
+  const { rerender } = render(formAt(1, 6))
+  await user.clear(field())
+  await user.type(field(), "2")
+  await user.click(submitButton())
+  const status = formStatus()
+  await waitFor(() => expect(status.textContent).toBe("Arrival saved for 2 people. CRM delivery is queued."))
+
+  rerender(formAt(3, 6))
+
+  expect(formStatus()).toBe(status)
+  expect(status.textContent).toBe("Arrival saved for 2 people. CRM delivery is queued.")
+  const another = screen.getByRole("button", { name: "Record another arrival" })
+  expect(field().disabled).toBe(true)
+
+  await user.click(another)
+  expect(status.textContent).toBe("")
+  expect(field().disabled).toBe(false)
+  expect(field().value).toBe("3")
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "More people" }).disabled).toBe(true)
+
+  await user.clear(field())
+  await user.type(field(), "4")
+  await user.click(submitButton())
+  expect(checkIn).toHaveBeenCalledTimes(1)
+  expect(screen.getByText("Enter a number from 1 to 3.")).toBeTruthy()
+})
+
+test("the next arrival sends the new total as the expected total", async () => {
+  const user = userEvent.setup()
+  checkIn.mockResolvedValue({ outcome: "saved" })
+  const { rerender } = render(formAt(1, 6))
+  await user.clear(field())
+  await user.type(field(), "2")
+  await user.click(submitButton())
+  await screen.findByText("Arrival saved for 2 people. CRM delivery is queued.")
+  rerender(formAt(3, 6))
+
+  await user.click(screen.getByRole("button", { name: "Record another arrival" }))
+  await user.click(submitButton())
+
+  expect(checkIn).toHaveBeenCalledTimes(2)
+  expect(checkIn.mock.calls[1][0]).toMatchObject({ guests: 3, expectedTotal: 3 })
+  expect(checkIn.mock.calls[1][0].requestId).not.toBe(checkIn.mock.calls[0][0].requestId)
+})
+
+test("when the refresh shows everyone arrived, the saved message stays and the all-in status shows", async () => {
+  const user = userEvent.setup()
+  checkIn.mockResolvedValueOnce({ outcome: "saved" })
+  const { rerender } = render(formAt(1, 4))
+  await user.click(submitButton())
+  const status = formStatus()
+  await waitFor(() => expect(status.textContent).toBe("Arrival saved for 3 people. CRM delivery is queued."))
+
+  rerender(formAt(4, 4))
+
+  expect(formStatus()).toBe(status)
+  expect(status.textContent).toBe("Arrival saved for 3 people. CRM delivery is queued.")
+  expect(screen.getByText("All 4 household members are checked in.").getAttribute("role")).toBe("status")
+  expect(screen.queryByLabelText("People arriving now")).toBeNull()
+  expect(screen.queryByRole("button")).toBeNull()
+})
