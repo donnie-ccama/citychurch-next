@@ -3373,3 +3373,8 @@ body.themed-transition {
   font-size: 0.9375rem;
   text-align: center;
 }
+
+.contact-form-error:empty,
+.contact-form-success:empty {
+  display: none;
+}

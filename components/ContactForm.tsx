@@ -5,19 +5,10 @@ import { Button } from '@ui-sdk/react/button';
 import { Field, FieldError, FieldLabel } from '@ui-sdk/react/field';
 import { Input } from '@ui-sdk/react/input';
 import { Textarea } from '@ui-sdk/react/textarea';
+import { readError } from '@/lib/form-error';
 
 const FALLBACK_ERROR =
   'We could not send your message. Call (806) 371-0089 or email info@citykid.me.';
-
-async function readError(res: Response): Promise<string> {
-  try {
-    const body = await res.json();
-    if (typeof body?.error === 'string' && body.error) return body.error;
-  } catch {
-    // The body is not JSON. Use the fallback.
-  }
-  return FALLBACK_ERROR;
-}
 
 export default function ContactForm() {
   const [name, setName] = useState('');
@@ -46,7 +37,7 @@ export default function ContactForm() {
         setEmail('');
         setMessage('');
       } else {
-        setError(await readError(res));
+        setError(await readError(res, FALLBACK_ERROR));
       }
     } catch {
       setError(FALLBACK_ERROR);
@@ -101,16 +92,14 @@ export default function ContactForm() {
         {loading ? 'Sending...' : 'Send Message'}
       </Button>
 
-      {error && (
-        <p role="alert" className="contact-form-error">
-          {error}
-        </p>
-      )}
-      {success && (
-        <p role="status" className="contact-form-success">
-          We&apos;ve received your message! We&apos;ll get back to you soon.
-        </p>
-      )}
+      <p role="alert" className="contact-form-error">
+        {error}
+      </p>
+      <p role="status" className="contact-form-success">
+        {success
+          ? "We've received your message! We'll get back to you soon."
+          : ''}
+      </p>
     </form>
   );
 }
