@@ -1,7 +1,29 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createTabsController } from '@ui-sdk/core/tabs';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@ui-sdk/react/alert-dialog';
+import { Button } from '@ui-sdk/react/button';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
+import {
+  Toast,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+  createToaster,
+} from '@ui-sdk/react/toast';
+import { readError } from '@/lib/form-error';
 import { SessionEndedNotice, isSessionEnded } from '../session-ended-notice';
+import '../admin-crud.css';
+import './proof-of-life-admin.css';
 
 interface Submission {
   id: string;
@@ -13,288 +35,260 @@ interface Submission {
 
 type FilterTab = 'all' | 'pending' | 'approved';
 
+const TABS: { value: FilterTab; label: string; empty: string }[] = [
+  { value: 'all', label: 'All', empty: 'No submissions yet.' },
+  { value: 'pending', label: 'Pending', empty: 'No pending submissions.' },
+  { value: 'approved', label: 'Approved', empty: 'No approved photos yet.' },
+];
+
+const LOAD_ERROR = 'We could not load the photos. Try again.';
+const APPROVE_ERROR = 'We could not approve the photo. Try again.';
+const DELETE_ERROR = 'We could not delete the photo. Try again.';
+const SELECTED_TAB = 'tab';
+
+function inTab(submission: Submission, tab: FilterTab) {
+  return tab === 'all' || submission.status === tab;
+}
+
+function photoName(submission: Submission) {
+  if (submission.description) return submission.description;
+  const date = new Date(submission.created_at).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  return `Photo from ${date}`;
+}
+
 export default function AdminProofOfLife() {
+  const [toaster] = useState(() => createToaster());
+  const [tabs] = useState(() => createTabsController<FilterTab>());
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
   const [sessionEnded, setSessionEnded] = useState(false);
-  const [activeTab, setActiveTab] = useState<FilterTab>('all');
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [approving, setApproving] = useState<string | null>(null);
+  const deleteButtons = useRef(new Map<string, HTMLButtonElement>());
+  const focusAfterDelete = useRef<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/proof-of-life/list')
-      .then((res) => {
-        if (isSessionEnded(res)) setSessionEnded(true);
-        return res.json();
-      })
-      .then((data) => setSubmissions(data.submissions || []))
-      .catch(() => console.error('Failed to fetch submissions'))
-      .finally(() => setLoading(false));
-  }, []);
+    const fetchSubmissions = async () => {
+      try {
+        const res = await fetch('/api/proof-of-life/list');
+        if (isSessionEnded(res)) {
+          setSessionEnded(true);
+          return;
+        }
+        if (!res.ok) {
+          toaster.error(await readError(res, LOAD_ERROR));
+          return;
+        }
+        const data = await res.json();
+        setSubmissions(data.submissions || []);
+      } catch {
+        toaster.error(LOAD_ERROR);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchSubmissions();
+  }, [toaster]);
 
-  const handleApprove = async (id: string) => {
-    setActionLoading(id);
+  useEffect(() => () => void toaster.dismiss(), [toaster]);
+
+  useEffect(() => {
+    const target = focusAfterDelete.current;
+    if (target === null) return;
+    focusAfterDelete.current = null;
+    if (target === SELECTED_TAB) tabs.focus();
+    else deleteButtons.current.get(target)?.focus();
+  }, [submissions, tabs]);
+
+  const approvePhoto = async (submission: Submission) => {
+    setApproving(submission.id);
     try {
       const res = await fetch('/api/proof-of-life/approve-by-id', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id: submission.id }),
       });
-      if (isSessionEnded(res)) setSessionEnded(true);
-      if (res.ok) {
-        setSubmissions((prev) =>
-          prev.map((s) => (s.id === id ? { ...s, status: 'approved' } : s))
-        );
+      if (isSessionEnded(res)) {
+        setSessionEnded(true);
+        return;
       }
+      if (!res.ok) {
+        toaster.error(await readError(res, APPROVE_ERROR));
+        return;
+      }
+      setSubmissions((prev) =>
+        prev.map((s) => (s.id === submission.id ? { ...s, status: 'approved' } : s))
+      );
+      toaster.success('Photo approved.');
     } catch {
-      console.error('Failed to approve');
+      toaster.error(APPROVE_ERROR);
     } finally {
-      setActionLoading(null);
+      setApproving(null);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    setActionLoading(id);
+  const deletePhoto = async (submission: Submission) => {
     try {
       const res = await fetch('/api/proof-of-life/remove', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id: submission.id }),
       });
-      if (isSessionEnded(res)) setSessionEnded(true);
-      if (res.ok) {
-        setSubmissions((prev) => prev.filter((s) => s.id !== id));
+      if (isSessionEnded(res)) {
+        setSessionEnded(true);
+        return;
       }
+      if (!res.ok) {
+        toaster.error(await readError(res, DELETE_ERROR));
+        return;
+      }
+      const tab = tabs.getValue() ?? 'all';
+      const shown = submissions.filter((s) => inTab(s, tab));
+      const index = shown.findIndex((s) => s.id === submission.id);
+      const next = shown[index + 1] ?? shown[index - 1];
+      focusAfterDelete.current = next ? next.id : SELECTED_TAB;
+      setSubmissions((prev) => prev.filter((s) => s.id !== submission.id));
+      toaster.success('Photo deleted.');
     } catch {
-      console.error('Failed to delete');
-    } finally {
-      setActionLoading(null);
-      setConfirmDelete(null);
+      toaster.error(DELETE_ERROR);
     }
   };
 
-  const filtered = submissions.filter((s) => {
-    if (activeTab === 'pending') return s.status === 'pending';
-    if (activeTab === 'approved') return s.status === 'approved';
-    return true;
-  });
-
-  const counts = {
-    all: submissions.length,
-    pending: submissions.filter((s) => s.status === 'pending').length,
-    approved: submissions.filter((s) => s.status === 'approved').length,
-  };
-
-  const tabStyle = (tab: FilterTab) => ({
-    padding: '0.5rem 1.25rem',
-    fontSize: '0.875rem',
-    fontWeight: activeTab === tab ? 600 : 400,
-    color: activeTab === tab ? 'white' : 'var(--text-secondary)',
-    backgroundColor: activeTab === tab ? 'var(--accent)' : 'transparent',
-    border: activeTab === tab ? 'none' : '1px solid var(--border-color)',
-    borderRadius: '999px',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-  });
-
-  if (loading) {
-    return (
-      <div>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '2rem' }}>
-          Proof of Life
-        </h1>
-        <p style={{ color: 'var(--text-secondary)' }}>Loading submissions...</p>
-      </div>
-    );
-  }
-
   return (
-    <div>
+    <div className="admin-crud pol-admin">
       {sessionEnded && <SessionEndedNotice path="/admin/proof-of-life" />}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 700, margin: 0 }}>
-          Proof of Life
-        </h1>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button onClick={() => setActiveTab('all')} style={tabStyle('all')}>
-            All ({counts.all})
-          </button>
-          <button onClick={() => setActiveTab('pending')} style={tabStyle('pending')}>
-            Pending ({counts.pending})
-          </button>
-          <button onClick={() => setActiveTab('approved')} style={tabStyle('approved')}>
-            Approved ({counts.approved})
-          </button>
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <div
-          style={{
-            textAlign: 'center',
-            padding: '3rem 2rem',
-            backgroundColor: 'var(--bg-card)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '12px',
-          }}
-        >
-          <p style={{ color: 'var(--text-secondary)' }}>
-            {activeTab === 'pending' ? 'No pending submissions.' : activeTab === 'approved' ? 'No approved photos yet.' : 'No submissions yet.'}
-          </p>
-        </div>
+      {loading ? (
+        <>
+          <div className="admin-crud-header">
+            <h1>Proof of Life</h1>
+          </div>
+          <p className="admin-crud-empty">Loading submissions...</p>
+        </>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
-          {filtered.map((s) => (
-            <div
-              key={s.id}
-              style={{
-                backgroundColor: 'var(--bg-card)',
-                border: '1px solid var(--border-color)',
-                borderRadius: '12px',
-                overflow: 'hidden',
-              }}
-            >
-              {/* Photo */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={s.photo_url}
-                alt={s.description || 'Submission'}
-                style={{
-                  width: '100%',
-                  height: 'auto',
-                  maxHeight: '300px',
-                  objectFit: 'cover',
-                  display: 'block',
-                  backgroundColor: 'var(--bg-muted)',
-                }}
-              />
+        <Tabs className="filter-tabs" defaultValue="all" controller={tabs}>
+          <div className="admin-crud-header">
+            <h1>Proof of Life</h1>
+            <TabsList aria-label="Status" className="pol-admin-tabs">
+              {TABS.map((tab) => (
+                <TabsTab key={tab.value} value={tab.value}>
+                  {tab.label} ({submissions.filter((s) => inTab(s, tab.value)).length})
+                </TabsTab>
+              ))}
+            </TabsList>
+          </div>
 
-              {/* Info */}
-              <div style={{ padding: '1rem 1.25rem' }}>
-                {/* Status Badge */}
-                <span
-                  style={{
-                    display: 'inline-block',
-                    padding: '0.25rem 0.75rem',
-                    fontSize: '0.75rem',
-                    fontWeight: 600,
-                    borderRadius: '999px',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    marginBottom: '0.75rem',
-                    color: s.status === 'approved' ? '#16a34a' : s.status === 'pending' ? '#d97706' : '#dc2626',
-                    backgroundColor: s.status === 'approved' ? '#f0fdf4' : s.status === 'pending' ? '#fffbeb' : '#fef2f2',
-                  }}
-                >
-                  {s.status}
-                </span>
-
-                {s.description && (
-                  <p
-                    style={{
-                      fontSize: '0.875rem',
-                      color: 'var(--text-primary)',
-                      lineHeight: 1.5,
-                      marginBottom: '0.5rem',
-                    }}
-                  >
-                    {s.description}
-                  </p>
+          {TABS.map((tab) => {
+            const shown = submissions.filter((s) => inTab(s, tab.value));
+            return (
+              <TabsPanel key={tab.value} value={tab.value}>
+                {shown.length === 0 ? (
+                  <p className="admin-crud-card admin-crud-empty">{tab.empty}</p>
+                ) : (
+                  <ul className="pol-admin-grid">
+                    {shown.map((s) => (
+                      <li key={s.id} className="admin-crud-card pol-admin-card">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={s.photo_url} alt={s.description || 'Submission'} />
+                        <div className="pol-admin-body">
+                          <span
+                            className="admin-crud-badge pol-admin-status"
+                            data-on={s.status === 'approved' || undefined}
+                          >
+                            {s.status}
+                          </span>
+                          {s.description && <p className="pol-admin-caption">{s.description}</p>}
+                          <p className="pol-admin-date">
+                            {new Date(s.created_at).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                              hour: 'numeric',
+                              minute: '2-digit',
+                            })}
+                          </p>
+                          <div className="admin-crud-row-actions">
+                            {s.status === 'pending' && (
+                              <Button
+                                data-variant="solid"
+                                aria-label={`Approve ${photoName(s)}`}
+                                disabled={approving === s.id}
+                                onClick={() => approvePhoto(s)}
+                              >
+                                {approving === s.id ? 'Approving...' : 'Approve'}
+                              </Button>
+                            )}
+                            <DeletePhotoButton
+                              submission={s}
+                              onDelete={deletePhoto}
+                              triggerRef={(el) => {
+                                if (el) deleteButtons.current.set(s.id, el);
+                                else deleteButtons.current.delete(s.id);
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-
-                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-                  {new Date(s.created_at).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
-                </p>
-
-                {/* Actions */}
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  {s.status === 'pending' && (
-                    <button
-                      onClick={() => handleApprove(s.id)}
-                      disabled={actionLoading === s.id}
-                      style={{
-                        flex: 1,
-                        padding: '0.5rem 1rem',
-                        fontSize: '0.8125rem',
-                        fontWeight: 600,
-                        color: 'white',
-                        backgroundColor: '#16a34a',
-                        border: 'none',
-                        borderRadius: '6px',
-                        cursor: actionLoading === s.id ? 'not-allowed' : 'pointer',
-                        opacity: actionLoading === s.id ? 0.6 : 1,
-                      }}
-                    >
-                      {actionLoading === s.id ? 'Approving...' : 'Approve'}
-                    </button>
-                  )}
-
-                  {confirmDelete === s.id ? (
-                    <>
-                      <button
-                        onClick={() => handleDelete(s.id)}
-                        disabled={actionLoading === s.id}
-                        style={{
-                          flex: 1,
-                          padding: '0.5rem 1rem',
-                          fontSize: '0.8125rem',
-                          fontWeight: 600,
-                          color: 'white',
-                          backgroundColor: '#dc2626',
-                          border: 'none',
-                          borderRadius: '6px',
-                          cursor: actionLoading === s.id ? 'not-allowed' : 'pointer',
-                          opacity: actionLoading === s.id ? 0.6 : 1,
-                        }}
-                      >
-                        {actionLoading === s.id ? 'Deleting...' : 'Confirm Delete'}
-                      </button>
-                      <button
-                        onClick={() => setConfirmDelete(null)}
-                        style={{
-                          padding: '0.5rem 1rem',
-                          fontSize: '0.8125rem',
-                          fontWeight: 500,
-                          color: 'var(--text-secondary)',
-                          backgroundColor: 'var(--bg-muted)',
-                          border: '1px solid var(--border-color)',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      onClick={() => setConfirmDelete(s.id)}
-                      style={{
-                        flex: s.status === 'pending' ? undefined : 1,
-                        padding: '0.5rem 1rem',
-                        fontSize: '0.8125rem',
-                        fontWeight: 500,
-                        color: '#dc2626',
-                        backgroundColor: 'transparent',
-                        border: '1px solid #dc2626',
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+              </TabsPanel>
+            );
+          })}
+        </Tabs>
       )}
+
+      <ToastRegion toaster={toaster}>
+        {() => (
+          <Toast>
+            <div data-slot="stack">
+              <ToastTitle />
+              <ToastDescription />
+            </div>
+          </Toast>
+        )}
+      </ToastRegion>
     </div>
+  );
+}
+
+function DeletePhotoButton({
+  submission,
+  onDelete,
+  triggerRef,
+}: {
+  submission: Submission;
+  onDelete: (submission: Submission) => Promise<void>;
+  triggerRef: (el: HTMLButtonElement | null) => void;
+}) {
+  const name = photoName(submission);
+  return (
+    <AlertDialog pendingAnnouncement="Deleting photo">
+      <AlertDialogTrigger ref={triggerRef} data-variant="destructive" aria-label={`Delete ${name}`}>
+        Delete
+      </AlertDialogTrigger>
+      <AlertDialogBackdrop />
+      <AlertDialogContent className="admin-crud-dialog">
+        <div data-slot="stack">
+          <AlertDialogTitle>Delete “{name}”?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This deletes the photo from the website. You cannot undo this.
+          </AlertDialogDescription>
+        </div>
+        <div data-slot="row">
+          <AlertDialogClose>Keep photo</AlertDialogClose>
+          <AlertDialogClose
+            data-variant="destructive"
+            value="confirm"
+            data-agent-confirm={`Deletes the proof-of-life photo “${name}”`}
+            action={() => onDelete(submission)}
+          >
+            Delete forever
+          </AlertDialogClose>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
