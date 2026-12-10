@@ -1,7 +1,44 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@ui-sdk/react/alert-dialog';
+import { Button } from '@ui-sdk/react/button';
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
+import { DateInput } from '@ui-sdk/react/date-input';
+import { Field, FieldLabel } from '@ui-sdk/react/field';
+import { Input } from '@ui-sdk/react/input';
+import { Textarea } from '@ui-sdk/react/textarea';
+import { TimeInput } from '@ui-sdk/react/time-input';
+import {
+  Toast,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+  createToaster,
+} from '@ui-sdk/react/toast';
 import { Event } from '@/lib/types';
+import '../admin-crud.css';
+
+const NEW_BUTTON = 'new';
+
+const blankForm = {
+  title: '',
+  event_date: '',
+  event_time: '',
+  description: '',
+  location: '',
+  registration_url: '',
+  featured: false,
+  active: true,
+};
 
 const demoMinistries: Event[] = [
   {
@@ -46,18 +83,28 @@ const demoMinistries: Event[] = [
 ];
 
 export default function MinistriesAdminPage() {
+  const headingId = useId();
+  const [toaster] = useState(() => createToaster());
   const [ministries, setMinistries] = useState<Event[]>(demoMinistries);
   const [showForm, setShowForm] = useState(false);
-  const [formData, setFormData] = useState({
-    title: '',
-    event_date: '',
-    event_time: '',
-    description: '',
-    location: '',
-    registration_url: '',
-    featured: false,
-    active: true,
-  });
+  const [formData, setFormData] = useState(blankForm);
+  const newButton = useRef<HTMLButtonElement>(null);
+  const deleteButtons = useRef(new Map<string, HTMLButtonElement>());
+  const focusAfterDelete = useRef<string | null>(null);
+
+  useEffect(() => () => void toaster.dismiss(), [toaster]);
+
+  useEffect(() => {
+    const target = focusAfterDelete.current;
+    if (target === null) return;
+    focusAfterDelete.current = null;
+    const element =
+      target === NEW_BUTTON ? newButton.current : deleteButtons.current.get(target);
+    element?.focus();
+  }, [ministries]);
+
+  const updateField = <K extends keyof typeof blankForm>(key: K, value: (typeof blankForm)[K]) =>
+    setFormData((f) => ({ ...f, [key]: value }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,394 +122,162 @@ export default function MinistriesAdminPage() {
       created_at: new Date().toISOString().split('T')[0],
     };
     setMinistries([newMinistry, ...ministries]);
-    setFormData({
-      title: '',
-      event_date: '',
-      event_time: '',
-      description: '',
-      location: '',
-      registration_url: '',
-      featured: false,
-      active: true,
-    });
+    setFormData(blankForm);
     setShowForm(false);
+    toaster.success('Ministry saved.');
     console.log('Ministry created:', newMinistry);
   };
 
   const handleDelete = (id: string) => {
-    setMinistries(ministries.filter((m) => m.id !== id));
+    const index = ministries.findIndex((m) => m.id === id);
+    const next = ministries[index + 1] ?? ministries[index - 1];
+    focusAfterDelete.current = next ? next.id : NEW_BUTTON;
+    setMinistries((list) => list.filter((m) => m.id !== id));
+    toaster.success('Ministry deleted.');
     console.log('Ministry deleted:', id);
   };
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2rem', fontWeight: '700', margin: 0 }}>Ministries</h1>
-        <button
-          onClick={() => setShowForm(!showForm)}
-          style={{
-            padding: '0.75rem 1.5rem',
-            backgroundColor: 'var(--accent)',
-            color: 'white',
-            border: 'none',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            fontWeight: '500',
-            transition: 'all 0.2s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.opacity = '0.9';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.opacity = '1';
-          }}
-        >
-          {showForm ? 'Cancel' : '+ New Ministry'}
-        </button>
+    <div className="admin-crud">
+      <div className="admin-crud-header">
+        <h1>Ministries</h1>
+        <Button ref={newButton} data-variant="solid" onClick={() => setShowForm(!showForm)}>
+          {showForm ? 'Close form' : '+ New Ministry'}
+        </Button>
       </div>
 
-      {/* Form */}
       {showForm && (
-        <div
-          style={{
-            backgroundColor: 'var(--bg-card)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '12px',
-            padding: '2rem',
-            marginBottom: '2rem',
-          }}
-        >
-          <h2 style={{ marginTop: 0, marginBottom: '1.5rem', fontSize: '1.25rem' }}>Create New Ministry</h2>
-          <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
-                Title *
-              </label>
-              <input
-                type="text"
+        <div className="admin-crud-card admin-crud-editor">
+          <h2 id={headingId}>Create New Ministry</h2>
+          <form aria-labelledby={headingId} onSubmit={handleSubmit} className="admin-crud-form">
+            <Field>
+              <FieldLabel>Title</FieldLabel>
+              <Input
+                required
                 value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                required
-                style={{
-                  width: '100%',
-                  padding: '0.75rem 1rem',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--bg-primary)',
-                  color: 'var(--text-primary)',
-                  fontFamily: 'Inter, sans-serif',
-                  fontSize: '1rem',
-                  boxSizing: 'border-box',
-                }}
+                onValueChange={(value) => updateField('title', value)}
               />
+            </Field>
+
+            <div className="admin-crud-row">
+              <Field>
+                <FieldLabel>Date</FieldLabel>
+                <DateInput
+                  required
+                  value={formData.event_date || null}
+                  onValueChange={(value) => updateField('event_date', value ?? '')}
+                />
+              </Field>
+              <Field>
+                <FieldLabel>Time</FieldLabel>
+                <TimeInput
+                  required
+                  value={formData.event_time || null}
+                  onValueChange={(value) => updateField('event_time', value ?? '')}
+                />
+              </Field>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
-                  Date *
-                </label>
-                <input
-                  type="date"
-                  value={formData.event_date}
-                  onChange={(e) => setFormData({ ...formData, event_date: e.target.value })}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem 1rem',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--bg-primary)',
-                    color: 'var(--text-primary)',
-                    fontFamily: 'Inter, sans-serif',
-                    fontSize: '1rem',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
-              <div>
-                <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
-                  Time *
-                </label>
-                <input
-                  type="time"
-                  value={formData.event_time}
-                  onChange={(e) => setFormData({ ...formData, event_time: e.target.value })}
-                  required
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem 1rem',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--bg-primary)',
-                    color: 'var(--text-primary)',
-                    fontFamily: 'Inter, sans-serif',
-                    fontSize: '1rem',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
-            </div>
-
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
-                Location *
-              </label>
-              <input
-                type="text"
+            <Field>
+              <FieldLabel>Location</FieldLabel>
+              <Input
+                required
                 value={formData.location}
-                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                required
-                style={{
-                  width: '100%',
-                  padding: '0.75rem 1rem',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--bg-primary)',
-                  color: 'var(--text-primary)',
-                  fontFamily: 'Inter, sans-serif',
-                  fontSize: '1rem',
-                  boxSizing: 'border-box',
-                }}
+                onValueChange={(value) => updateField('location', value)}
               />
-            </div>
+            </Field>
 
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
-                Description
-              </label>
-              <textarea
+            <Field>
+              <FieldLabel>Description</FieldLabel>
+              <Textarea
+                className="admin-crud-textarea"
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                style={{
-                  width: '100%',
-                  padding: '0.75rem 1rem',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--bg-primary)',
-                  color: 'var(--text-primary)',
-                  fontFamily: 'Inter, sans-serif',
-                  fontSize: '1rem',
-                  minHeight: '100px',
-                  boxSizing: 'border-box',
-                }}
+                onValueChange={(value) => updateField('description', value)}
               />
-            </div>
+            </Field>
 
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>
-                Registration URL (Google Form)
-              </label>
-              <input
+            <Field>
+              <FieldLabel>Registration URL (Google Form)</FieldLabel>
+              <Input
                 type="url"
-                value={formData.registration_url}
-                onChange={(e) => setFormData({ ...formData, registration_url: e.target.value })}
                 placeholder="https://forms.google.com/..."
-                style={{
-                  width: '100%',
-                  padding: '0.75rem 1rem',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--bg-primary)',
-                  color: 'var(--text-primary)',
-                  fontFamily: 'Inter, sans-serif',
-                  fontSize: '1rem',
-                  boxSizing: 'border-box',
-                }}
+                value={formData.registration_url}
+                onValueChange={(value) => updateField('registration_url', value)}
               />
+            </Field>
+
+            <div className="admin-crud-checks">
+              <label className="admin-crud-check">
+                <Checkbox
+                  checked={formData.featured}
+                  onCheckedChange={(checked) => updateField('featured', checked === true)}
+                >
+                  <CheckboxIndicator aria-hidden="true">&#10003;</CheckboxIndicator>
+                </Checkbox>
+                Featured ministry
+              </label>
+              <label className="admin-crud-check">
+                <Checkbox
+                  checked={formData.active}
+                  onCheckedChange={(checked) => updateField('active', checked === true)}
+                >
+                  <CheckboxIndicator aria-hidden="true">&#10003;</CheckboxIndicator>
+                </Checkbox>
+                Active ministry
+              </label>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
-              <div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <input
-                    type="checkbox"
-                    checked={formData.featured}
-                    onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                    style={{ width: '18px', height: '18px', cursor: 'pointer' }}
-                  />
-                  Featured ministry
-                </label>
-              </div>
-              <div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <input
-                    type="checkbox"
-                    checked={formData.active}
-                    onChange={(e) => setFormData({ ...formData, active: e.target.checked })}
-                    style={{ width: '18px', height: '18px', cursor: 'pointer' }}
-                  />
-                  Active ministry
-                </label>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <button
-                type="submit"
-                style={{
-                  padding: '0.75rem 1.5rem',
-                  backgroundColor: 'var(--accent)',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontWeight: '500',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.opacity = '0.9';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.opacity = '1';
-                }}
-              >
+            <div className="admin-crud-actions">
+              <Button type="submit" data-variant="solid">
                 Save Ministry
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowForm(false)}
-                style={{
-                  padding: '0.75rem 1.5rem',
-                  backgroundColor: 'transparent',
-                  color: 'var(--text-secondary)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontWeight: '500',
-                }}
-              >
-                Cancel
-              </button>
+              </Button>
+              <Button onClick={() => setShowForm(false)}>Cancel</Button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Table */}
-      <div
-        style={{
-          backgroundColor: 'var(--bg-card)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '12px',
-          overflow: 'hidden',
-        }}
-      >
-        <table
-          style={{
-            width: '100%',
-            borderCollapse: 'collapse',
-          }}
-        >
+      <div className="admin-crud-card admin-crud-table-wrap">
+        <table className="admin-crud-table">
           <thead>
-            <tr
-              style={{
-                backgroundColor: 'var(--bg-secondary)',
-                borderBottom: '1px solid var(--border-color)',
-              }}
-            >
-              <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Title
-              </th>
-              <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Date
-              </th>
-              <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Time
-              </th>
-              <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Location
-              </th>
-              <th style={{ padding: '1rem', textAlign: 'left', fontWeight: '600', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Active
-              </th>
-              <th style={{ padding: '1rem', textAlign: 'center', fontWeight: '600', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Actions
-              </th>
+            <tr>
+              <th>Title</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Location</th>
+              <th>Active</th>
+              <th data-align="center">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {ministries.map((ministry, index) => (
-              <tr
-                key={ministry.id}
-                style={{
-                  borderBottom: index !== ministries.length - 1 ? '1px solid var(--border-color)' : 'none',
-                  transition: 'background-color 0.2s ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = 'var(--bg-secondary)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }}
-              >
-                <td style={{ padding: '1rem', fontWeight: '500' }}>{ministry.title}</td>
-                <td style={{ padding: '1rem', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>{ministry.event_date}</td>
-                <td style={{ padding: '1rem', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>{ministry.event_time}</td>
-                <td style={{ padding: '1rem', color: 'var(--text-secondary)' }}>{ministry.location}</td>
-                <td style={{ padding: '1rem' }}>
-                  <span
-                    style={{
-                      padding: '0.25rem 0.75rem',
-                      borderRadius: '4px',
-                      fontSize: '0.75rem',
-                      fontWeight: '600',
-                      backgroundColor: ministry.active ? 'rgba(34, 197, 94, 0.1)' : 'rgba(107, 114, 128, 0.1)',
-                      color: ministry.active ? '#22C55E' : '#6B7280',
-                    }}
-                  >
+            {ministries.map((ministry) => (
+              <tr key={ministry.id}>
+                <td className="admin-crud-title">{ministry.title}</td>
+                <td className="admin-crud-muted">{ministry.event_date}</td>
+                <td className="admin-crud-muted">{ministry.event_time}</td>
+                <td className="admin-crud-muted">{ministry.location}</td>
+                <td>
+                  <span className="admin-crud-badge" data-on={ministry.active || undefined}>
                     {ministry.active ? 'Yes' : 'No'}
                   </span>
                 </td>
-                <td style={{ padding: '1rem', textAlign: 'center', display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-                  <button
-                    onClick={() => console.log('Edit:', ministry.id)}
-                    style={{
-                      padding: '0.5rem 1rem',
-                      backgroundColor: 'transparent',
-                      color: 'var(--accent)',
-                      border: '1px solid var(--accent)',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                      fontSize: '0.875rem',
-                      fontWeight: '500',
-                      transition: 'all 0.2s ease',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--accent)';
-                      e.currentTarget.style.color = 'white';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                      e.currentTarget.style.color = 'var(--accent)';
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(ministry.id)}
-                    style={{
-                      padding: '0.5rem 1rem',
-                      backgroundColor: 'transparent',
-                      color: '#EF4444',
-                      border: '1px solid #EF4444',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                      fontSize: '0.875rem',
-                      fontWeight: '500',
-                      transition: 'all 0.2s ease',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#EF4444';
-                      e.currentTarget.style.color = 'white';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                      e.currentTarget.style.color = '#EF4444';
-                    }}
-                  >
-                    Delete
-                  </button>
+                <td data-align="center">
+                  <div className="admin-crud-row-actions">
+                    <Button
+                      aria-label={`Edit ${ministry.title}`}
+                      onClick={() => console.log('Edit:', ministry.id)}
+                    >
+                      Edit
+                    </Button>
+                    <DeleteMinistryButton
+                      ministry={ministry}
+                      onDelete={handleDelete}
+                      triggerRef={(el) => {
+                        if (el) deleteButtons.current.set(ministry.id, el);
+                        else deleteButtons.current.delete(ministry.id);
+                      }}
+                    />
+                  </div>
                 </td>
               </tr>
             ))}
@@ -471,10 +286,61 @@ export default function MinistriesAdminPage() {
       </div>
 
       {ministries.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
-          <p>No ministries yet. Create your first one!</p>
-        </div>
+        <p className="admin-crud-empty">No ministries yet. Create your first one!</p>
       )}
+
+      <ToastRegion toaster={toaster}>
+        {() => (
+          <Toast>
+            <div data-slot="stack">
+              <ToastTitle />
+              <ToastDescription />
+            </div>
+          </Toast>
+        )}
+      </ToastRegion>
     </div>
+  );
+}
+
+function DeleteMinistryButton({
+  ministry,
+  onDelete,
+  triggerRef,
+}: {
+  ministry: Event;
+  onDelete: (id: string) => void;
+  triggerRef: (el: HTMLButtonElement | null) => void;
+}) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger
+        ref={triggerRef}
+        data-variant="destructive"
+        aria-label={`Delete ${ministry.title}`}
+      >
+        Delete
+      </AlertDialogTrigger>
+      <AlertDialogBackdrop />
+      <AlertDialogContent className="admin-crud-dialog">
+        <div data-slot="stack">
+          <AlertDialogTitle>Delete “{ministry.title}”?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This removes the ministry from the list. You cannot undo this.
+          </AlertDialogDescription>
+        </div>
+        <div data-slot="row">
+          <AlertDialogClose>Keep ministry</AlertDialogClose>
+          <AlertDialogClose
+            data-variant="destructive"
+            value="confirm"
+            data-agent-confirm={`Deletes the ministry “${ministry.title}”`}
+            action={() => onDelete(ministry.id)}
+          >
+            Delete forever
+          </AlertDialogClose>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
