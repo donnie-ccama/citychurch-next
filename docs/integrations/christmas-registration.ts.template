@@ -1,0 +1,160 @@
+// Paste the API key from Settings > APIs & Webhooks between the quotes.
+const CRM_API_KEY = '__CRM_API_KEY__';
+
+const SHARED_SECRET = '__CRM_CHRISTMAS_WEBHOOK_SECRET__';
+
+// WAITLIST is one list shared by both parties.
+const MEETING_ID_BY_PARTY: Record<string, string> = {
+  DEC_15: '5a07296b-795b-430b-a6bf-358ec91ff9cb',
+  DEC_16: '9bd31bee-c15b-433a-a131-82b6636ae0a5',
+  WAITLIST: '5745e2df-35c6-4c95-bf58-1d4f67623cc2',
+};
+
+type Params = {
+  secret: string;
+  party: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  partySize: string;
+  confirmationCode: string;
+  notes: string;
+};
+
+const gql = async (query: string, variables: Record<string, unknown> = {}) => {
+  const response = await fetch(`${process.env.TWENTY_API_URL}/graphql`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${CRM_API_KEY}`,
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  const body = await response.json();
+  if (body.errors) throw new Error(JSON.stringify(body.errors));
+  return body.data;
+};
+
+const clean = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+
+export const main = async (params: Params) => {
+  if (params.secret !== SHARED_SECRET) throw new Error('Bad secret');
+
+  const party = clean(params.party);
+  const meetingId = MEETING_ID_BY_PARTY[party];
+  if (!meetingId) throw new Error(`Unknown party: ${party}`);
+  const isWaitlist = party === 'WAITLIST';
+
+  const code = clean(params.confirmationCode);
+  const email = clean(params.email).toLowerCase();
+  const phone = clean(params.phone).replace(/\D/g, '').slice(-10);
+  const firstName = clean(params.firstName);
+  const lastName = clean(params.lastName);
+  const partySize = clean(params.partySize);
+  const notes = clean(params.notes);
+  const label = `${firstName} ${lastName} - party of ${partySize} - ${code}`.trim();
+
+  let existingGuestId: string | undefined;
+  if (code) {
+    const existing = await gql(
+      'query($code:String){ meetingGuests(filter:{or:[{websiteConfirmationCode:{eq:$code}},{name:{ilike:$code}}]},first:100){ edges{ node{ id name websiteConfirmationCode } } } }',
+      { code },
+    );
+    let matches = existing.meetingGuests.edges.map((e: any) => e.node).filter((g: any) => g.websiteConfirmationCode === code);
+    if (!matches.length) {
+      const legacy = await gql('query($suffix:String){meetingGuests(filter:{name:{ilike:$suffix}},first:100){edges{node{id name}}}}', {suffix: '% - '+code});
+      matches = legacy.meetingGuests.edges.map((e: any) => e.node).filter((g: any) => g.name.endsWith(' - '+code));
+    }
+    if (matches.length > 1) throw new Error('Multiple guests match confirmation code');
+    existingGuestId = matches[0]?.id;
+  }
+
+  const contactFilters: Record<string, unknown>[] = [];
+  if (email) contactFilters.push({ emails: { primaryEmail: { ilike: email } } });
+  if (phone) contactFilters.push({ phones: { primaryPhoneNumber: { like: `%${phone}` } } });
+
+  let personId: string | undefined;
+  let householdId: string | undefined;
+  let householdNotes = '';
+
+  if (contactFilters.length > 0) {
+    const households = await gql(
+      'query($filter:HouseholdFilterInput){ households(filter:$filter, first:1){ edges{ node{ id callNotes primaryContact{ id } } } } }',
+      { filter: { or: contactFilters } },
+    );
+    const household = households.households.edges[0]?.node;
+    if (household) {
+      householdId = household.id;
+      householdNotes = household.callNotes ?? '';
+      personId = household.primaryContact?.id;
+    }
+
+    if (!personId) {
+      const people = await gql(
+        'query($filter:PersonFilterInput){ people(filter:$filter, first:1){ edges{ node{ id } } } }',
+        { filter: { or: contactFilters } },
+      );
+      personId = people.people.edges[0]?.node.id;
+    }
+  }
+
+  if (!personId) {
+    const created = await gql(
+      'mutation($data:PersonCreateInput!){ createPerson(data:$data){ id } }',
+      {
+        data: {
+          name: { firstName, lastName },
+          emails: { primaryEmail: email },
+          phones: { primaryPhoneNumber: phone, primaryPhoneCallingCode: '+1', primaryPhoneCountryCode: 'US' },
+        },
+      },
+    );
+    personId = created.createPerson.id;
+  }
+
+  if (!householdId) {
+    const created = await gql(
+      'mutation($data:HouseholdCreateInput!){ createHousehold(data:$data){ id } }',
+      {
+        data: {
+          name: `${firstName} ${lastName} Family`,
+          primaryContactId: personId,
+          emails: { primaryEmail: email },
+          phones: { primaryPhoneNumber: phone, primaryPhoneCallingCode: '+1', primaryPhoneCountryCode: 'US' },
+        },
+      },
+    );
+    householdId = created.createHousehold.id;
+    await gql(
+      'mutation($data:HouseholdMemberCreateInput!){ createHouseholdMember(data:$data){ id } }',
+      { data: { name: `${firstName} ${lastName}`, householdId, personId, memberRole: 'HEAD', isActive: true } },
+    );
+  }
+
+  const registrationLine = [isWaitlist ? 'Waitlisted (either party)' : `Registered ${party}`, `party of ${partySize}`, code, notes].filter(Boolean).join(' | ');
+  await gql(
+    'mutation($id:UUID!, $data:HouseholdUpdateInput!){ updateHousehold(id:$id, data:$data){ id } }',
+    {
+      id: householdId,
+      data: {
+        christmasParties: [party],
+        inviteCallStatus: isWaitlist ? 'WAITLISTED' : 'REGISTERED',
+        callNotes: householdNotes.includes(code) && code
+          ? householdNotes
+          : householdNotes
+            ? `${householdNotes}\n${registrationLine}`
+            : registrationLine,
+      },
+    },
+  );
+
+  if (existingGuestId) return { personId, householdId, guestId: existingGuestId, party, code };
+
+  const guest = await gql(
+    'mutation($data:MeetingGuestCreateInput!){ createMeetingGuest(data:$data){ id } }',
+    { data: { name: label, email, personId, meetingId, status: 'ANSWERED', websiteConfirmationCode: code, registeredGuests: Number(partySize), websiteRevision: 0, christmasApproval: 'PENDING' } },
+  );
+
+  return { personId, householdId, guestId: guest.createMeetingGuest.id, party, code };
+};
