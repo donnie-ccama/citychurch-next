@@ -28,7 +28,7 @@ const schedule = [
   },
   {
     heading: 'Volunteer Hours',
-    items: [{ label: 'Mon–Thu', time: '9:00 AM – 5:00 PM' }],
+    items: [{ label: 'Mon–Thu', time: '9:00 AM to 5:00 PM' }],
   },
 ];
 

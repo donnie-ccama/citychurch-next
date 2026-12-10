@@ -4535,6 +4535,7 @@ body.themed-transition {
 
 /* Disclosures (ui-sdk collapsible): home hero service times and staff delivery queue. */
 .service-times {
+  --ui-ring: #fff;
   position: absolute;
   top: 1.25rem;
   left: 1.25rem;
@@ -4568,6 +4569,7 @@ body.themed-transition {
 .service-times-trigger:focus-visible {
   outline: 3px solid var(--ui-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 7px rgba(0, 0, 0, 0.7);
 }
 
 .service-times-chevron {
@@ -4673,10 +4675,13 @@ body.themed-transition {
 .service-times-link:focus-visible {
   outline: 3px solid var(--ui-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 7px rgba(0, 0, 0, 0.7);
 }
 
 .delivery-queue-trigger {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   width: 100%;
   margin: 1rem 0 0;
   padding: 0.5rem 0;
@@ -4694,6 +4699,15 @@ body.themed-transition {
   outline-offset: 2px;
 }
 
+.delivery-queue-chevron {
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.delivery-queue-trigger[data-open] .delivery-queue-chevron {
+  transform: rotate(180deg);
+}
+
 .delivery-queue-panel {
   height: var(--collapsible-panel-height);
   overflow: hidden;
@@ -4709,6 +4723,7 @@ body.themed-transition {
   .service-times-chevron,
   .service-times-panel,
   .service-times-link,
+  .delivery-queue-chevron,
   .delivery-queue-panel {
     transition: none;
   }

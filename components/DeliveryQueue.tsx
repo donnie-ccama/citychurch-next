@@ -19,6 +19,20 @@ export default function DeliveryQueue({ jobs }: { jobs: DeliveryJob[] }) {
     <Collapsible className="delivery-queue">
       <CollapsibleTrigger className="delivery-queue-trigger">
         Delivery queue ({jobs.length} outstanding, up to 50 shown)
+        <svg
+          className="delivery-queue-chevron"
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
       </CollapsibleTrigger>
       <CollapsiblePanel className="delivery-queue-panel">
         {jobs.map((j) => (
