@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createAgent } from "@ui-sdk/react/agent"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
@@ -199,6 +199,32 @@ test("opening a photo shows it in the lightbox and pauses rotation until it clos
   await user.keyboard("{Escape}")
   expect(document.querySelectorAll('img[alt="Serving lunch"]').length).toBe(1)
   expect(root().hasAttribute("data-playing")).toBe(true)
+})
+
+test("closing the lightbox after Next returns focus to the photo button that opened it", async () => {
+  const user = await show()
+  await wait(5100)
+  const opener = screen.getByRole("button", { name: "View larger: Serving lunch" })
+  await user.click(opener)
+  const dialog = await screen.findByRole("dialog", { name: "Serving lunch" })
+  await user.click(within(dialog).getByRole("button", { name: "Next photo" }))
+  await screen.findByRole("dialog", { name: "Christmas party" })
+  await user.keyboard("{Escape}")
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  await waitFor(() => expect(document.activeElement).toBe(opener))
+})
+
+test("focus returns to the opener even when the click did not focus it", async () => {
+  const user = await show()
+  await wait(5100)
+  const opener = screen.getByRole("button", { name: "View larger: Serving lunch" })
+  // Safari does not focus a button on a mouse click.
+  opener.addEventListener("mousedown", (e) => e.preventDefault())
+  await user.click(opener)
+  await screen.findByRole("dialog")
+  await user.keyboard("{Escape}")
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  await waitFor(() => expect(document.activeElement).toBe(opener))
 })
 
 test("closing the lightbox keeps a pause the user chose", async () => {

@@ -44,6 +44,8 @@ export default function PhotoCarousel() {
   // The user's last play choice. The lightbox pauses rotation without changing it.
   const [userPlaying, setUserPlaying] = useState(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  // Safari does not focus a button on click, so keep the opener to give focus back.
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
 
   // Fetch photos from the API route
   useEffect(() => {
@@ -114,7 +116,10 @@ export default function PhotoCarousel() {
                 <Button
                   className="photo-carousel-open"
                   aria-label={`View larger: ${photo.alt}`}
-                  onClick={() => setLightboxIndex(i)}
+                  onClick={(e) => {
+                    setOpener(e.currentTarget);
+                    setLightboxIndex(i);
+                  }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -177,6 +182,7 @@ export default function PhotoCarousel() {
           onNext={lightboxNext}
           hasPrev={lightboxIndex > 0}
           hasNext={lightboxIndex < photos.length - 1}
+          returnFocusTo={opener}
         />
       )}
     </>

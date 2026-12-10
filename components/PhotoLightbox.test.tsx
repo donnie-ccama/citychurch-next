@@ -72,6 +72,16 @@ test("the Close button closes it and focus returns to the opener", async () => {
   await waitFor(() => expect(document.activeElement).toBe(opener))
 })
 
+test("a click on the dark area closes it and a click on the image does not", async () => {
+  const { user, opener } = await open()
+  const dialog = await screen.findByRole("dialog")
+  await user.click(dialog.querySelector("img") as HTMLElement)
+  expect(screen.queryByRole("dialog")).toBeTruthy()
+  await user.click(dialog)
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  await waitFor(() => expect(document.activeElement).toBe(opener))
+})
+
 test("arrow keys and the arrow buttons move between photos", async () => {
   const { user } = await open()
   await screen.findByRole("dialog", { name: "Serving lunch" })

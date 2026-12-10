@@ -30,6 +30,7 @@ interface PhotoLightboxProps {
   onNext?: () => void;
   hasPrev?: boolean;
   hasNext?: boolean;
+  returnFocusTo?: HTMLElement | null;
 }
 
 export default function PhotoLightbox({
@@ -39,6 +40,7 @@ export default function PhotoLightbox({
   onNext,
   hasPrev = false,
   hasNext = false,
+  returnFocusTo,
 }: PhotoLightboxProps) {
   const [toaster] = useState(() => createToaster());
   const [copied, setCopied] = useState(false);
@@ -108,7 +110,15 @@ export default function PhotoLightbox({
       }}
     >
       <DialogBackdrop className="lightbox-backdrop" />
-      <DialogContent className="lightbox" onKeyDown={handleKeyDown}>
+      <DialogContent
+        className="lightbox"
+        onKeyDown={handleKeyDown}
+        finalFocus={returnFocusTo ?? undefined}
+        // The content covers the whole screen, so a press on its own dark area is the backdrop press.
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <DialogClose className="lightbox-close" aria-label="Close">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18" />
