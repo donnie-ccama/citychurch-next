@@ -89,14 +89,25 @@ test("SermonPlayer sets up the Vimeo player on the iframe and unmutes", async ()
   expect(mocks.elements[0]).toBe(container.querySelector("iframe"))
   const agent = createAgent()
   const names = agent.snapshot().map((entry) => entry.label)
-  expect(names).toContain("Unmute sermon audio")
+  expect(names).toContain("Tap to unmute")
   const result = await agent.act({
-    steps: [{ ref: "Unmute sermon audio", action: "press" }],
+    steps: [{ ref: "Tap to unmute", action: "press" }],
   })
   expect(result.ok, result.error?.message).toBe(true)
   expect(mocks.setMuted).toHaveBeenCalledWith(false)
   expect(mocks.setVolume).toHaveBeenCalledWith(1)
   await vi.waitFor(() =>
-    expect(screen.queryByRole("button", { name: "Unmute sermon audio" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Tap to unmute" })).toBeNull()
   )
+})
+
+test("an empty title falls back to a non-empty iframe title", () => {
+  const a = render(<VideoEmbed url="https://player.vimeo.com/video/1" title="" />)
+  expect(a.container.querySelector("iframe")?.getAttribute("title")).toBeTruthy()
+  a.unmount()
+  const b = render(<SermonPlayer vimeoId="1" title="" />)
+  expect(b.container.querySelector("iframe")?.getAttribute("title")).toBeTruthy()
+  b.unmount()
+  const c = render(<SermonCard {...sermon} title="" />)
+  expect(c.container.querySelector("iframe")?.getAttribute("title")).toBeTruthy()
 })

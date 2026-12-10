@@ -75,7 +75,7 @@ export default function SermonPlayer({
       <iframe
         ref={iframeRef}
         src={embedUrl}
-        title={title}
+        title={title || 'Video'}
         allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
         allowFullScreen
         loading="lazy"
@@ -86,7 +86,6 @@ export default function SermonPlayer({
         <Button
           className="sermon-unmute"
           onClick={handleUnmute}
-          aria-label="Unmute sermon audio"
         >
           <svg
             width="16"
