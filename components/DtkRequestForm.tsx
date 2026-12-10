@@ -1,18 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@ui-sdk/react/button';
+import { Field, FieldError, FieldLabel } from '@ui-sdk/react/field';
+import { Input } from '@ui-sdk/react/input';
+import { Textarea } from '@ui-sdk/react/textarea';
 import { DTK_COPY } from '@/lib/dtk/i18n';
 import type { DtkLang } from '@/lib/dtk/pages';
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '0.625rem 0.75rem',
-  border: '1px solid var(--border-color)',
-  borderRadius: '6px',
-  backgroundColor: 'var(--bg-card)',
-  color: 'var(--text-primary)',
-  font: 'inherit',
-};
+import { readError } from '@/lib/form-error';
+import '@/app/discipleship/dtk.css';
 
 export default function DtkRequestForm({ lang, defaultEmail }: { lang: DtkLang; defaultEmail: string }) {
   const copy = DTK_COPY[lang];
@@ -34,8 +30,7 @@ export default function DtkRequestForm({ lang, defaultEmail }: { lang: DtkLang; 
         setState('sent');
         return;
       }
-      const body = await res.json().catch(() => ({}));
-      setError(res.status === 400 && body.error ? body.error : copy.formGenericError);
+      setError(await readError(res, copy.formGenericError));
     } catch {
       setError(copy.formGenericError);
     }
@@ -44,54 +39,43 @@ export default function DtkRequestForm({ lang, defaultEmail }: { lang: DtkLang; 
 
   if (state === 'sent') {
     return (
-      <p role="status" style={{ padding: '1rem', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
+      <p role="status" className="dtk-form-sent">
         {copy.formReceived}
       </p>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1rem' }}>
+    <form onSubmit={handleSubmit} className="dtk-form">
       <input type="hidden" name="lang" value={lang} />
-      <label style={{ display: 'grid', gap: '0.375rem' }}>
-        {copy.formName}
-        <input name="name" required maxLength={200} autoComplete="name" style={inputStyle} />
-      </label>
-      <label style={{ display: 'grid', gap: '0.375rem' }}>
-        {copy.formEmail}
-        <input name="email" type="email" required defaultValue={defaultEmail} autoComplete="email" style={inputStyle} />
-      </label>
-      <label style={{ display: 'grid', gap: '0.375rem' }}>
-        {copy.formNote}
-        <textarea name="note" rows={3} maxLength={2000} style={inputStyle} />
-      </label>
+      <Field name="name">
+        <FieldLabel>{copy.formName}</FieldLabel>
+        <Input required maxLength={200} autoComplete="name" />
+        <FieldError match="valueMissing">{copy.errName}</FieldError>
+      </Field>
+      <Field name="email">
+        <FieldLabel>{copy.formEmail}</FieldLabel>
+        <Input type="email" required defaultValue={defaultEmail} autoComplete="email" />
+        <FieldError match="valueMissing">{copy.errEmail}</FieldError>
+        <FieldError match="typeMismatch">{copy.errEmail}</FieldError>
+      </Field>
+      <Field name="note">
+        <FieldLabel>{copy.formNote}</FieldLabel>
+        <Textarea rows={3} maxLength={2000} />
+      </Field>
       {/* Honeypot: hidden from people, filled in by bots. */}
-      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }}>
+      <div aria-hidden="true" className="dtk-form-honeypot">
         <label>
           Website
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      {error && (
-        <p role="alert" style={{ color: '#b3261e', margin: 0 }}>
-          {error}
-        </p>
-      )}
-      <button
-        type="submit"
-        disabled={state === 'sending'}
-        style={{
-          padding: '0.75rem 1.25rem',
-          border: 'none',
-          borderRadius: '6px',
-          backgroundColor: 'var(--accent)',
-          color: 'white',
-          fontWeight: 600,
-          cursor: state === 'sending' ? 'wait' : 'pointer',
-        }}
-      >
+      <p role="alert" className="dtk-form-error">
+        {error}
+      </p>
+      <Button type="submit" data-variant="solid" disabled={state === 'sending'}>
         {state === 'sending' ? copy.formSending : copy.formSubmit}
-      </button>
+      </Button>
     </form>
   );
 }

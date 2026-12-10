@@ -319,3 +319,80 @@
     font-size: 1.5rem;
   }
 }
+
+/* --- Forms: login, set password and request access (ui-sdk parts) --- */
+.dtk-auth {
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  color: var(--text-primary);
+}
+
+.dtk-auth h1 {
+  font-size: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.dtk-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.dtk-form [data-slot="field"] {
+  gap: 0.375rem;
+}
+
+.dtk-form [data-slot="input"],
+.dtk-form [data-slot="textarea"],
+.dtk-form [data-slot="password-input"] {
+  background: var(--bg-card);
+  border-radius: 6px;
+}
+
+.dtk-form [data-slot="input"],
+.dtk-form [data-slot="textarea"] {
+  padding: 0.625rem 0.75rem;
+}
+
+.dtk-form [data-slot="button"][data-variant="solid"] {
+  height: auto;
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.dtk-form .dtk-form-link {
+  justify-self: start;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+}
+
+.dtk-form-error,
+.dtk-form-status {
+  margin: 0;
+}
+
+.dtk-form-error {
+  color: var(--ui-destructive);
+}
+
+.dtk-form-error:empty,
+.dtk-form-status:empty {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.dtk-form-sent {
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.dtk-form-honeypot {
+  position: absolute;
+  left: -10000px;
+}
