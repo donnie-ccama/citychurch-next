@@ -26,11 +26,11 @@ import { LOGO_SRC } from '@/lib/brand';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'Our Story' },
+  { href: '/visit', label: 'Plan Your Visit' },
   { href: '/events', label: 'Events' },
   { href: '/sermons', label: 'Sermons' },
   { href: '/ministries', label: 'How We Help' },
   { href: '/proof-of-life', label: 'Proof of Life' },
-  { href: '/donate', label: 'Give' },
   { href: '/contact', label: 'Get Involved' },
 ];
 
@@ -137,32 +137,20 @@ export default function Navbar() {
                     </NavigationMenuLink>
                   </NavigationMenuItem>
                 ))}
+                <NavigationMenuItem>
+                  <NavigationMenuLink
+                    className="site-nav-give"
+                    current={isCurrent(pathname, DONATE_URL)}
+                    render={<Link href={DONATE_URL} />}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+                      <path d={heartPath} />
+                    </svg>
+                    Give
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
               </NavigationMenuList>
             </NavigationMenu>
-            <a
-              href={DONATE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.375rem',
-                padding: '0.5rem 1.25rem',
-                backgroundColor: 'var(--accent)',
-                color: 'white',
-                fontWeight: 600,
-                fontSize: '0.8125rem',
-                borderRadius: '6px',
-                textDecoration: 'none',
-                letterSpacing: '-0.01em',
-                transition: 'opacity 0.2s ease',
-              }}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
-                <path d={heartPath} />
-              </svg>
-              Donate
-            </a>
             <ThemeToggle />
           </div>
 
@@ -192,33 +180,21 @@ export default function Navbar() {
                       </NavigationMenuLink>
                     </NavigationMenuItem>
                   ))}
+                  <NavigationMenuItem>
+                    <NavigationMenuLink
+                      className="site-nav-give"
+                      current={isCurrent(pathname, DONATE_URL)}
+                      render={<Link href={DONATE_URL} />}
+                      onClick={closeMenu}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+                        <path d={heartPath} />
+                      </svg>
+                      Give
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
                 </NavigationMenuList>
               </NavigationMenu>
-              <a
-                href={DONATE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={closeMenu}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  padding: '0.875rem 1.5rem',
-                  backgroundColor: 'var(--accent)',
-                  color: 'white',
-                  fontWeight: 600,
-                  fontSize: '0.9375rem',
-                  borderRadius: '8px',
-                  textDecoration: 'none',
-                  justifyContent: 'center',
-                  transition: 'opacity 0.2s ease',
-                }}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
-                  <path d={heartPath} />
-                </svg>
-                Donate
-              </a>
               <ThemeToggle />
               <DrawerClose>Close menu</DrawerClose>
             </DrawerContent>

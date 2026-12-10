@@ -74,6 +74,24 @@ test("Home is current only on the home page", () => {
   ).toBe(false)
 })
 
+test("the menu has Plan Your Visit and one Give link, and no Donate link", async () => {
+  render(<Navbar />)
+  const main = screen.getByRole("navigation", { name: "Main" })
+  const dialog = await openDrawer()
+
+  for (const region of [main, dialog]) {
+    expect(
+      within(region).getByRole("link", { name: "Plan Your Visit" }).getAttribute("href")
+    ).toBe("/visit")
+    const give = within(region).getAllByRole("link", { name: "Give" })
+    expect(give).toHaveLength(1)
+    expect(give[0].getAttribute("href")).toBe("/donate")
+    expect(give[0].hasAttribute("target")).toBe(false)
+    expect(within(region).queryByRole("link", { name: /donate/i })).toBeNull()
+  }
+  expect(screen.queryAllByRole("link", { name: /donate/i })).toHaveLength(0)
+})
+
 test("an agent can find and open the menu", async () => {
   render(<Navbar />)
 
