@@ -178,8 +178,8 @@ test("an edit sends the id and the stored date unchanged", async () => {
   })
 })
 
-test("a session error on save shows the session notice and keeps the typed values", async () => {
-  actions.saveSermon.mockRejectedValue(new Error("Not authorized"))
+test("a session-ended result on save shows the session notice and keeps the typed values", async () => {
+  actions.saveSermon.mockResolvedValue({ ok: false, reason: "session-ended" })
   const user = userEvent.setup()
   render(<SermonsAdminClient sermons={[FIRST]} />)
   await user.click(screen.getByRole("button", { name: "Edit Grace Alone" }))
@@ -199,8 +199,8 @@ test("a session error on save shows the session notice and keeps the typed value
   expect(refresh).not.toHaveBeenCalled()
 })
 
-test("a session error on delete shows the session notice and keeps the row", async () => {
-  actions.deleteSermon.mockRejectedValue(new Error("Not authorized"))
+test("a session-ended result on delete shows the session notice and keeps the row", async () => {
+  actions.deleteSermon.mockResolvedValue({ ok: false, reason: "session-ended" })
   const user = userEvent.setup()
   render(<SermonsAdminClient sermons={[FIRST]} />)
 
@@ -210,6 +210,18 @@ test("a session error on delete shows the session notice and keeps the row", asy
 
   expect(await screen.findByText(/Your session ended\./)).toBeTruthy()
   expect(screen.getByText("Grace Alone")).toBeTruthy()
+})
+
+test("a thrown error shows its text in a toast, not the session notice", async () => {
+  actions.saveSermon.mockRejectedValue(new Error("Not authorized"))
+  const user = userEvent.setup()
+  render(<SermonsAdminClient sermons={[FIRST]} />)
+  await user.click(screen.getByRole("button", { name: "Edit Grace Alone" }))
+  const form = await screen.findByRole("form", { name: "Edit sermon" })
+  await user.click(within(form).getByRole("button", { name: "Save changes" }))
+
+  expect(await screen.findByText("Not authorized")).toBeTruthy()
+  expect(screen.queryByText(/Your session ended\./)).toBeNull()
 })
 
 test("another save error shows the error text in a toast and keeps the form", async () => {

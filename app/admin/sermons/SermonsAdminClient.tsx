@@ -82,11 +82,6 @@ function errorText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-// requireAdmin() in actions.ts throws this message when the session is gone.
-function isSessionError(e: unknown): boolean {
-  return e instanceof Error && e.message === 'Not authorized';
-}
-
 export default function SermonsAdminClient({ sermons }: Props) {
   const router = useRouter();
   const headingId = useId();
@@ -174,13 +169,16 @@ export default function SermonsAdminClient({ sermons }: Props) {
     if (saving) return;
     setSaving(true);
     try {
-      await saveSermon(form);
+      const result = await saveSermon(form);
+      if (!result.ok) {
+        setSessionEnded(true);
+        return;
+      }
       toaster.success('Sermon saved.');
       close();
       router.refresh();
     } catch (e) {
-      if (isSessionError(e)) setSessionEnded(true);
-      else toaster.error(errorText(e));
+      toaster.error(errorText(e));
     } finally {
       setSaving(false);
     }
@@ -188,10 +186,13 @@ export default function SermonsAdminClient({ sermons }: Props) {
 
   const handleDelete = async (sermon: Sermon) => {
     try {
-      await deleteSermon(sermon.id);
+      const result = await deleteSermon(sermon.id);
+      if (!result.ok) {
+        setSessionEnded(true);
+        return;
+      }
     } catch (e) {
-      if (isSessionError(e)) setSessionEnded(true);
-      else toaster.error(errorText(e));
+      toaster.error(errorText(e));
       return;
     }
     const index = visible.findIndex((s) => s.id === sermon.id);
