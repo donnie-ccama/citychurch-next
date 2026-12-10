@@ -82,7 +82,7 @@ export default function EmailSignup({
         }}
       >
         <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-          You&apos;re in.
+          Almost done.
         </p>
         <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
           Check your email to confirm your signup.
