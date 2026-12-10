@@ -8,8 +8,8 @@ const supabaseHost = 'oykedxzykofrjvkbdckz.supabase.co';
 const csp = [
   "default-src 'self'",
   `script-src 'self' '${THEME_SCRIPT_HASH}' https://js.stripe.com`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   `img-src 'self' data: blob: https://${supabaseHost} https://drive.google.com https://lh3.googleusercontent.com https://i.vimeocdn.com https://images.unsplash.com https://*.stripe.com`,
   `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://api.stripe.com`,
   "frame-src https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://m.stripe.network https://player.vimeo.com https://www.youtube.com https://open.spotify.com",

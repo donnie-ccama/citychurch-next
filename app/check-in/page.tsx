@@ -5,6 +5,7 @@ import { christmasStaff } from '@/lib/christmas-staff';
 import { createAdminClient } from '@/lib/supabase-admin';
 import { formatBanquetDate } from '@/lib/christmas';
 import { selectCheckInParty, resendTicket } from './actions';
+import DeliveryQueue from '@/components/DeliveryQueue';
 export const dynamic='force-dynamic';
 export default async function CheckInHome({searchParams}:{searchParams:Promise<{q?:string;returnTo?:string}>}) {
   const staff=await christmasStaff();if(!staff) redirect('/admin/login?redirect=/check-in');
@@ -23,7 +24,7 @@ export default async function CheckInHome({searchParams}:{searchParams:Promise<{
     <form method="get"><label htmlFor="q">Find by name, registration number, or phone</label><input id="q" name="q" defaultValue={params.q??''} minLength={3} maxLength={80} placeholder="At least 3 characters"/><button className="ticket-button" disabled={!selected}>Find household</button></form>
     {q.length>=3&&results?.data?.length===0&&<p>No households found for this party.</p>}
     {(results?.data??[]).map(r=>{const t=tickets?.find(t=>t.reservation_id===r.id&&t.guest_count===r.guest_count);const usable=t&&r.status==='confirmed'&&r.approval_status==='approved';return <article key={r.id} className="ticket-result"><h2>{r.contact_name}</h2><p>{r.confirmation_code} · {r.guest_count} people · {r.approval_status}</p>{usable?<><Link className="ticket-button" href={`/check-in/${t.token}`}>Review & check in</Link>{staff.admin&&<form action={resendTicket}><input type="hidden" name="ticketId" value={t.id}/><input type="hidden" name="requestId" value={crypto.randomUUID()}/><button>Resend household ticket</button></form>}</>:<p>No active approved ticket. Refer to the registration team.</p>}</article>;})}
-    {staff.admin&&<details><summary>Delivery queue ({jobs?.length??0} outstanding, up to 50 shown)</summary>{(jobs??[]).map(j=><p key={j.id}>{j.kind} · {j.state} · {j.attempts} attempts{j.last_error?` · ${j.last_error}`:''}</p>)}</details>}
+    {staff.admin&&<DeliveryQueue jobs={jobs??[]}/>}
     <p>Signed in as {staff.email}. Check-in requires an internet connection. If service is unavailable, use the staff backup roster.</p>
   </div>;
 }

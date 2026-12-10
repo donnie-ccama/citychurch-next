@@ -62,7 +62,7 @@ export default function Footer() {
             </div>
             <p
               style={{
-                fontFamily: "'Source Serif 4', Georgia, serif",
+                fontFamily: "var(--font-source-serif), Georgia, serif",
                 fontStyle: 'italic',
                 color: 'var(--text-muted)',
                 fontSize: '0.875rem',

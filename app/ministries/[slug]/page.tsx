@@ -56,7 +56,7 @@ export default async function MinistryPage({ params }: PageProps) {
           </h1>
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,
@@ -73,7 +73,7 @@ export default async function MinistryPage({ params }: PageProps) {
           <SectionHeader label="More Details" title="Coming Soon" />
           <p
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.0625rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.7,

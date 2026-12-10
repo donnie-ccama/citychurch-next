@@ -70,7 +70,7 @@ export default async function ProofOfLifePage() {
       <section style={{ padding: '4rem 1.5rem 3rem' }}>
         <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
           <div className="reveal">
-            <SectionHeader label="Community" title="Proof of Life" />
+            <SectionHeader as="h1" label="Community" title="Proof of Life" />
           </div>
 
           <div

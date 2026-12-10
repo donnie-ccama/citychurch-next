@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import BlogCard from '@/components/BlogCard';
 import SocialShare from '@/components/SocialShare';
+import { getPost } from './get-post';
 import { createServerClient } from '@/lib/supabase-server';
 import { BlogPost } from '@/lib/types';
 import ReactMarkdown from 'react-markdown';
@@ -18,20 +19,7 @@ export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = createServerClient();
-  const { data: post } = await supabase
-    .from('blog_posts')
-    .select('title, excerpt')
-    .eq('slug', slug)
-    .eq('published', true)
-    .single();
-
-  if (!post) {
-    return {
-      title: 'Post Not Found — Citychurch',
-      description: 'The blog post you are looking for does not exist.',
-    };
-  }
+  const post = await getPost(slug);
 
   return {
     title: `${post.title} — Citychurch Blog`,
@@ -57,32 +45,8 @@ export default async function BlogPostPage({
   params,
 }: BlogPostPageProps) {
   const { slug } = await params;
+  const post = await getPost(slug);
   const supabase = createServerClient();
-
-  const { data: post } = await supabase
-    .from('blog_posts')
-    .select('*')
-    .eq('slug', slug)
-    .eq('published', true)
-    .single<BlogPost>();
-
-  if (!post) {
-    return (
-      <div style={{ fontFamily: "'Inter', system-ui, sans-serif", backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
-
-        <section style={{ padding: '6rem 1.5rem', textAlign: 'center' }}>
-          <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '1rem' }}>Post Not Found</h1>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>
-            The blog post you&apos;re looking for doesn&apos;t exist.
-          </p>
-          <Link href="/blog" style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'none' }}>
-            Back to Blog
-          </Link>
-        </section>
-
-      </div>
-    );
-  }
 
   // Related posts: same category, excluding current post
   const { data: relatedPosts } = await supabase
@@ -129,7 +93,7 @@ export default async function BlogPostPage({
 
           <h1
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: 'clamp(2rem, 6vw, 3rem)',
               fontWeight: 600,
               letterSpacing: '-0.02em',
@@ -220,7 +184,7 @@ export default async function BlogPostPage({
           <div
             className="blog-prose"
             style={{
-              fontFamily: "'Source Serif 4', Georgia, serif",
+              fontFamily: "var(--font-source-serif), Georgia, serif",
               fontSize: '1.125rem',
               lineHeight: 1.85,
               color: 'var(--text-primary)',
@@ -235,7 +199,7 @@ export default async function BlogPostPage({
                 h2: ({ children }) => (
                   <h2
                     style={{
-                      fontFamily: "'Source Serif 4', Georgia, serif",
+                      fontFamily: "var(--font-source-serif), Georgia, serif",
                       fontSize: '1.75rem',
                       fontWeight: 600,
                       letterSpacing: '-0.015em',
