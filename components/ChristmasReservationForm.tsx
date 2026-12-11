@@ -140,6 +140,8 @@ export default function ChristmasReservationForm({
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [previewConfirmation, setPreviewConfirmation] = useState(false);
+  // The server found an earlier request with this email and phone and made no new one.
+  const [alreadyOnFile, setAlreadyOnFile] = useState(false);
   const fullHeadingRef = useRef<HTMLHeadingElement>(null);
   const partyLegendId = useId();
 
@@ -213,6 +215,7 @@ export default function ChristmasReservationForm({
       if (result.reservation) {
         setConfirmation(result.reservation as Confirmation);
         setPreviewConfirmation(result.preview === true);
+        setAlreadyOnFile(result.outcome === 'existing');
         setStatus('success');
       } else {
         setError(FALLBACK_ERROR);
@@ -257,17 +260,27 @@ export default function ChristmasReservationForm({
     return (
       <div role="status" style={cardStyle}>
         <p style={eyebrowStyle}>
-          {waitlisted ? 'Waitlist received' : 'Reservation received'}
+          {alreadyOnFile
+            ? 'Request already on file'
+            : waitlisted
+              ? 'Waitlist received'
+              : 'Reservation received'}
         </p>
         <h2 style={headingStyle}>
-          {waitlisted
-            ? `You are on the waitlist, ${confirmation.contactName}.`
-            : 'Your reservation is awaiting approval.'}
+          {alreadyOnFile
+            ? waitlisted
+              ? `You are already on the waitlist, ${confirmation.contactName}.`
+              : `You already have a reservation, ${confirmation.contactName}.`
+            : waitlisted
+              ? `You are on the waitlist, ${confirmation.contactName}.`
+              : 'Your reservation is awaiting approval.'}
         </h2>
         <p style={{ color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '1.75rem' }}>
-          {waitlisted
-            ? 'Both parties are full right now. We will contact you if seats open at either party.'
-            : `Your request covers ${confirmation.guestCount} ${confirmation.guestCount === 1 ? 'person' : 'people'} in your household. We will email your family’s ticket after approval.`}
+          {alreadyOnFile
+            ? 'We found a request with this email and phone, so we did not make a new one or send a new email. To make a change, call (806) 371-0089 or email info@citykid.me.'
+            : waitlisted
+              ? 'Both parties are full right now. We will contact you if seats open at either party.'
+              : `Your request covers ${confirmation.guestCount} ${confirmation.guestCount === 1 ? 'person' : 'people'} in your household. We will email your family’s ticket after approval.`}
         </p>
 
         <div

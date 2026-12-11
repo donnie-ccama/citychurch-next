@@ -272,6 +272,30 @@ test("a confirmed reservation shows the ticket details", async () => {
   expect(status.textContent).toContain("Your reservation is awaiting approval.")
   expect(status.textContent).toContain("CC26-ABCD")
   expect(status.textContent).toContain(LOCATION)
+  expect(status.textContent).not.toContain("already")
+})
+
+test("a repeat sign-up says the request is already on file", async () => {
+  renderForm()
+  reply(200, { ...confirmation("confirmed", "2026-12-15"), outcome: "existing" })
+  const user = await fill()
+  await send(user)
+  const status = await screen.findByRole("status")
+  expect(status.textContent).toContain("You already have a reservation, Jane Doe.")
+  expect(status.textContent).toContain("we did not make a new one")
+  expect(status.textContent).toContain("(806) 371-0089")
+  expect(status.textContent).toContain("CC26-ABCD")
+  expect(status.textContent).not.toContain("Your reservation is awaiting approval.")
+})
+
+test("a repeat waitlist sign-up says the person is already on the waitlist", async () => {
+  renderForm()
+  reply(200, { ...confirmation("waitlisted", null), outcome: "existing" })
+  const user = await fill()
+  await send(user)
+  const status = await screen.findByRole("status")
+  expect(status.textContent).toContain("You are already on the waitlist, Jane Doe.")
+  expect(status.textContent).not.toContain("Both parties are full right now.")
 })
 
 test("a full party offers the other party, then the waitlist", async () => {
