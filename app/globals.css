@@ -1699,8 +1699,11 @@ body.themed-transition {
   align-items: center;
 }
 
+/* The logo and the link row must fit on one line in the 72px bar.
+   The row is at most 1152px wide. A wrapped row is taller than the bar and
+   goes above the top of the page. */
 .site-nav-desktop [data-slot="navigation-menu-list"] {
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .site-nav-desktop [data-slot="navigation-menu-link"] {
@@ -1759,7 +1762,8 @@ body.themed-transition {
   cursor: pointer;
 }
 
-@media (min-width: 1024px) {
+/* Below 1200px the link row does not fit, so the menu button shows. */
+@media (min-width: 1200px) {
   .site-nav-desktop {
     display: flex;
   }
