@@ -1,7 +1,12 @@
 import 'server-only';
 
 import { Resend } from 'resend';
-import { CHRISTMAS_PARTY_NAME, formatBanquetDate, formatPartySchedule } from '@/lib/christmas';
+import {
+  CHRISTMAS_PARTY_NAME,
+  CHRISTMAS_WAITLIST_PROMISE,
+  formatBanquetDate,
+  formatPartySchedule,
+} from '@/lib/christmas';
 
 interface ReservationEmailInput {
   reservationId: string;
@@ -100,7 +105,7 @@ export async function sendChristmasReservationEmails(
         <p style="margin:0 0 8px;color:#d44b83;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;">${escapeHtml(CHRISTMAS_PARTY_NAME)}</p>
         <h1 style="margin:0 0 14px;color:#241f1d;font-size:26px;">${isWaitlisted ? 'You are on the waitlist' : 'Your reservation is awaiting approval.'}</h1>
         <p style="margin:0 0 22px;color:#655c58;line-height:1.6;">${isWaitlisted
-          ? 'Both parties are full right now. We will contact you if seats open at either party.'
+          ? CHRISTMAS_WAITLIST_PROMISE
           : 'We’ve received your household registration. Once approved, we’ll email a QR ticket for everyone in your reservation.'}</p>
         <table style="border-collapse:collapse;width:100%;">
           ${detailRow('Confirmation', input.confirmationCode)}

@@ -163,6 +163,42 @@ test("a full party is disabled and the first open party is chosen", () => {
   expect(screen.getByText("Full")).toBeTruthy()
 })
 
+const oneFull = () => [banquet(PARTY_ONE, "2026-12-15", 1, 130), banquet(PARTY_TWO, "2026-12-16", 2)]
+const waitlistRadio = () => screen.getByRole("radio", { name: /Join the waitlist/ })
+
+test("no waitlist choice shows while every party has seats", () => {
+  renderForm()
+  expect(screen.queryByRole("radio", { name: /Join the waitlist/ })).toBeNull()
+})
+
+test("a full party adds a waitlist choice that says first come, first served", () => {
+  renderForm(oneFull())
+  expect(waitlistRadio().getAttribute("aria-checked")).toBe("false")
+  const card = waitlistRadio().closest("label")!
+  expect(card.textContent).toContain("We will add your family to the waitlist.")
+  expect(card.textContent).toContain("cancellations or no-shows")
+  expect(card.textContent).toContain("first come, first served")
+})
+
+test("the waitlist choice sends a waitlist request and shows the waitlist confirmation", async () => {
+  renderForm(oneFull())
+  reply(200, { ...confirmation("waitlisted", null), outcome: "waitlisted" })
+  const user = await fill()
+  await user.click(waitlistRadio())
+  await user.click(screen.getByRole("button", { name: "Join the waitlist." }))
+  const status = await screen.findByRole("status")
+  expect(lastBody().joinWaitlist).toBe(true)
+  expect(lastBody().banquetId).toBe("")
+  expect(status.textContent).toContain("You are on the waitlist, Jane Doe.")
+  expect(status.textContent).toContain("first come, first served")
+})
+
+test("when every party is full, the waitlist is chosen", () => {
+  renderForm([banquet(PARTY_ONE, "2026-12-15", 1, 130), banquet(PARTY_TWO, "2026-12-16", 2, 130)])
+  expect(waitlistRadio().getAttribute("aria-checked")).toBe("true")
+  expect(screen.getByRole("button", { name: "Join the waitlist." })).toBeTruthy()
+})
+
 test("an empty church answer sends nothing and names the question", async () => {
   renderForm()
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })

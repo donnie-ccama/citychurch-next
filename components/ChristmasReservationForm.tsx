@@ -15,6 +15,7 @@ import {
 } from '@ui-sdk/react/select';
 import { Textarea } from '@ui-sdk/react/textarea';
 import {
+  CHRISTMAS_WAITLIST_PROMISE,
   type ChristmasBanquet,
   formatBanquetDate,
   formatPartySchedule,
@@ -26,6 +27,7 @@ const FALLBACK_ERROR =
   'We could not save your reservation. Call (806) 371-0089 or email info@citykid.me.';
 const ATTENDANCE_ERROR =
   'Answer the question "Do you regularly attend a church?" before you reserve your place.';
+const WAITLIST_CHOICE = 'waitlist';
 
 interface ChristmasReservationFormProps {
   banquets: ChristmasBanquet[];
@@ -119,7 +121,7 @@ export default function ChristmasReservationForm({
   const [banquets, setBanquets] = useState(initialBanquets);
   const firstAvailable = banquets.find((banquet) => seatsAvailable(banquet) > 0);
   const [selectedBanquetId, setSelectedBanquetId] = useState(
-    firstAvailable?.id ?? banquets[0]?.id ?? ''
+    firstAvailable?.id ?? (banquets.length > 0 ? WAITLIST_CHOICE : '')
   );
   const [formData, setFormData] = useState({
     contactName: '',
@@ -146,6 +148,8 @@ export default function ChristmasReservationForm({
   const partyLegendId = useId();
 
   const selectedBanquet = banquets.find((banquet) => banquet.id === selectedBanquetId);
+  const joiningWaitlist = selectedBanquetId === WAITLIST_CHOICE;
+  const anyPartyFull = banquets.some((banquet) => seatsAvailable(banquet) === 0);
 
   useEffect(() => {
     if (step === 'full') fullHeadingRef.current?.focus();
@@ -235,6 +239,10 @@ export default function ChristmasReservationForm({
       setError(ATTENDANCE_ERROR);
       return;
     }
+    if (joiningWaitlist) {
+      void submitReservation('waitlist', '', true);
+      return;
+    }
     void submitReservation('form', selectedBanquetId, false);
   };
 
@@ -279,7 +287,7 @@ export default function ChristmasReservationForm({
           {alreadyOnFile
             ? 'We found a request with this email and phone, so we did not make a new one or send a new email. To make a change, call (806) 371-0089 or email info@citykid.me.'
             : waitlisted
-              ? 'Both parties are full right now. We will contact you if seats open at either party.'
+              ? CHRISTMAS_WAITLIST_PROMISE
               : `Your request covers ${confirmation.guestCount} ${confirmation.guestCount === 1 ? 'person' : 'people'} in your household. We will email your family’s ticket after approval.`}
         </p>
 
@@ -450,6 +458,20 @@ export default function ChristmasReservationForm({
               </label>
             );
           })}
+          {anyPartyFull && (
+            <label className="christmas-party-card christmas-waitlist-card">
+              <span className="christmas-party-card-top">
+                <Radio value={WAITLIST_CHOICE}>
+                  <RadioIndicator />
+                </Radio>
+                <span className="christmas-party-card-order">Waitlist</span>
+              </span>
+              <span className="christmas-party-card-date">Join the waitlist</span>
+              <span className="christmas-party-card-schedule">
+                We will add your family to the waitlist. {CHRISTMAS_WAITLIST_PROMISE}
+              </span>
+            </label>
+          )}
         </RadioGroup>
       </FieldSet>
 
@@ -616,9 +638,15 @@ export default function ChristmasReservationForm({
         <Button
           type="submit"
           data-variant="solid"
-          disabled={status === 'loading' || !selectedBanquet}
+          disabled={status === 'loading' || (!selectedBanquet && !joiningWaitlist)}
         >
-          {status === 'loading' ? 'Saving your reservation…' : 'Reserve your place.'}
+          {status === 'loading'
+            ? joiningWaitlist
+              ? 'Adding you to the waitlist…'
+              : 'Saving your reservation…'
+            : joiningWaitlist
+              ? 'Join the waitlist.'
+              : 'Reserve your place.'}
         </Button>
         <p className="christmas-form-location">{location}</p>
       </div>
