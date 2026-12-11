@@ -139,7 +139,10 @@ export default async function ChristmasPage() {
         </div>
       </section>
 
-      <section style={{ padding: 'clamp(4rem, 9vw, 6.5rem) 1.5rem' }}>
+      <section
+        id="reserve"
+        style={{ padding: 'clamp(4rem, 9vw, 6.5rem) 1.5rem', scrollMarginTop: '72px' }}
+      >
         <div style={{ maxWidth: '760px', margin: '0 auto' }}>
           <div className="reveal" style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
             <p
