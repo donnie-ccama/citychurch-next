@@ -3918,6 +3918,10 @@ body.themed-transition {
   transition: border-color 0.2s ease;
 }
 
+.christmas-waitlist-card {
+  grid-column: 1 / -1;
+}
+
 .christmas-party-card:has([data-slot="radio"][data-checked]) {
   border-color: var(--accent);
   background-color: color-mix(in oklch, var(--accent) 7%, var(--bg-card));
