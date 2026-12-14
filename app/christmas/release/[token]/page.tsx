@@ -37,7 +37,7 @@ export default async function ChristmasReleasePage({ params }: { params: Promise
     <p><strong>{seats} reserved</strong></p>
     <p>If your family no longer plans to come, release your seats so a family on the waitlist can come.{approved && ' Your E-ticket will stop working.'}</p>
     <form action={releaseChristmasSeats.bind(null, token)}>
-      <button type="submit" className="ticket-button">Release my {seats}</button>
+      <button type="submit" className="pill-button pill-button-accent release-button">Release my {seats}</button>
     </form>
     {approved && <p>Still coming? You do not need to do anything. Bring your E-ticket and we will see you there!</p>}
   </div>;
