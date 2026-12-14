@@ -29,6 +29,8 @@
 
 /* --- The painting: Mama and Jarvis on the left, the night sky under the copy on the right --- */
 .wmp-bg {
+  /* The painting and the sky mask use the same crop, so the window snow stays in the window. */
+  --wmp-focus: 40% 30%;
   position: absolute;
   inset: 0 auto 0 0;
   z-index: -3;
@@ -37,15 +39,23 @@
   mask-image: linear-gradient(to right, black 50%, transparent 97%);
 }
 
-.wmp-bg img {
+/* The painting and its window snow zoom together. */
+.wmp-scene {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.14);
+  transform-origin: 36% 58%;
+  animation: wmp-drift 26s ease-in-out infinite alternate;
+}
+
+.wmp-scene img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 40% 30%;
-  transform: scale(1.14);
-  transform-origin: 36% 58%;
-  animation: wmp-drift 26s ease-in-out infinite alternate;
+  object-position: var(--wmp-focus);
 }
 
 @keyframes wmp-drift {
@@ -61,9 +71,23 @@
 .wmp-snow {
   position: absolute;
   inset: 0;
-  z-index: -2;
   overflow: hidden;
   pointer-events: none;
+}
+
+/* The mask is white where the painting shows the sky through the window. Its size and position copy
+   the image's object-fit and object-position, so the two line up at every screen size. */
+.wmp-snow-window {
+  mask-image: url('/why-mama/read/promo/sp001-mama-sky.png');
+  mask-size: cover;
+  mask-position: var(--wmp-focus);
+  mask-repeat: no-repeat;
+}
+
+/* Beyond the painting's faded right edge, so no flake falls on the room. */
+.wmp-snow-sky {
+  z-index: -2;
+  mask-image: linear-gradient(to right, transparent 66%, black 80%);
 }
 
 .wmp-snow::before,
@@ -330,6 +354,7 @@ h2.wmp-title {
   }
 
   .wmp-bg {
+    --wmp-focus: 38% 22%;
     position: relative;
     inset: auto;
     width: 100%;
@@ -337,9 +362,13 @@ h2.wmp-title {
     mask-image: linear-gradient(black 68%, transparent 100%);
   }
 
-  .wmp-bg img {
-    object-position: 38% 22%;
+  .wmp-scene {
     transform-origin: 38% 40%;
+  }
+
+  /* Below the painting only, behind the copy. */
+  .wmp-snow-sky {
+    mask-image: linear-gradient(transparent min(108vw, 600px), black calc(min(108vw, 600px) + 90px));
   }
 
   .wmp-scrim {
@@ -359,7 +388,7 @@ h2.wmp-title {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wmp-bg img,
+  .wmp-scene,
   .wmp-title span {
     animation: none;
   }
