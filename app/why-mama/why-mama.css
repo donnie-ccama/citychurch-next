@@ -518,6 +518,21 @@ h1.wm-title {
   color: var(--wm-on-night);
 }
 
+/* From 701px to 1137px the hero is 640px tall, but the 16:9 painting is
+   shorter. Its top edge then cuts across the sky and the star. Here the
+   painting fills the whole hero, as it does on wide screens. */
+@media (min-width: 701px) and (max-width: 1137px) {
+  .wm-hero-sky {
+    display: none;
+  }
+
+  .wm-hero-art {
+    height: 100%;
+    object-fit: cover;
+    object-position: 35% center;
+  }
+}
+
 /* Phones: show more of the cover painting under the buttons. */
 @media (max-width: 700px) {
   .wm-hero-art {
