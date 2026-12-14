@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
-      ...['/ticket/:path*', '/check-in/:path*'].map(source => ({ source, headers: [
+      ...['/ticket/:path*', '/check-in/:path*', '/christmas/release/:path*'].map(source => ({ source, headers: [
         { key: 'Referrer-Policy', value: 'no-referrer' },
         { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
         { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
