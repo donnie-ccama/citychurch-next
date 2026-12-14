@@ -3397,6 +3397,8 @@ body.themed-transition {
 .ticket-button { display: inline-block; min-height: 48px; padding: .8rem 1.25rem; background: #962e58; color: white; border-radius: 8px; font-weight: 650; text-decoration: none; border: 0; cursor: pointer; }
 .ticket-button:is(:disabled, [data-disabled]) { opacity: .5; cursor: not-allowed; }
 .ticket-button:focus-visible { outline: 3px solid var(--ui-ring); outline-offset: 3px; }
+.release-button { min-height: 48px; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.release-button:focus-visible { outline: 3px solid var(--ui-ring); outline-offset: 3px; }
 .ticket-success { padding: 1rem; border: 1px solid #15803d; border-radius: 8px; }
 .ticket-warning { padding: 1rem; border: 1px solid #a16207; border-radius: 8px; }
 .ticket-result { border-top: 1px solid var(--border-color); margin-top: 1.5rem; padding-top: .5rem; }
