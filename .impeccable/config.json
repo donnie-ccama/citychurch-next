@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-12-10T19:53:21.103Z",
         "reason": "Codex review: these HTML files supply body fragments via extractBody in app/discipleship/[[...page]]/page.tsx, which wraps them in .dtk and imports app/discipleship/dtk.css. That stylesheet sets h1 to 32-48px, h2 to 24-28px, h3 to 20px, and reading text to 17-18px. The standalone detector cannot load this runtime stylesheet and incorrectly reports every role as 16px. Rendered preview confirms the hierarchy."
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "app/why-mama/why-mama.css"
+        ],
+        "createdAt": "2026-12-14T03:20:50.899Z",
+        "reason": "Claude review: .wm-title copies the gold-leaf cover lettering from the book's own DESIGN.md (christmas-story repo, The Cover Material Rule). It is confined to the book title; body text and labels use solid colors."
       }
     ]
   }

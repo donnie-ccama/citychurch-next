@@ -6,6 +6,8 @@ import Navbar from "./Navbar"
 
 let pathname = "/"
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }))
+// next/font needs the Next.js compiler, which the tests do not run.
+vi.mock("next/font/google", () => ({ Manrope: () => ({ className: "manrope" }) }))
 
 const agent = createAgent()
 
@@ -72,6 +74,22 @@ test("Home is current only on the home page", () => {
   expect(
     within(main).getByRole("link", { name: "Events" }).hasAttribute("aria-current")
   ).toBe(false)
+})
+
+test("the Why Mama? page shows the Streetlight Digital Press logo", () => {
+  pathname = "/why-mama"
+  render(<Navbar />)
+  const header = screen.getByRole("banner")
+  expect(within(header).getAllByAltText("Streetlight Digital")).toHaveLength(2)
+  expect(within(header).getByText("Press")).toBeTruthy()
+  expect(within(header).queryByAltText("Citychurch Logo")).toBeNull()
+})
+
+test("other pages show the Citychurch logo", () => {
+  render(<Navbar />)
+  const header = screen.getByRole("banner")
+  expect(within(header).getByAltText("Citychurch Logo")).toBeTruthy()
+  expect(within(header).queryByAltText("Streetlight Digital")).toBeNull()
 })
 
 test("the menu has Plan Your Visit and one Give link, and no Donate link", async () => {
