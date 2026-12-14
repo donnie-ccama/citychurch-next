@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ChristmasPartyHeroVideo from '@/components/ChristmasPartyHeroVideo';
-import { CHRISTMAS_PARTY_INVITE_LINE, CHRISTMAS_PARTY_PLACE } from '@/lib/christmas';
+import { CHRISTMAS_PARTY_PLACE } from '@/lib/christmas';
 
 export default function ChristmasPartyHero() {
   return (
@@ -32,10 +32,12 @@ export default function ChristmasPartyHero() {
             <br />
             {CHRISTMAS_PARTY_PLACE}
           </p>
-          <p className="christmas-party-hero-invite">{CHRISTMAS_PARTY_INVITE_LINE}</p>
+          <p className="christmas-party-hero-invite">
+            Both parties are full. If a seat opens, we will tell families on the waitlist, first come, first served.
+          </p>
           <div className="christmas-party-hero-actions">
-            <Link href="/christmas" className="christmas-party-hero-cta">
-              Reserve your place.
+            <Link href="/christmas#reserve" className="christmas-party-hero-cta">
+              Join the waitlist.
             </Link>
             <Link href="/donate" className="christmas-party-hero-give">
               Help Citychurch celebrate with the children <span aria-hidden="true">→</span>

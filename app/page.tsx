@@ -14,6 +14,7 @@ import ChristmasPartyHero from '@/components/ChristmasPartyHero';
 import { isChristmasPartySeason } from '@/lib/christmas';
 import ServiceTimesBar from '@/components/ServiceTimesBar';
 import SeasonHighlights from '@/components/SeasonHighlights';
+import WhyMamaPromo from '@/components/WhyMamaPromo';
 import { getCitychurchTodayIso, getSeasonHighlights, seasonEvents } from '@/lib/seasonal-events';
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,10 @@ export default async function Home() {
 
       {/* Party hero through December 16, then the giving hero returns. */}
       {isChristmasPartySeason(todayIso) ? <ChristmasPartyHero /> : <HolidayGivingHero />}
+
+      {/* WHY MAMA? — the free Christmas book, directly under the hero's waitlist link. */}
+      <WhyMamaPromo />
+
       <SeasonHighlights events={getSeasonHighlights(seasonEvents, todayIso)} />
 
       {/* FIRST-TIME VISITOR BANNER */}

@@ -54,7 +54,7 @@ test('the Christmas party entries show the new time and place', () => {
     assert.equal(party.time, 'Games & activities 6:00 PM · Dinner 6:30 PM');
     assert.equal(party.location, 'Citychurch’s Cafe, 205 S. Polk St');
     assert.equal(party.category, 'Christmas');
-    assert.equal(party.actionLabel, 'Reserve your place.');
+    assert.equal(party.actionLabel, 'Join the waitlist.');
     assert.doesNotMatch(party.description + party.details, /banquet|7:30/i);
   }
 });
@@ -76,8 +76,8 @@ test('every calendar event includes full details and an action link', () => {
   for (const event of seasonEvents) {
     assert.ok(event.details);
     if (event.title === 'Citychurch Christmas Party') {
-      assert.equal(event.href, '/christmas');
-      assert.equal(event.actionLabel, 'Reserve your place.');
+      assert.equal(event.href, '/christmas#reserve');
+      assert.equal(event.actionLabel, 'Join the waitlist.');
     } else {
       assert.equal(event.href, '/visit');
       assert.equal(event.actionLabel, 'Plan your visit');
@@ -96,35 +96,32 @@ test('the focus month stays inside the October through December season', () => {
 });
 
 test('season highlights are the upcoming one-time featured events, in date order', () => {
-  const highlights = getSeasonHighlights(seasonEvents, '2026-11-06');
+  const highlights = getSeasonHighlights(seasonEvents, '2026-10-01');
   assert.deepEqual(
     highlights.map((event) => [event.date, event.title]),
     [
+      ['2026-10-17', "Citychurch Children's Day Celebration"],
       ['2026-11-22', 'Thanksgiving Worship and Banquet'],
-      ['2026-12-15', 'Citychurch Christmas Party'],
-      ['2026-12-16', 'Citychurch Christmas Party'],
     ]
   );
 });
 
 test('season highlights drop events that already happened', () => {
-  const highlights = getSeasonHighlights(seasonEvents, '2026-11-23');
+  const highlights = getSeasonHighlights(seasonEvents, '2026-10-18');
   assert.deepEqual(
     highlights.map((event) => event.date),
-    ['2026-12-15', '2026-12-16']
+    ['2026-11-22']
   );
 });
 
 test('season highlights cap at three events', () => {
-  const highlights = getSeasonHighlights(seasonEvents, '2026-10-01');
+  const allFeatured = seasonEvents.map((event) => ({ ...event, featured: true }));
+  const highlights = getSeasonHighlights(allFeatured, '2026-10-01');
   assert.equal(highlights.length, 3);
   assert.equal(highlights[0].title, "Citychurch Children's Day Celebration");
 });
 
-test('Christmas party highlights link to the reservation page', () => {
+test('the full Christmas parties stay out of the homepage strip', () => {
   const highlights = getSeasonHighlights(seasonEvents, '2026-12-01');
-  for (const event of highlights) {
-    assert.equal(event.href, '/christmas');
-    assert.equal(event.actionLabel, 'Reserve your place.');
-  }
+  assert.deepEqual(highlights, []);
 });

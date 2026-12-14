@@ -162,11 +162,12 @@ const sourceEvents: SourceEvent[] = [
     location: CHRISTMAS_PARTY_PLACE,
     image: '/images/christmas-party-hero.jpg',
     imageAlt: 'A Christmas gift bursts open with toys, desserts, and music notes',
-    href: '/christmas',
-    actionLabel: 'Reserve your place.',
+    href: '/christmas#reserve',
+    actionLabel: 'Join the waitlist.',
     category: 'Christmas',
     recurrence: 'One-time',
-    featured: true,
+    // Both parties are full. The homepage hero has the one waitlist link, so the strip leaves these out.
+    featured: false,
   },
   {
     sourceId: 'citychurch-christmas-banquet-wednesday',
@@ -179,11 +180,12 @@ const sourceEvents: SourceEvent[] = [
     location: CHRISTMAS_PARTY_PLACE,
     image: '/images/christmas-party-hero.jpg',
     imageAlt: 'A Christmas gift bursts open with toys, desserts, and music notes',
-    href: '/christmas',
-    actionLabel: 'Reserve your place.',
+    href: '/christmas#reserve',
+    actionLabel: 'Join the waitlist.',
     category: 'Christmas',
     recurrence: 'One-time',
-    featured: true,
+    // Both parties are full. The homepage hero has the one waitlist link, so the strip leaves these out.
+    featured: false,
   },
 ];
 
