@@ -155,50 +155,53 @@ h1.wm-title {
   transform: scaleX(-1);
 }
 
-/* --- Hero: the book's cover painting --- */
+/* --- Hero: the title, then the book's cover painting, then the buttons. Nothing covers the painting. --- */
 .wm-hero {
   position: relative;
   overflow: hidden;
-  /* 16:9 on wide screens. A plain height, because aspect-ratio with min-height also sets a minimum width. */
-  height: max(640px, 56.25vw);
+  display: flex;
+  flex-direction: column;
+  /* The page header is 73px tall. The hero fills the rest of the first screen. The painting gets the
+     space between the title and the buttons, so "Read the book" shows without a scroll. */
+  min-height: calc(100svh - 73px);
   text-align: center;
   color: var(--wm-paper);
   background-color: var(--wm-night);
+  /* globals.css gives every section padding with !important on phones and tablets. The painting and
+     the buttons are in the flow, so that padding would push them in from the edges. */
+  padding: 0 !important;
 }
 
+/* The sky shows only on phones, behind the title. */
 .wm-hero-sky {
+  display: none;
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 72%;
+  height: 320px;
   object-fit: cover;
   object-position: center 35%;
   mask-image: linear-gradient(black 75%, transparent);
 }
 
 .wm-hero-art {
-  position: absolute;
-  left: 0;
-  bottom: 0;
+  display: block;
   width: 100%;
-  height: auto;
+  flex: 1 1 0;
+  min-height: 400px;
+  object-fit: cover;
+  /* When the space is shorter than the painting, it loses ceiling and floor first. Mama, the boy, and
+     the window stay. Only a 32px soft edge blends the painting into the navy above and below. */
+  object-position: 35% 72%;
+  mask-image: linear-gradient(transparent, black 32px, black calc(100% - 32px), transparent);
 }
 
-.wm-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#071429aa, transparent 40%, transparent 66%, #060d1ce0);
-  pointer-events: none;
-}
-
+/* Flex order puts the title first, above the painting. */
 .wm-hero-title,
 .wm-hero-actions {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  left: 0;
-  right: 0;
   padding: 0 1.5rem;
   display: flex;
   flex-direction: column;
@@ -206,13 +209,15 @@ h1.wm-title {
 }
 
 .wm-hero-title {
-  top: 0;
-  padding-top: clamp(28px, 3.4vw, 56px);
+  order: -1;
+  padding-top: clamp(24px, 2.4vw, 40px);
+  padding-bottom: clamp(12px, 1.4vw, 24px);
 }
 
 .wm-hero-actions {
-  bottom: clamp(24px, 3vw, 48px);
   gap: 14px;
+  padding-top: clamp(16px, 1.8vw, 28px);
+  padding-bottom: clamp(28px, 2.8vw, 44px);
 }
 
 .wm-actions-row {
@@ -518,28 +523,42 @@ h1.wm-title {
   color: var(--wm-on-night);
 }
 
-/* From 701px to 1137px the hero is 640px tall, but the 16:9 painting is
-   shorter. Its top edge then cuts across the sky and the star. Here the
-   painting fills the whole hero, as it does on wide screens. */
-@media (min-width: 701px) and (max-width: 1137px) {
-  .wm-hero-sky {
-    display: none;
-  }
-
-  .wm-hero-art {
-    height: 100%;
-    object-fit: cover;
-    object-position: 35% center;
-  }
-}
-
-/* Phones: show more of the cover painting under the buttons. */
+/* Phones: the title sits on a night sky, and the painting has a fixed height. */
 @media (max-width: 700px) {
+  .wm-hero {
+    min-height: 0;
+  }
+
+  .wm-hero-sky {
+    display: block;
+  }
+
+  /* Darkens the sky behind the title. */
+  .wm-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#071429aa, transparent 240px);
+    pointer-events: none;
+  }
+
+  .wm-hero-title {
+    padding-top: 28px;
+    padding-bottom: 0;
+  }
+
   .wm-hero-art {
-    height: 56%;
-    object-fit: cover;
+    flex: none;
+    height: 358px;
+    min-height: 0;
+    margin-top: -16px;
     object-position: 30% center;
-    mask-image: linear-gradient(transparent, black 22%);
+    mask-image: linear-gradient(transparent, black 22%, black 90%, transparent);
+  }
+
+  .wm-hero-actions {
+    padding-top: 20px;
+    padding-bottom: 36px;
   }
 }
 
