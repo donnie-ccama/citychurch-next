@@ -47,6 +47,15 @@
         ],
         "createdAt": "2026-12-14T03:20:50.899Z",
         "reason": "Claude review: .wm-title copies the gold-leaf cover lettering from the book's own DESIGN.md (christmas-story repo, The Cover Material Rule). It is confined to the book title; body text and labels use solid colors."
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "components/WhyMamaPromo.css"
+        ],
+        "createdAt": "2026-12-14T05:45:12.506Z",
+        "reason": "Claude: book's gold-leaf cover lettering, same rule as app/why-mama/why-mama.css from the christmas-story DESIGN.md"
       }
     ]
   }
