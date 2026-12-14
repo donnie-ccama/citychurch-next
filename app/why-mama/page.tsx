@@ -26,9 +26,11 @@ const caps = Manrope({
 const BOOK_URL = '/why-mama/read/index.html';
 const ART = '/why-mama/read/art';
 
-// Set this when the listening guide PDF is ready, for example
-// { href: '/why-mama/listening-guide.pdf', details: 'PDF · 8 pages · 2 MB' }.
-const LISTENING_GUIDE: { href: string; details: string } | null = null;
+// The guide PDF has book art, so it lives in the private book project and comes through the rewrite.
+const LISTENING_GUIDE: { href: string; details: string } | null = {
+  href: '/why-mama/read/why-mama-listening-guide.pdf',
+  details: 'PDF · 4 pages · 5.3 MB',
+};
 
 const QUESTIONS = [
   'Why did Mary and Joseph have to travel to Bethlehem?',
@@ -180,8 +182,8 @@ export default function WhyMamaPage() {
               The listening guide
             </h2>
             <p className="wm-lede">
-              Print it, or keep it open beside the book. It follows the story one part at a time, with things to
-              notice and questions to talk about together.
+              Print it for your child after the story. They circle the right pictures, draw how the shepherds felt,
+              and scan a code to read the book again.
             </p>
             {LISTENING_GUIDE ? (
               <>
