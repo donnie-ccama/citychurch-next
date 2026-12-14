@@ -36,19 +36,24 @@ export default function WhyMamaPromo() {
       aria-labelledby="wmp-title"
     >
       <div className="wmp-bg">
-        {/* eslint-disable-next-line @next/next/no-img-element -- the webp files are already sized. The band crops them with CSS. */}
-        <img
-          src={`${ART}-1800.webp`}
-          srcSet={`${ART}-1200.webp 1200w, ${ART}-1800.webp 1800w`}
-          sizes="(max-width: 899px) 120vw, 80vw"
-          width={1800}
-          height={1607}
-          alt="Mama holds her little boy close. He looks up at the Christmas star through the window."
-          loading="lazy"
-          decoding="async"
-        />
+        <div className="wmp-scene">
+          {/* eslint-disable-next-line @next/next/no-img-element -- the webp files are already sized. The band crops them with CSS. */}
+          <img
+            src={`${ART}-1800.webp`}
+            srcSet={`${ART}-1200.webp 1200w, ${ART}-1800.webp 1800w`}
+            sizes="(max-width: 899px) 120vw, 80vw"
+            width={1800}
+            height={1607}
+            alt="Mama holds her little boy close. He looks up at the Christmas star through the window."
+            loading="lazy"
+            decoding="async"
+          />
+          {/* Snow in the window only. A mask of the sky keeps it off Mama, Jarvis, and the room. */}
+          <div className="wmp-snow wmp-snow-window" aria-hidden="true" />
+        </div>
       </div>
-      <div className="wmp-snow" aria-hidden="true" />
+      {/* Snow in the night sky beyond the painting, under the copy. */}
+      <div className="wmp-snow wmp-snow-sky" aria-hidden="true" />
       <div className="wmp-scrim" aria-hidden="true" />
 
       <div className="wmp-layout">
