@@ -6,6 +6,10 @@ const isDev = process.env.NODE_ENV === 'development';
 
 const supabaseHost = 'oykedxzykofrjvkbdckz.supabase.co';
 
+// The online book "Why Mama?" is its own Vercel project, built from the private
+// christmas-story repo. /why-mama/read/* shows it on this site through a rewrite.
+const whyMamaBookOrigin = 'https://why-mama-book.vercel.app';
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://js.stripe.com`,
@@ -48,6 +52,18 @@ const nextConfig: NextConfig = {
         { key: 'Cache-Control', value: 'private, no-store, max-age=0' },
         { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
       ] })),
+    ];
+  },
+  // The book uses relative paths (./art, ./assets). Next.js removes a trailing
+  // slash, so the book opens at index.html, where those paths resolve under /why-mama/read/.
+  async redirects() {
+    return [
+      { source: '/why-mama/read', destination: '/why-mama/read/index.html', permanent: false },
+    ];
+  },
+  async rewrites() {
+    return [
+      { source: '/why-mama/read/:path+', destination: `${whyMamaBookOrigin}/:path+` },
     ];
   },
   images: {

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="250" fill="#ffe4a5">
+  <path id="star" d="M0-7Q.7-.7 5 0Q.7.7 0 7Q-.7.7-5 0Q-.7-.7 0-7"/>
+  <use href="#star" x="42" y="147"/><use href="#star" x="166" y="84"/><use href="#star" x="482" y="47"/><use href="#star" x="356" y="183"/>
+  <path opacity=".85" d="M73 67h2v2h-2zM88 15h1v1h-1zM115 165h3v3h-3zM221 40h2v2h-2zM325 65h1v1h-1zM530 100h2v2h-2zM340 130h2v2h-2zM145 90h1v1h-1zM336 28h2v2h-2zM262 21h1v1h-1zM454 55h2v2h-2zM496 160h3v3h-3zM420 98h1v1h-1zM36 84h1v1h-1z"/>
+</svg>

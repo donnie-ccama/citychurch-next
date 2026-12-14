@@ -1,0 +1,535 @@
+/* The "Why Mama?" book page. Colors, type and ornaments come from the book's
+   own DESIGN.md (christmas-story repo), so the page looks like the book.
+   They do not follow the site theme. Every rule is scoped under .wm. */
+
+.wm {
+  --wm-night: #081b35;
+  --wm-paper: #fff7e7;
+  --wm-ink: #322438;
+  --wm-gold: #ffdb98;
+  --wm-chestnut: #90551e;
+  --wm-rule: #e3c89c;
+  --wm-on-night: #e9dcc3;
+  font-family: var(--font-wm-serif), Georgia, serif;
+  color: var(--wm-ink);
+  background-color: var(--wm-night);
+}
+
+/* Zero specificity, so each class below can set its own margin. */
+:where(.wm) :where(h1, h2, h3, p, figure) {
+  margin: 0;
+}
+
+.wm h2,
+.wm h3 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.wm ::selection {
+  background-color: var(--wm-gold);
+  color: var(--wm-night);
+}
+
+.wm a:focus-visible {
+  outline: 3px solid var(--wm-gold);
+  outline-offset: 4px;
+}
+
+.wm-paper {
+  background: url('/why-mama/grain.svg'), radial-gradient(ellipse at 50% 35%, #fffbf1 12%, #fbefd9 100%);
+}
+
+.wm-paper a:focus-visible,
+.wm-more a:focus-visible {
+  outline-color: #185b75;
+}
+
+.wm-night {
+  background: url('/why-mama/stars.svg') center top / 560px 250px repeat, var(--wm-night);
+  color: var(--wm-paper);
+}
+
+.wm-section {
+  padding: clamp(64px, 8vw, 120px) 1.5rem;
+}
+
+.wm-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.wm-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(40px, 6vw, 96px);
+}
+
+.wm-eyebrow {
+  margin-bottom: 14px;
+  font: 700 0.8125rem/1.5 var(--font-wm-caps), sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wm-chestnut);
+}
+
+.wm-h2 {
+  margin-bottom: 22px;
+  font-size: clamp(2.5rem, 4.4vw, 4rem) !important;
+  line-height: 1.07;
+  letter-spacing: -0.04em;
+}
+
+.wm-lede {
+  max-width: 34rem;
+  font-size: 1.3125rem;
+  line-height: 1.5;
+}
+
+/* --- Gold-leaf title: the book's cover lettering --- */
+.wm-title {
+  font: 400 clamp(64px, 8.8vw, 132px)/1.2 var(--font-wm-display), Georgia, serif;
+  color: var(--wm-gold);
+  filter: drop-shadow(0 0.02em 0.02em #0008);
+}
+
+/* globals.css sets h1 and h2 sizes with !important on screens up to 1024px.
+   The book page keeps its own sizes, so its h1 and h2 sizes use !important too. */
+h1.wm-title {
+  font-size: clamp(52px, 8.8vw, 132px) !important;
+}
+
+.wm-title span {
+  display: inline-block;
+  padding: 0 0.06em 0.06em;
+  margin: 0 -0.06em -0.06em;
+}
+
+@supports (background-clip: text) {
+  .wm-title span {
+    background:
+      url('/why-mama/leaf.svg') center / 82px 82px,
+      linear-gradient(111deg, transparent 20%, #fff4bf66 29%, transparent 38% 58%, #fff7ca80 65%, transparent 75%),
+      linear-gradient(#ce7e26 2%, #fff8bd 23%, #ffc455 46%, #ffe487 58%, #c5791c 77%, #ffe887 92%);
+    background-blend-mode: overlay, normal, normal;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 0.005em #ffe697;
+    filter: drop-shadow(0 -0.009em 0 #fff8c5) drop-shadow(0 0.019em 0 #aa5518);
+  }
+}
+
+@media (forced-colors: active) {
+  .wm-title,
+  .wm-title span {
+    background: none;
+    color: CanvasText;
+    filter: none;
+    -webkit-text-stroke: 0;
+  }
+}
+
+.wm-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font: 600 clamp(0.75rem, 1.25vw, 1.125rem)/1.5 var(--font-wm-caps), sans-serif;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--wm-gold);
+  text-shadow: 0 2px 5px #0009;
+}
+
+.wm-subtitle::before,
+.wm-subtitle::after {
+  content: '';
+  flex: none;
+  width: 4.6em;
+  height: 1.1em;
+  background: url('/why-mama/sprig.svg') center / contain no-repeat;
+}
+
+.wm-subtitle::after {
+  transform: scaleX(-1);
+}
+
+/* --- Hero: the book's cover painting --- */
+.wm-hero {
+  position: relative;
+  overflow: hidden;
+  /* 16:9 on wide screens. A plain height, because aspect-ratio with min-height also sets a minimum width. */
+  height: max(640px, 56.25vw);
+  text-align: center;
+  color: var(--wm-paper);
+  background-color: var(--wm-night);
+}
+
+.wm-hero-sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 72%;
+  object-fit: cover;
+  object-position: center 35%;
+  mask-image: linear-gradient(black 75%, transparent);
+}
+
+.wm-hero-art {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+
+.wm-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#071429aa, transparent 40%, transparent 66%, #060d1ce0);
+  pointer-events: none;
+}
+
+.wm-hero-title,
+.wm-hero-actions {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wm-hero-title {
+  top: 0;
+  padding-top: clamp(28px, 3.4vw, 56px);
+}
+
+.wm-hero-actions {
+  bottom: clamp(24px, 3vw, 48px);
+  gap: 14px;
+}
+
+.wm-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px 36px;
+}
+
+.wm-hero-note {
+  font: 400 0.8125rem/1.5 Inter, system-ui, sans-serif;
+  text-wrap: balance;
+  color: var(--wm-on-night);
+  text-shadow: 0 1px 3px #000b;
+}
+
+/* --- Actions --- */
+.wm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 30px;
+  border-radius: 999px;
+  background-color: var(--wm-paper);
+  color: var(--wm-night);
+  font: 600 1.0625rem/1 Inter, system-ui, sans-serif;
+  text-decoration: none;
+  box-shadow: 0 10px 30px #0006;
+  transition: background-color 0.2s;
+}
+
+.wm-pill:hover {
+  background-color: var(--wm-gold);
+}
+
+.wm-pill-night {
+  background-color: var(--wm-night);
+  color: var(--wm-paper);
+  box-shadow: none;
+}
+
+.wm-pill-night:hover {
+  background-color: #185b75;
+}
+
+.wm-pill-night svg {
+  color: var(--wm-gold);
+}
+
+.wm-link-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  color: var(--wm-paper);
+  font: 500 1rem/1.2 Inter, system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-shadow: 0 1px 3px #000b;
+}
+
+.wm-link-light:hover {
+  color: var(--wm-gold);
+}
+
+.wm-link-light svg {
+  color: var(--wm-gold);
+}
+
+.wm-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: #83401c;
+  font: 600 0.9375rem/1.2 Inter, system-ui, sans-serif;
+  text-underline-offset: 5px;
+}
+
+.wm-link:hover {
+  color: var(--wm-ink);
+}
+
+/* --- Listening guide --- */
+.wm-sheet {
+  flex: 0 1 340px;
+  aspect-ratio: 8.5 / 11;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 52px;
+  border-block: 2px solid #ce9d55;
+  box-shadow: 0 24px 60px rgb(50 36 56 / 0.3);
+}
+
+.wm-sheet .wm-title {
+  font-size: 52px;
+}
+
+.wm-sheet .wm-subtitle {
+  margin-top: 6px;
+  gap: 0.8em;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.wm-sheet img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+
+.wm-guide-copy {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.wm-guide-copy .wm-lede {
+  margin-bottom: 22px;
+}
+
+.wm-meta {
+  margin-bottom: 32px;
+  font: 400 0.9375rem/1.5 Inter, system-ui, sans-serif;
+  color: #5c4a56;
+}
+
+/* --- Read it together --- */
+.wm-center {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.wm-ornament {
+  width: 120px;
+  height: 40px;
+  margin: 0 auto 18px;
+  background: url('/why-mama/ornament.svg') center / contain no-repeat;
+}
+
+.wm-night .wm-h2 {
+  font-size: clamp(2.25rem, 4vw, 3.5rem) !important;
+  margin-bottom: 14px;
+}
+
+.wm-night .wm-lede {
+  margin: 0 auto;
+  font-size: 1.25rem;
+  color: var(--wm-on-night);
+}
+
+.wm-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 48px;
+}
+
+.wm-feature {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+
+.wm-feature svg {
+  color: var(--wm-gold);
+}
+
+.wm-feature h3 {
+  margin: 14px 0 8px;
+  font-size: 1.5625rem;
+  line-height: 1.2;
+}
+
+.wm-feature p {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--wm-on-night);
+}
+
+.wm-center-action {
+  margin-top: 56px;
+  text-align: center;
+}
+
+/* --- Questions --- */
+.wm-questions {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+
+.wm-questions .wm-lede {
+  margin-bottom: 28px;
+  font-size: 1.25rem;
+}
+
+.wm-questions em {
+  color: #803918;
+}
+
+.wm-questions ol {
+  margin: 0;
+  padding: 24px 0 0 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--wm-rule);
+  font-size: 1.375rem;
+  line-height: 1.45;
+}
+
+.wm-questions li::marker {
+  color: #98511c;
+  font-weight: 500;
+}
+
+.wm-spots {
+  flex: 0 1 300px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wm-spots img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+/* --- More for your family --- */
+.wm-more {
+  background-color: #fbefd9;
+  border-top: 1px solid var(--wm-rule);
+  padding: clamp(56px, 6vw, 96px) 1.5rem;
+}
+
+.wm-more .wm-h2 {
+  font-size: clamp(2.125rem, 3.4vw, 3rem) !important;
+  margin-bottom: 40px;
+}
+
+.wm-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.wm-card {
+  flex: 1 1 280px;
+  min-width: 0;
+  padding-left: 24px;
+  border-left: 2px solid #ce9d55;
+}
+
+.wm-card .wm-eyebrow {
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+}
+
+.wm-card h3 {
+  margin-bottom: 8px;
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.wm-card p {
+  margin-bottom: 6px;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* --- Goodnight --- */
+.wm-goodnight img {
+  flex: 0 1 420px;
+  min-width: 0;
+  width: 420px;
+  max-width: 100%;
+  height: auto;
+  box-shadow: 0 18px 48px #0008;
+}
+
+.wm-goodnight-copy {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.wm-goodnight h2 {
+  margin-bottom: 18px;
+  font-size: clamp(3.5rem, 7vw, 6.5rem) !important;
+  line-height: 1.07;
+  letter-spacing: -0.04em;
+}
+
+.wm-goodnight p {
+  margin-bottom: 24px;
+  font-size: 1.5rem;
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--wm-on-night);
+}
+
+/* Phones: show more of the cover painting under the buttons. */
+@media (max-width: 700px) {
+  .wm-hero-art {
+    height: 56%;
+    object-fit: cover;
+    object-position: 30% center;
+    mask-image: linear-gradient(transparent, black 22%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-pill {
+    transition: none;
+  }
+}

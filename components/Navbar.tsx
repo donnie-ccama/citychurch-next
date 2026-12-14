@@ -19,6 +19,7 @@ import {
   NavigationMenuList,
 } from '@ui-sdk/react/navigation-menu';
 import ThemeToggle from './ThemeToggle';
+import StreetlightPressLogo from './StreetlightPressLogo';
 
 import { DONATE_URL } from '@/lib/donate';
 import { LOGO_SRC } from '@/lib/brand';
@@ -33,6 +34,11 @@ const navLinks = [
   { href: '/proof-of-life', label: 'Proof of Life' },
   { href: '/contact', label: 'Get Involved' },
 ];
+
+// The "Why Mama?" book page shows the Streetlight Digital Press logo in place of the Citychurch logo.
+function isWhyMama(pathname: string) {
+  return pathname === '/why-mama' || pathname.startsWith('/why-mama/');
+}
 
 function isCurrent(pathname: string, href: string) {
   if (href === '/') return pathname === '/';
@@ -92,36 +98,42 @@ export default function Navbar() {
               color: `var(--text-primary)`,
             }}
           >
-            <Image
-              src={LOGO_SRC}
-              alt="Citychurch Logo"
-              width={40}
-              height={40}
-              style={{ objectFit: 'contain' }}
-            />
-            <div>
-              <span
-                style={{
-                  fontWeight: 700,
-                  fontSize: '1.125rem',
-                  letterSpacing: '-0.025em',
-                  display: 'block',
-                }}
-              >
-                Citychurch
-              </span>
-              <span
-                style={{
-                  display: 'block',
-                  fontSize: '0.6875rem',
-                  color: `var(--text-muted)`,
-                  fontStyle: 'italic',
-                  letterSpacing: '0.02em',
-                }}
-              >
-                ...for the heart of the city.
-              </span>
-            </div>
+            {isWhyMama(pathname) ? (
+              <StreetlightPressLogo />
+            ) : (
+              <>
+                <Image
+                  src={LOGO_SRC}
+                  alt="Citychurch Logo"
+                  width={40}
+                  height={40}
+                  style={{ objectFit: 'contain' }}
+                />
+                <div>
+                  <span
+                    style={{
+                      fontWeight: 700,
+                      fontSize: '1.125rem',
+                      letterSpacing: '-0.025em',
+                      display: 'block',
+                    }}
+                  >
+                    Citychurch
+                  </span>
+                  <span
+                    style={{
+                      display: 'block',
+                      fontSize: '0.6875rem',
+                      color: `var(--text-muted)`,
+                      fontStyle: 'italic',
+                      letterSpacing: '0.02em',
+                    }}
+                  >
+                    ...for the heart of the city.
+                  </span>
+                </div>
+              </>
+            )}
           </Link>
 
           <div className="site-nav-desktop">

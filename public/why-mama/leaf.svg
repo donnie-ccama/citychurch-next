@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110">
+  <filter id="leaf" color-interpolation-filters="sRGB">
+    <feTurbulence baseFrequency=".16 .34" numOctaves="4" type="fractalNoise" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="3" intercept="-1"/>
+      <feFuncG type="linear" slope="3" intercept="-1"/>
+      <feFuncB type="linear" slope="3" intercept="-1"/>
+      <feFuncA type="linear" slope="0" intercept=".72"/>
+    </feComponentTransfer>
+  </filter>
+  <path d="M0 0H110V110H0Z" filter="url(#leaf)"/>
+</svg>
