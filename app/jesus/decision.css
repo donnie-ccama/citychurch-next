@@ -1,0 +1,225 @@
+/* /jesus uses the /why-mama tokens and classes. These rules add the hero and the form. */
+
+.dc-hero {
+  padding: clamp(48px, 7vw, 104px) 1.5rem clamp(56px, 7vw, 112px) !important;
+  text-align: center;
+}
+
+.dc-hero-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1.dc-title {
+  font-size: clamp(48px, 7.4vw, 112px) !important;
+  line-height: 1.15;
+}
+
+.dc-lede {
+  margin-top: 28px !important;
+  max-width: 36rem;
+  font-size: 1.375rem;
+  line-height: 1.5;
+  color: var(--wm-on-night);
+}
+
+.dc-verse {
+  margin: 32px 0 0;
+  padding: 24px 0 0;
+  max-width: 34rem;
+  border-top: 1px solid #ffdb9855;
+  font-style: italic;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  color: var(--wm-paper);
+}
+
+.dc-verse cite {
+  display: block;
+  margin-top: 10px;
+  font: 700 0.75rem/1.5 var(--font-wm-caps), sans-serif;
+  font-style: normal;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--wm-gold);
+}
+
+.dc-choices {
+  margin-top: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.dc-choice,
+.dc-choice-link {
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.dc-choice {
+  min-height: 64px;
+  padding: 14px 32px;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.dc-choice[aria-pressed='true'] {
+  background-color: var(--wm-gold);
+}
+
+.dc-choice-link {
+  background: none;
+  font-size: 1.0625rem;
+}
+
+.dc-choice-link[aria-pressed='true'] {
+  color: var(--wm-gold);
+}
+
+.wm button:focus-visible,
+.wm input:focus-visible,
+.wm textarea:focus-visible {
+  outline: 3px solid var(--wm-gold);
+  outline-offset: 3px;
+}
+
+.dc-form-section {
+  scroll-margin-top: 73px;
+}
+
+.dc-form-wrap {
+  max-width: 760px;
+}
+
+.dc-form-lede {
+  margin-bottom: 36px !important;
+}
+
+.dc-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+}
+
+.dc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dc-field-wide {
+  grid-column: 1 / -1;
+}
+
+.dc-field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.dc-field span {
+  font: 700 0.75rem/1.5 var(--font-wm-caps), sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wm-chestnut);
+}
+
+.dc-field input,
+.dc-field textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid #d9b98a;
+  border-radius: 10px;
+  background-color: #fffdf8;
+  color: var(--wm-ink);
+  font: 400 1.0625rem/1.4 Inter, system-ui, sans-serif;
+}
+
+.dc-field textarea {
+  resize: vertical;
+}
+
+.wm-paper .dc-field input:focus-visible,
+.wm-paper .dc-field textarea:focus-visible,
+.wm-paper button:focus-visible {
+  outline-color: #185b75;
+}
+
+.dc-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.dc-error {
+  grid-column: 1 / -1;
+  padding: 12px 16px;
+  border-left: 3px solid #a23a1e;
+  background-color: #fbe3d6;
+  color: #6e2410;
+  font: 500 1rem/1.4 Inter, system-ui, sans-serif;
+}
+
+.dc-form .wm-pill {
+  border: 0;
+  cursor: pointer;
+}
+
+.dc-form .wm-pill:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.dc-privacy {
+  margin: 14px 0 0 !important;
+}
+
+.dc-done {
+  text-align: center;
+}
+
+.dc-done .wm-lede {
+  margin: 0 auto 18px;
+}
+
+/* Phones: the two buttons come before the verse, so they show without a long scroll. */
+@media (max-width: 700px) {
+  .dc-hero {
+    padding-top: 32px !important;
+  }
+
+  .dc-lede {
+    margin-top: 20px !important;
+    font-size: 1.1875rem;
+  }
+
+  .dc-choices {
+    margin-top: 28px;
+  }
+
+  .dc-verse {
+    order: 1;
+    margin-top: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dc-form {
+    grid-template-columns: 1fr;
+  }
+
+  .dc-choice {
+    padding: 14px 22px;
+    font-size: 1.0625rem;
+  }
+}

@@ -11,5 +11,6 @@ initBotId({
     '/api/donate/checkout',
     '/api/christmas/reservations',
     '/api/discipleship/request',
+    '/api/decision',
   ].map((path) => ({ path, method: 'POST' })),
 });
